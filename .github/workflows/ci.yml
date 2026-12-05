@@ -91,7 +91,7 @@ jobs:
             backend-src/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - name: Install the backend
-        run: pnpm --dir backend-src install --frozen-lockfile
+        run: pnpm --dir backend-src install --frozen-lockfile --ignore-workspace
       - name: Install Chromium for Playwright
         run: pnpm exec playwright install --with-deps chromium
       - name: Build
