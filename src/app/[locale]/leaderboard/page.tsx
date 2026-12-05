@@ -1,9 +1,112 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ComingSoon } from "@/components/coming-soon";
+import { Avatar } from "@montaku/ui";
+import type { Metadata } from "next";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { one } from "@/lib/query";
+import { alternatesFor } from "@/lib/seo";
+import { backend } from "@/server/backend";
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("leaderboard"), alternates: alternatesFor(locale, "/leaderboard") };
+}
+
+/** Ranked by valid likes; never Credit (NFR-UI-08). */
+export default async function LeaderboardPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("nav");
-  return <ComingSoon title={t("leaderboard")} />;
+  const period = one((await searchParams).period) === "month" ? "month" : "week";
+  const [t, format, rows] = await Promise.all([
+    getTranslations("leaderboard"),
+    getFormatter(),
+    backend.leaderboard(period).catch(() => []),
+  ]);
+
+  return (
+    <section className="wrap py-10 md:py-16">
+      <h1 className="font-display text-[40px] font-extrabold tracking-tight md:text-[44px]">
+        {t("title")}
+      </h1>
+      <p className="text-ink-muted mt-2 max-w-[60ch]">{t("intro")}</p>
+      <nav aria-label={t("periods")} className="tabs mt-8 max-w-[760px]">
+        {(["week", "month"] as const).map((p) => (
+          <Link
+            key={p}
+            href={{ pathname: "/leaderboard", query: p === "week" ? {} : { period: p } }}
+            aria-current={period === p ? "page" : undefined}
+          >
+            {t(p)}
+          </Link>
+        ))}
+      </nav>
+      {rows.length === 0 ? (
+        <p className="brush text-ink-muted mt-10 text-[28px]">{t("empty")}</p>
+      ) : (
+        <table className="mt-6 w-full max-w-[760px] border-collapse text-left">
+          <thead>
+            <tr className="text-ink-muted border-ink border-b text-sm">
+              <th scope="col" className="w-16 py-2 font-medium">
+                {t("rank")}
+              </th>
+              <th scope="col" className="py-2 font-medium">
+                {t("creator")}
+              </th>
+              <th scope="col" className="py-2 text-right font-medium">
+                {t("validLikes")}
+              </th>
+              <th scope="col" className="hidden py-2 pl-6 text-right font-medium sm:table-cell">
+                {t("prompts")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.author.id} className="border-rule border-b border-dashed">
+                <td className="py-3 font-mono text-lg tabular-nums">
+                  {r.rank <= 3 ? (
+                    <span className="border-son text-ink inline-grid h-9 w-9 rotate-[-6deg] place-items-center rounded-full border-2">
+                      {r.rank}
+                    </span>
+                  ) : (
+                    String(r.rank).padStart(2, "0")
+                  )}
+                </td>
+                <td className="py-3">
+                  <Link
+                    href={`/u/${r.author.handle}`}
+                    className="flex items-center gap-3 font-semibold hover:underline"
+                  >
+                    <Avatar name={r.author.displayName} src={r.author.avatarUrl} size={36} />
+                    <span>
+                      {r.author.displayName}
+                      <span className="text-ink-muted block font-mono text-xs font-normal">
+                        @{r.author.handle}
+                      </span>
+                    </span>
+                  </Link>
+                </td>
+                <td className="py-3 text-right font-mono tabular-nums">
+                  {format.number(Math.round(r.validLikes))}
+                </td>
+                <td className="hidden py-3 pl-6 text-right font-mono tabular-nums sm:table-cell">
+                  {format.number(r.prompts)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
 }

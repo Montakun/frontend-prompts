@@ -1,76 +1,313 @@
-// Shapes returned by the Montaku backend (repo Montakun/backend, src/modules/*/types.ts).
-// Keep in step with the backend when its API changes.
-import type { PromptKind, PromptLang } from "@montaku/core";
+// Shapes returned by the Montaku backend. Mirrors docs/requirements/api-contract.md (v1, 05/12/2026).
+// Keep in step with the backend when its API changes. Credit numbers appear only in Viewer,
+// Wallet and `creditEarned` on a ticket the viewer owns (NFR-UI-08).
+import type { PromptKind, PromptLang, PromptLicense, PromptStatus } from "@montaku/core";
 
-export interface PromptMediaView {
-  kind: "image" | "video" | "screenshot";
-  src: string;
-  width: number;
-  height: number;
-  /** Video length as m:ss, shown on the ticket. */
-  duration?: string;
+export type { PromptKind, PromptLang, PromptLicense, PromptStatus };
+
+export interface Page<T> {
+  items: T[];
+  nextCursor: string | null;
 }
 
-export interface PromptAuthor {
+export interface ApiErrorBody {
+  error: {
+    code:
+      | "BAD_REQUEST"
+      | "UNAUTHENTICATED"
+      | "FORBIDDEN"
+      | "NOT_FOUND"
+      | "CONFLICT"
+      | "RATE_LIMITED"
+      | "PAYLOAD_TOO_LARGE"
+      | "INTERNAL";
+    message: string;
+    details?: unknown;
+  };
+}
+
+export interface Media {
+  id: string;
+  kind: "image" | "video" | "screenshot";
+  src: string;
+  poster?: string;
+  width: number;
+  height: number;
+  durationS?: number;
+  blurhash?: string;
+}
+
+export interface Author {
   id: string;
   handle: string;
   displayName: string;
+  avatarUrl?: string;
 }
 
 /** What a feed ticket needs. Never carries Credit numbers (NFR-UI-08). */
-export interface PromptCard {
+export interface Card {
   id: string;
   serial: number;
   slug: string;
   kind: PromptKind;
   title: string;
-  /** Title rewritten for the other locale, if the author or a translator gave one. */
   titleTranslations: Partial<Record<PromptLang, string>>;
   lang: PromptLang;
   model: string;
-  /** Short spec for the ticket meta line: aspect, seconds or a tech label. */
   spec: { aspect?: string; seconds?: number; label?: string };
-  author: PromptAuthor;
+  author: Author;
   likeCount: number;
   likedByViewer: boolean;
+  savedByViewer: boolean;
+  commentCount: number;
   /** Wide tickets take 6 of 12 columns on the feed. */
   wide: boolean;
-  media: PromptMediaView;
+  media: Media;
   publishedAt: string;
 }
 
-export interface PromptDetail extends PromptCard {
+export type SkillType = "comfyui_workflow" | "skill_md" | "lora" | "tool" | "other";
+export const SKILL_TYPES: readonly SkillType[] = [
+  "comfyui_workflow",
+  "skill_md",
+  "lora",
+  "tool",
+  "other",
+];
+
+export interface SkillChip {
+  id: string;
+  slug: string;
+  name: string;
+  type: SkillType;
+}
+
+export interface Detail extends Card {
   promptText: string;
   negativePrompt?: string;
-  /** Machine translation of the prompt into the other language, if available. */
   translation?: { lang: PromptLang; text: string };
   params: Record<string, string | number>;
   seed?: number;
   copyCount: number;
   remixCount: number;
-  license: string;
-  remixChain: PromptCard[];
+  license: PromptLicense;
+  status: PromptStatus;
+  mediaAll: Media[];
+  skills: SkillChip[];
+  tags: string[];
+  remixOf?: Card;
+  remixChain: Card[];
+  related: Card[];
+  /** Owner only. */
+  creditEarned?: number;
 }
-
-export interface FeedQuery {
-  kind?: PromptKind;
-  q?: string;
-  cursor?: string;
-  limit?: number;
-}
-
-export interface FeedPage {
-  items: PromptCard[];
-  nextCursor: string | null;
-}
-
-/** GET /api/prompts/:slug. `creditEarned` is present only when the viewer owns the ticket. */
-export type TicketResponse = PromptDetail & { creditEarned?: number };
 
 /** The signed-in person. Credit fields exist only here, for owner-only UI. */
 export interface Viewer {
   id: string;
   handle: string;
   displayName: string;
+  avatarUrl?: string;
+  role: "user" | "admin";
+  locale: PromptLang;
   credit: { available: number; pending: number };
+  unreadNotifications: number;
+}
+
+export interface Profile {
+  id: string;
+  handle: string;
+  displayName: string;
+  avatarUrl?: string;
+  coverUrl?: string;
+  bio?: string;
+  links: { label: string; url: string }[];
+  badges: string[];
+  trustScore: number;
+  followers: number;
+  following: number;
+  validLikes: number;
+  promptCount: number;
+  followedByViewer: boolean;
+  joinedAt: string;
+}
+
+export type FeedTab = "new" | "top-week" | "following";
+
+export interface FeedQuery {
+  tab?: FeedTab;
+  kind?: PromptKind;
+  model?: string;
+  lang?: PromptLang;
+  q?: string;
+  cursor?: string;
+  limit?: number;
+}
+
+export type FeedPage = Page<Card>;
+
+export interface ModelCount {
+  model: string;
+  count: number;
+}
+
+export interface Comment {
+  id: string;
+  author: Author;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+}
+
+export type ReportReason = "spam" | "nsfw" | "deepfake" | "copyright" | "jailbreak" | "other";
+export const REPORT_REASONS: readonly ReportReason[] = [
+  "spam",
+  "nsfw",
+  "deepfake",
+  "copyright",
+  "jailbreak",
+  "other",
+];
+
+export interface UploadedMedia {
+  key: string;
+  kind: "image" | "video" | "screenshot";
+  mime: string;
+  size: number;
+  width: number;
+  height: number;
+  durationS?: number;
+}
+
+export type UploadPurpose = "prompt-media" | "avatar" | "cover" | "skill-file";
+
+export interface UploadTicket {
+  key: string;
+  uploadUrl: string;
+  method: "PUT";
+  headers: Record<string, string>;
+  publicUrl: string;
+  expiresIn: number;
+}
+
+export interface NewSkill {
+  name: string;
+  type: SkillType;
+  description: string;
+  url?: string;
+}
+
+export interface CreatePromptBody {
+  kind: PromptKind;
+  title: string;
+  promptText: string;
+  negativePrompt?: string;
+  lang: PromptLang;
+  model: string;
+  params?: Record<string, string | number>;
+  seed?: number;
+  license?: PromptLicense;
+  skillIds?: string[];
+  newSkill?: NewSkill;
+  tags?: string[];
+  media: UploadedMedia[];
+  remixOf?: string;
+  publish: boolean;
+  turnstileToken?: string;
+}
+
+export interface CreatePromptResult {
+  id: string;
+  slug: string;
+  serial: number;
+  status: PromptStatus;
+}
+
+export interface Skill {
+  id: string;
+  slug: string;
+  name: string;
+  type: SkillType;
+  description: string;
+  promptCount: number;
+  createdBy: Author;
+  url?: string;
+  fileUrl?: string;
+}
+
+export interface SkillPage {
+  skill: Skill;
+  prompts: Page<Card>;
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  author: Author;
+  validLikes: number;
+  prompts: number;
+}
+
+export type NotificationType =
+  "like_milestone" | "comment" | "follow" | "credit_available" | "report_result" | "moderation";
+
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  actor?: Author;
+  prompt?: { slug: string; title: string };
+  data: Record<string, unknown>;
+  readAt?: string;
+  createdAt: string;
+}
+
+export interface WalletEntry {
+  id: string;
+  createdAt: string;
+  type: "reward" | "purchase" | "spend" | "clawback" | "expire";
+  amount: number;
+  status: "pending" | "available" | "revoked";
+  availableAt?: string;
+  reason: string;
+  prompt?: { slug: string; title: string };
+}
+
+export interface Wallet {
+  available: number;
+  pending: number;
+  month: { earned: number; cap: number };
+  nextMilestones: {
+    promptId: string;
+    slug: string;
+    title: string;
+    validLikes: number;
+    next: { validLikes: number; credit: number } | null;
+  }[];
+  entries: Page<WalletEntry>;
+}
+
+export type AdminQueueType = "reports" | "flagged" | "milestone";
+
+export interface AdminQueueItem {
+  prompt: Card & { status: PromptStatus };
+  reports: { reason: ReportReason; note?: string; reporter: Author; createdAt: string }[];
+  validLikes: number;
+}
+
+export interface AuditRow {
+  id: string;
+  createdAt: string;
+  action: string;
+  note?: string;
+  actor?: Author;
+  targetType?: string;
+  targetId?: string;
+  [k: string]: unknown;
+}
+
+export interface Health {
+  ok: boolean;
+  db: "pglite" | "postgres";
+  auth: "dev" | "supabase";
+  storage: "local" | "r2";
+  version: string;
 }

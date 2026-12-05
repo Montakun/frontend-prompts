@@ -1,0 +1,197 @@
+import { formatSerial } from "@montaku/core";
+import { buttonClass } from "@montaku/ui";
+import type { Metadata } from "next";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { AdminActions, AdminSettingsForm } from "@/components/admin-actions";
+import { TicketCard } from "@/components/ticket-card";
+import { Link } from "@/i18n/navigation";
+import { one } from "@/lib/query";
+import { backend, getViewer } from "@/server/backend";
+import type { AdminQueueType } from "@/server/api-types";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("admin"), robots: { index: false, follow: false } };
+}
+
+const QUEUES: AdminQueueType[] = ["reports", "flagged", "milestone"];
+type View = AdminQueueType | "audit" | "settings";
+
+/** Moderation desk (SRS screen 7, T-MO-03). Anyone but an admin gets a plain 404. */
+export default async function AdminPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const viewer = await getViewer();
+  if (viewer?.role !== "admin") notFound();
+  const sp = await searchParams;
+  const raw = one(sp.view);
+  const view: View =
+    raw === "audit" || raw === "settings" || QUEUES.includes(raw as AdminQueueType)
+      ? (raw as View)
+      : "reports";
+  const cursor = one(sp.cursor);
+  const [t, tr, ts, format] = await Promise.all([
+    getTranslations("admin"),
+    getTranslations("report"),
+    getTranslations("status"),
+    getFormatter(),
+  ]);
+  const queue =
+    view !== "audit" && view !== "settings" ? await backend.adminQueue(view, cursor) : null;
+  const audit = view === "audit" ? await backend.adminAudit(cursor) : null;
+  const settings = view === "settings" ? await backend.adminSettings() : null;
+  const tabs: { key: View; label: string }[] = [
+    ...QUEUES.map((q) => ({ key: q, label: t(q) })),
+    { key: "audit", label: t("audit") },
+    { key: "settings", label: t("settings") },
+  ];
+
+  return (
+    <section className="wrap py-10 md:py-16">
+      <h1 className="font-display text-[40px] font-extrabold tracking-tight md:text-[44px]">
+        {t("title")}
+      </h1>
+      <nav aria-label={t("queues")} className="tabs mt-6">
+        {tabs.map((x) => (
+          <Link
+            key={x.key}
+            href={{ pathname: "/admin", query: { view: x.key } }}
+            aria-current={view === x.key ? "page" : undefined}
+          >
+            {x.label}
+          </Link>
+        ))}
+      </nav>
+
+      {queue ? (
+        queue.items.length === 0 ? (
+          <p className="brush text-ink-muted mt-10 text-[28px]">{t("empty")}</p>
+        ) : (
+          <ol className="mt-6 flex flex-col">
+            {queue.items.map((item) => (
+              <li
+                key={item.prompt.id}
+                data-testid="admin-item"
+                className="border-rule grid gap-6 border-b py-8 md:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
+              >
+                <TicketCard prompt={item.prompt} sizes="220px" />
+                <div className="min-w-0">
+                  <p className="font-mono text-xs tracking-[0.1em]">
+                    {formatSerial(item.prompt.serial)} · {ts(item.prompt.status)} ·{" "}
+                    {t("validLikes", { n: format.number(Math.round(item.validLikes)) })}
+                  </p>
+                  <p className="mt-1 font-semibold">
+                    {t("reportsCount", { count: item.reports.length })}
+                  </p>
+                  <ul className="mt-2 flex flex-col gap-2 text-sm">
+                    {item.reports.map((r, i) => (
+                      <li key={i} className="border-rule border-t border-l-0 border-dashed pt-2">
+                        <b>{tr(r.reason)}</b> · {r.reporter.displayName} ·{" "}
+                        {format.dateTime(new Date(r.createdAt), { dateStyle: "medium" })}
+                        {r.note ? <p className="text-ink-muted mt-0.5">{r.note}</p> : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <AdminActions
+                  promptId={item.prompt.id}
+                  authorId={item.prompt.author.id}
+                  status={item.prompt.status}
+                />
+              </li>
+            ))}
+          </ol>
+        )
+      ) : null}
+
+      {audit ? (
+        <div className="mt-6">
+          <a
+            href="/api/admin/audit?format=csv"
+            download="montaku-audit.csv"
+            className={buttonClass("muc")}
+          >
+            {t("auditCsv")}
+          </a>
+          {audit.items.length === 0 ? (
+            <p className="text-ink-muted mt-6">{t("auditEmpty")}</p>
+          ) : (
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-ink text-ink-muted border-b">
+                    <th scope="col" className="py-2 pr-4 font-medium">
+                      {t("when")}
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-medium">
+                      {t("who")}
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-medium">
+                      {t("action")}
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-medium">
+                      {t("target")}
+                    </th>
+                    <th scope="col" className="py-2 font-medium">
+                      {t("note")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {audit.items.map((a) => (
+                    <tr key={a.id} className="border-rule border-b border-dashed">
+                      <td className="py-2 pr-4 font-mono whitespace-nowrap">
+                        {format.dateTime(new Date(a.createdAt), {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </td>
+                      <td className="py-2 pr-4">{a.actor?.displayName ?? "—"}</td>
+                      <td className="py-2 pr-4 font-mono">{a.action}</td>
+                      <td className="py-2 pr-4 font-mono text-xs">
+                        {a.targetType ?? ""} {a.targetId?.slice(0, 8) ?? ""}
+                      </td>
+                      <td className="py-2">{a.note ?? ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {view === "settings" ? (
+        <div className="mt-8">
+          <AdminSettingsForm initial={settings ?? {}} />
+        </div>
+      ) : null}
+
+      {(queue?.nextCursor ?? audit?.nextCursor) ? (
+        <Link
+          href={{
+            pathname: "/admin",
+            query: { view, cursor: queue?.nextCursor ?? audit?.nextCursor },
+          }}
+          className={buttonClass("vien", "mt-6")}
+        >
+          {t("more")}
+        </Link>
+      ) : null}
+    </section>
+  );
+}

@@ -1,19 +1,21 @@
 import { formatSerial } from "@montaku/core";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { PromptDetail } from "@/server/api-types";
+import type { Detail } from "@/server/api-types";
+import { licenseKey } from "./format";
 
 /** Receipt-style table with dotted leaders. "Credit earned" row only for the owner. */
 export async function InvoiceTable({
   prompt: p,
   creditEarned,
 }: {
-  prompt: PromptDetail;
+  prompt: Detail;
   creditEarned?: number;
 }) {
-  const [t, tk, tl, format] = await Promise.all([
+  const [t, tk, tl, tlic, format] = await Promise.all([
     getTranslations("detail"),
     getTranslations("feed"),
     getTranslations("lang"),
+    getTranslations("license"),
     getFormatter(),
   ]);
   const params = Object.entries(p.params)
@@ -29,6 +31,7 @@ export async function InvoiceTable({
     [t("posted"), format.dateTime(new Date(p.publishedAt), { dateStyle: "medium" })],
     [t("copies"), format.number(p.copyCount)],
     [t("remixes"), t("remixCount", { n: p.remixCount })],
+    [t("license"), tlic(licenseKey(p.license))],
     ...(creditEarned != null
       ? ([[t("creditEarned"), format.number(creditEarned)]] as [string, string][])
       : []),
@@ -46,7 +49,13 @@ export async function InvoiceTable({
               {k}
             </th>
             <td className="leader" aria-hidden />
-            <td className="py-2 pl-2 text-right align-bottom font-mono text-[13.5px] whitespace-nowrap">
+            <td
+              className={
+                k === t("params")
+                  ? "min-w-[14ch] py-2 pl-2 text-right align-bottom font-mono text-[13.5px] break-words"
+                  : "py-2 pl-2 text-right align-bottom font-mono text-[13.5px] whitespace-nowrap"
+              }
+            >
               {v}
             </td>
           </tr>

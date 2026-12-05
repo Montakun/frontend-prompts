@@ -1,0 +1,76 @@
+# Whole Montaku Prompts stack for local work and demos (ADR 0003 §6):
+#   docker compose up --build
+# then http://localhost:3000 (sign in at /en/sign-in with a seeded user, e.g. minhthu or admin).
+# Needs a checkout of the backend repo, by default at ../../backend (the Montaku workspace layout):
+#   BACKEND_DIR=/path/to/backend docker compose up --build
+# Data lives in named volumes; `docker compose down -v` resets it. Not a production setup:
+# production runs on Vercel + Supabase.
+
+name: montaku-prompts
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: montaku
+      # Local demo only; the port is not published, only the backend reaches it.
+      POSTGRES_PASSWORD: montaku # gitleaks:allow (local demo)
+      POSTGRES_DB: montaku
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montaku -d montaku"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    # Built with the backend repo's own Dockerfile.
+    build: ${BACKEND_DIR:-../../backend}
+    image: montaku-backend:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://montaku:montaku@db:5432/montaku # gitleaks:allow (local demo)
+      # Apply bootstrap.sql + migrations, then the seed, at every start (idempotent).
+      DB_MIGRATE: "1"
+      SEED: "1"
+      # DEMO ONLY: dev sign-in lets anyone become any seeded user, admin included.
+      # NODE_ENV=production refuses it unless ALLOW_DEV_AUTH=1. Never expose this stack to the internet.
+      AUTH_MODE: dev
+      ALLOW_DEV_AUTH: "1"
+      # Placeholders for the demo. Override in a .env next to this file or in your shell.
+      SESSION_SECRET: ${SESSION_SECRET:-local-demo-session-secret-change-me-0123456789} # gitleaks:allow
+      CRON_SECRET: ${CRON_SECRET:-local-demo-cron-secret-change-me} # gitleaks:allow
+      VIDEO_PROVIDER: mock
+    volumes:
+      - uploads:/data/uploads
+    # Not published: the browser reaches the backend through the frontend's /api/* forwarding.
+    # Uncomment to call it directly at http://localhost:4000.
+    # ports:
+    #   - "127.0.0.1:4000:4000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+    image: montaku-frontend-prompts:local
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Read at run time: /api/* and Server Components go to the backend service.
+      BACKEND_URL: http://backend:4000
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+    # Loopback only: with dev sign-in on, anyone who reaches this port can act as admin.
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:

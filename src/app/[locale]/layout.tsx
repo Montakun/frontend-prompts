@@ -60,24 +60,25 @@ export async function generateMetadata({
     metadataBase: new URL(env().NEXT_PUBLIC_SITE_URL),
     title: { default: t("title"), template: `%s · Montaku Prompts` },
     description: t("description"),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: { en: "/en", vi: "/vi", "x-default": "/en" },
-    },
     openGraph: {
       title: t("title"),
       description: t("description"),
-      locale,
+      locale: locale === "vi" ? "vi_VN" : "en_US",
+      alternateLocale: locale === "vi" ? "en_US" : "vi_VN",
       siteName: "Montaku Prompts",
+      type: "website",
     },
+    twitter: { card: "summary_large_image" },
   };
 }
 
 export default async function LocaleLayout({
   children,
+  modal,
   params,
 }: {
   children: ReactNode;
+  modal: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
@@ -108,6 +109,7 @@ export default async function LocaleLayout({
             <LocaleNudge />
           </Suspense>
           <main id="main">{children}</main>
+          {modal}
           <SiteFooter />
           <MobileTabs />
         </NextIntlClientProvider>

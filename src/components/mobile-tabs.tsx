@@ -21,7 +21,13 @@ export function MobileTabs() {
       className="bg-paper-raised border-ink fixed inset-x-0 bottom-0 z-30 flex h-[68px] border-t md:hidden"
     >
       {TABS.map(({ key, href }) => {
-        const active = href === "/" ? pathname === "/" : pathname === href;
+        const active =
+          href === "/"
+            ? pathname === "/" || pathname.startsWith("/p/")
+            : href === "/me"
+              ? (pathname.startsWith("/me") && !pathname.startsWith("/me/credits")) ||
+                pathname.startsWith("/u/")
+              : pathname.startsWith(href);
         return (
           <Link
             key={key}

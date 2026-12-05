@@ -5,13 +5,13 @@ Sổ cái công khai các prompt AI. Mỗi prompt là một "phiếu" đánh s�
 Repo này chỉ có giao diện. Dữ liệu và nghiệp vụ nằm ở [Montakun/backend](https://github.com/Montakun/backend), gọi qua HTTP:
 
 - Server Components gọi `BACKEND_URL` qua `src/server/backend.ts` và chuyển kèm cookie đăng nhập, nên backend thấy đúng người dùng.
-- Trình duyệt gọi `/api/*` trên chính site này, Next chuyển tiếp sang backend (`rewrites` trong `next.config.ts`).
+- Trình duyệt gọi `/api/*` trên chính site này, `src/proxy.ts` chuyển tiếp sang backend. `BACKEND_URL` được đọc lúc chạy (không đóng cứng lúc build), nên một bản build hay một image Docker dùng được với backend bất kỳ.
 
 ## Chạy local
 
 Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
 
-1. Chạy backend trước, trong repo `backend` (mặc định dùng dữ liệu mẫu, không cần tài khoản):
+1. Chạy backend trước, trong repo `backend` (mặc định PGlite trong bộ nhớ có dữ liệu mẫu, đăng nhập dev, upload lưu ở máy; không cần tài khoản):
    ```bash
    pnpm install && pnpm dev
    ```
@@ -23,6 +23,43 @@ Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
    pnpm dev
    ```
    Mở http://localhost:3000. Muốn đổi cấu hình thì chép `.env.example` thành `.env.local`.
+3. Đăng nhập: khi `/api/health` của backend báo `auth: "dev"`, trang `/en/sign-in` hiện danh sách user mẫu để chọn (`minhthu` có Credit, bản nháp và phiếu chờ duyệt; `admin` vào được `/en/admin`). Khi backend dùng Supabase thì trang này hiện đăng nhập Google, GitHub và magic link.
+
+## Docker
+
+Cả stack (Postgres 17 + backend + frontend) trong `compose.yaml`, chỉ để chạy local và demo. Production vẫn là Vercel + Supabase.
+
+Cần Docker và checkout repo backend, mặc định ở `../../backend` (bố cục workspace Montaku). Backend được build bằng `Dockerfile` của chính repo đó.
+
+```bash
+docker compose up --build
+```
+
+Mở http://localhost:3000, đăng nhập ở `/en/sign-in` bằng user mẫu (`minhthu`, `admin`…). Backend chạy migration và seed mỗi lần khởi động (idempotent). Dữ liệu và file upload nằm trong volume; `docker compose down -v` để xoá sạch.
+
+| Biến (shell hoặc `.env` cạnh `compose.yaml`) | Mặc định                | Việc                                        |
+| -------------------------------------------- | ----------------------- | ------------------------------------------- |
+| `BACKEND_DIR`                                | `../../backend`         | Đường dẫn tới repo backend                  |
+| `FRONTEND_PORT`                              | `3000`                  | Cổng trên máy                               |
+| `SITE_URL`                                   | `http://localhost:3000` | `NEXT_PUBLIC_SITE_URL` (canonical, sitemap) |
+| `SESSION_SECRET`, `CRON_SECRET`              | giá trị demo trong file | Đổi khi chia sẻ stack cho người khác        |
+
+**Cảnh báo:** compose bật `AUTH_MODE=dev` và `ALLOW_DEV_AUTH=1`, ai vào được site cũng đăng nhập được thành bất kỳ user mẫu nào, kể cả admin. Vì vậy cổng 3000 chỉ mở trên `127.0.0.1`; không đổi thành `0.0.0.0` và không mở stack này ra internet.
+
+Chỉ build image frontend:
+
+```bash
+docker build -t montaku-frontend-prompts .
+```
+
+```bash
+docker run -p 3000:3000 -e BACKEND_URL=http://host.docker.internal:4000 montaku-frontend-prompts
+```
+
+- **Lúc chạy (`-e`):** `BACKEND_URL` (mặc định `http://backend:4000`, tên service trong compose), `NEXT_PUBLIC_SITE_URL` cho phía server.
+- **Lúc build (`--build-arg`):** `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `R2_PUBLIC_BASE_URL`. Next nhúng chúng vào bundle nên phải có lúc build. Đây đều là giá trị công khai; tuyệt đối không truyền secret qua build arg (nằm lại trong lịch sử image).
+- Image chạy bằng user `node` (không phải root), cổng 3000, `HEALTHCHECK` gọi `/robots.txt` (không phụ thuộc backend). Next build ở chế độ `output: "standalone"`.
+- Tag `v*` trên `main`: CI đẩy `ghcr.io/montakun/frontend-prompts:<tag>` và `:latest`. Giá trị `NEXT_PUBLIC_*` cho image này lấy từ **Variables** (không phải Secrets) của repo trên GitHub.
 
 ## Lệnh
 
@@ -33,14 +70,30 @@ Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
 | `pnpm test:e2e` | Playwright trên desktop và mobile. Tự bật backend nếu có checkout ở `BACKEND_DIR` (mặc định `../../backend`), không thì cần backend đang chạy ở cổng 4000 |
 | `pnpm format`   | Prettier ghi lại file (hook pre-commit cũng tự chạy cho file đã stage)                                                                                    |
 
-Lần đầu chạy E2E: `pnpm exec playwright install chromium`.
+Lần đầu chạy E2E: `pnpm exec playwright install chromium`, hoặc trỏ `PW_CHROMIUM_PATH` vào một Chromium có sẵn. Playwright bật backend với `AUTH_MODE=dev`, PGlite trong bộ nhớ và `UPLOAD_DIR` trong thư mục tạm. Test ghi dữ liệu (`e2e/signed-in.spec.ts`) chỉ chạy ở project desktop, theo thứ tự; tên test mang mã T-xx trong `docs/requirements/traceability.md`.
+
+## Trang
+
+| Đường dẫn                                 | Nội dung                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `/[locale]`                               | Feed: tab New/Top/Following, chip loại, model, ngôn ngữ, cuộn vô hạn, thẻ "Your next ticket"  |
+| `/[locale]/p/[slug]`                      | Chi tiết phiếu (SSR). Bấm từ feed thì mở dạng modal (intercepting route `@modal/(.)p/[slug]`) |
+| `/[locale]/search?q=`                     | Tìm kiếm không dấu, kết hợp bộ lọc                                                            |
+| `/[locale]/post`                          | Đăng phiếu 3 bước, tự lưu nháp 5 giây (server + localStorage), `?draft=<slug>` để mở lại nháp |
+| `/[locale]/skills`, `/skills/[slug]`      | Danh sách skill và trang skill                                                                |
+| `/[locale]/u/[handle]`                    | Hồ sơ (không bao giờ có Credit); `/me` chuyển tới hồ sơ của mình                              |
+| `/[locale]/me/settings`                   | Sửa hồ sơ, ảnh đại diện 2 MB, ảnh bìa 5 MB, xoá tài khoản                                     |
+| `/[locale]/me/credits`                    | Ví tem, chỉ chủ tài khoản thấy                                                                |
+| `/[locale]/notifications`, `/leaderboard` | Thông báo, bảng xếp hạng tuần/tháng                                                           |
+| `/[locale]/admin`                         | Bàn kiểm duyệt; 404 với người không phải admin                                                |
 
 ## Cấu trúc
 
 ```
-src/app/[locale]/   trang: feed, chi tiết phiếu /p/[slug], tìm kiếm, đăng nhập, me, credits
+src/app/[locale]/   trang (xem bảng Trang); @modal là slot modal chi tiết phiếu
 src/server/         client gọi backend + kiểu dữ liệu API (api-types.ts)
-src/components/     phiếu, feed, bản in prompt, dấu ĐÃ CHÉP…
+src/components/     phiếu, feed, bản in prompt, dấu ĐÃ CHÉP, wizard đăng phiếu (post/)…
+src/lib/            hàm thuần có test: bố cục feed, đọc metadata PNG, luật form đăng, upload, tuần VN
 messages/           mọi chuỗi giao diện, en.json + vi.json (có test giữ key hai file khớp nhau)
 packages/ui         design system "Phiếu": token, CSS, component (dùng chung với frontend-video)
 packages/core       luật thuần (số phiếu, loại prompt…): bản chép từ backend src/shared/core
@@ -59,7 +112,10 @@ e2e/                Playwright
 ## Nhánh, CI/CD và deploy
 
 - **`main` được khoá.** Không ai đẩy thẳng vào `main`. Mọi thay đổi đi qua Pull Request, CI phải xanh, và chỉ chủ dự án (@jeikai) được merge.
-- **Mỗi lần push lên bất kỳ nhánh nào** và mỗi PR vào `main`: Prettier → ESLint → typecheck → test → build.
+- **Mỗi lần push lên bất kỳ nhánh nào** và mỗi PR vào `main`: Prettier → ESLint → typecheck → test → build (job bắt buộc "Lint, format, test, build"), cộng thêm:
+  - **E2E (Playwright):** checkout `Montakun/backend` vào `./backend-src` (cùng tên nhánh nếu backend có nhánh đó, không thì `main`; chạy tay qua "Run workflow" thì chọn được `backend_ref`), build frontend rồi chạy `pnpm test:e2e` với backend PGlite + đăng nhập dev. Lỗi thì tải `playwright-report` trong Artifacts.
+  - **Docker image:** build image (cache GHA), không đẩy.
+  - Quét secret (gitleaks), `pnpm audit`, CodeQL.
 - **Deploy production:** merge PR vào `main`, rồi gắn tag lên commit đó:
   ```bash
   git checkout main && git pull
@@ -67,5 +123,5 @@ e2e/                Playwright
   ```bash
   git tag v0.1.0 && git push origin v0.1.0
   ```
-  CI chạy lại các bước kiểm tra, rồi deploy lên Vercel. Tag không nằm trên `main` thì CI không deploy.
+  CI chạy lại các bước kiểm tra và E2E, rồi deploy lên Vercel và đẩy image lên GHCR. Tag không nằm trên `main` thì CI không deploy, không đẩy image.
 - **Cài đặt một lần cho deploy:** tạo project Vercel cho repo này, đặt env theo `.env.example` (`BACKEND_URL` là URL production của backend), rồi thêm ba secret vào GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. File `vercel.json` tắt tự deploy theo git, nên chỉ tag mới deploy.

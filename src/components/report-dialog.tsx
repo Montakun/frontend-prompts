@@ -1,0 +1,117 @@
+"use client";
+
+import { Button, FlagIcon } from "@montaku/ui";
+import { useTranslations } from "next-intl";
+import { useId, useState } from "react";
+import { useRouter } from "@/i18n/navigation";
+import { api, ApiError } from "@/lib/api";
+import { REPORT_REASONS, type ReportReason } from "@/server/api-types";
+import { Dialog } from "./dialog";
+
+/** Report a ticket with a reason (UC-PR-05). One report per person per ticket (409). */
+export function ReportButton({
+  promptId,
+  serial,
+  signedIn,
+}: {
+  promptId: string;
+  serial: string;
+  signedIn: boolean;
+}) {
+  const t = useTranslations("report");
+  const td = useTranslations("detail");
+  const router = useRouter();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<ReportReason | "">("");
+  const [note, setNote] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "already" | "error">("idle");
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    if (!reason) return;
+    setState("sending");
+    try {
+      await api(`/prompts/${promptId}/report`, {
+        body: { reason, ...(note.trim() ? { note: note.trim() } : {}) },
+      });
+      setState("sent");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) return router.push("/sign-in");
+      setState(err instanceof ApiError && err.status === 409 ? "already" : "error");
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn-vien px-3.5 text-sm"
+        onClick={() => (signedIn ? setOpen(true) : router.push("/sign-in"))}
+        aria-label={signedIn ? t("open") : t("signIn")}
+      >
+        <FlagIcon />
+        {td("report")}
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        labelledBy={`${id}-title`}
+        closeLabel={t("cancel")}
+        small
+      >
+        <h2 id={`${id}-title`} className="font-display pr-12 text-[26px] font-extrabold">
+          {t("title", { serial })}
+        </h2>
+        {state === "sent" || state === "already" ? (
+          <p role="status" className="mt-4">
+            {state === "sent" ? t("sent") : t("already")}
+          </p>
+        ) : (
+          <form onSubmit={send} className="mt-3 flex flex-col gap-4">
+            <p className="text-ink-muted text-sm">{t("intro")}</p>
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1.5 font-semibold">{t("reason")}</legend>
+              {REPORT_REASONS.map((r) => (
+                <label key={r} className="flex min-h-9 cursor-pointer items-center gap-2.5">
+                  <input
+                    type="radio"
+                    name="reason"
+                    value={r}
+                    checked={reason === r}
+                    onChange={() => setReason(r)}
+                    required
+                    className="accent-ink h-4 w-4"
+                  />
+                  {t(r)}
+                </label>
+              ))}
+            </fieldset>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-semibold">{t("note")}</span>
+              <textarea
+                className="field min-h-20"
+                maxLength={500}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </label>
+            {state === "error" ? (
+              <p role="alert" className="text-sm">
+                {t("error")}
+              </p>
+            ) : null}
+            <div className="flex gap-2.5">
+              <Button type="submit" variant="muc" disabled={!reason || state === "sending"}>
+                {t("send")}
+              </Button>
+              <Button variant="vien" onClick={() => setOpen(false)}>
+                {t("cancel")}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+    </>
+  );
+}

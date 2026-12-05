@@ -1,20 +1,27 @@
 import "server-only";
 import { z } from "zod";
 
+/** Empty values (`NEXT_PUBLIC_SUPABASE_URL=` as in .env.example, or an empty build arg) mean unset. */
+const blankAsUnset = (env: Record<string, string | undefined>) =>
+  Object.fromEntries(Object.entries(env).filter(([, v]) => v !== undefined && v.trim() !== ""));
+
 /** Settings the frontend needs on the server. Secrets live in the backend repo, never here. */
-const schema = z.object({
+export const envSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
-  /** Where the Montaku backend runs. Server Components call it; /api/* is rewritten to it. */
-  BACKEND_URL: z.url().default("http://localhost:4000"),
+  /** Where the Montaku backend runs. Server Components call it; src/proxy.ts forwards /api/* to it. */
+  BACKEND_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:4000"),
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
 });
 
-export type Env = z.infer<typeof schema>;
+export type Env = z.infer<typeof envSchema>;
+
+export const parseEnv = (env: Record<string, string | undefined>): Env =>
+  envSchema.parse(blankAsUnset(env));
 
 let cached: Env | undefined;
 export function env(): Env {
-  cached ??= schema.parse(process.env);
+  cached ??= parseEnv(process.env);
   return cached;
 }
 

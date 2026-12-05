@@ -47,3 +47,89 @@ export function PlusIcon({ size = 16, ...p }: IconProps) {
     </svg>
   );
 }
+
+export function BellIcon({ size = 18, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} strokeWidth={1.75} strokeLinejoin="round" {...p}>
+      <path d="M6 16V10a6 6 0 1 1 12 0v6l1.5 2h-15z" />
+      <path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
+    </svg>
+  );
+}
+
+export function BookmarkIcon({ size = 16, filled, ...p }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...base(size)} fill={filled ? "currentColor" : "none"} strokeLinejoin="round" {...p}>
+      <path d="M6 3.5h12v17l-6-4.2-6 4.2z" />
+    </svg>
+  );
+}
+
+export function FlagIcon({ size = 16, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} strokeLinejoin="round" {...p}>
+      <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+    </svg>
+  );
+}
+
+export function ChevronIcon({
+  size = 18,
+  dir = "right",
+  ...p
+}: IconProps & { dir?: "left" | "right" | "down" }) {
+  const d = { right: "m9 5 7 7-7 7", left: "m15 5-7 7 7 7", down: "m5 9 7 7 7-7" }[dir];
+  return (
+    <svg {...base(size)} {...p}>
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function CloseIcon({ size = 18, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} {...p}>
+      <path d="M5 5l14 14M19 5 5 19" />
+    </svg>
+  );
+}
+
+export function UploadIcon({ size = 22, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} strokeWidth={1.75} {...p}>
+      <path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5" />
+    </svg>
+  );
+}
+
+export function TrashIcon({ size = 16, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} strokeWidth={1.75} {...p}>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+    </svg>
+  );
+}
+
+export function PlayIcon({ size = 14, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} fill="currentColor" stroke="none" {...p}>
+      <path d="M7 4.5v15l12-7.5z" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ size = 16, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} {...p}>
+      <path d="m4.5 12.5 5 5 10-11" />
+    </svg>
+  );
+}
+
+export function LinkIcon({ size = 14, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} strokeWidth={1.75} {...p}>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </svg>
+  );
+}
