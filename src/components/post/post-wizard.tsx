@@ -2,7 +2,6 @@
 
 import {
   detectPromptLang,
-  formatSerial,
   LIMITS,
   PROMPT_KINDS,
   type PromptKind,
@@ -31,6 +30,7 @@ import type { Card, CreatePromptResult, Detail, Viewer } from "@/server/api-type
 import { licenseKey } from "../format";
 import { TicketCard } from "../ticket-card";
 import { SkillPicker } from "./skill-picker";
+import { promptNumber } from "@/lib/format";
 
 const LOCAL_KEY = "mtk-post-draft";
 const AUTOSAVE_MS = 5_000;
@@ -103,6 +103,7 @@ export function PostWizard({
   const tk = useTranslations("feed");
   const tl = useTranslations("lang");
   const tlic = useTranslations("license");
+  const td = useTranslations("detail");
   const format = useFormatter();
   const locale = useLocale();
   const id = useId();
@@ -359,7 +360,7 @@ export function PostWizard({
     setTagInput("");
   }
 
-  const nextSerial = formatSerial(latestSerial + 1);
+  const nextSerial = promptNumber(latestSerial + 1);
   const previewCard: Card = {
     id: "preview",
     serial: latestSerial + 1,
@@ -880,7 +881,7 @@ export function PostWizard({
             </p>
           </div>
           <div className="min-w-0">
-            <div className="print-box" data-label={locale === "vi" ? "BẢN IN" : "PROMPT PRINT"}>
+            <div className="print-box" data-label={td("print")}>
               <pre
                 lang={d.lang}
                 className="font-mono text-[15px] leading-[1.65] whitespace-pre-wrap"

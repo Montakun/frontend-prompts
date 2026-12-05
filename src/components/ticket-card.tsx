@@ -1,6 +1,5 @@
 "use client";
 
-import { formatSerial } from "@montaku/core";
 import { Ticket } from "@montaku/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -9,6 +8,7 @@ import type { Card } from "@/server/api-types";
 import { localTitle, specLine } from "./format";
 import { LikeButton } from "./like-button";
 import { TicketMedia } from "./ticket-media";
+import { promptNumber } from "@/lib/format";
 
 interface Props {
   prompt: Card;
@@ -39,7 +39,7 @@ export function TicketCard({
   const tk = useTranslations("kind");
   const tl = useTranslations("lang");
   const locale = useLocale();
-  const serial = formatSerial(p.serial);
+  const serial = promptNumber(p.serial);
   const title = localTitle(p, locale);
   const wide = p.wide && !bare && !ratio;
   const aspect = ratio ?? ticketAspect(p.media, wide);

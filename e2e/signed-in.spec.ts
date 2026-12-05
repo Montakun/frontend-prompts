@@ -58,12 +58,12 @@ test("T-SO-04 follow a creator", async ({ page }) => {
   await expect(follow).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
 });
 
-test("T-CR-04 T-UC-06 the wallet shows stamps to the owner, with no way to cash out", async ({
+test("T-CR-04 T-UC-06 the wallet shows Credit to the owner, with no way to cash out", async ({
   page,
 }) => {
   await signIn(page, USERS.creator);
   await page.goto("/en/me/credits");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your stamps");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Credit");
   await expect(page.getByText("Available").first()).toBeVisible();
   await expect(page.getByTestId("wallet-footer")).toContainText("can't be exchanged for money");
   await expect(
@@ -97,7 +97,7 @@ test("T-PO-01 T-PO-02 T-MD-01 T-UC-02 post a ticket from a PNG and see it on the
   await expect(page.getByText(/Found generation settings in terraces.png/)).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
-  // The PNG metadata filled the recipe.
+  // The PNG metadata filled in the prompt and settings.
   await expect(page.getByLabel("Prompt", { exact: true })).toHaveValue(/rice terraces at dawn/);
   await expect(page.getByLabel("Seed")).toHaveValue("424242");
   await page.locator("label", { hasText: "IMAGE" }).click();
@@ -105,8 +105,8 @@ test("T-PO-01 T-PO-02 T-MD-01 T-UC-02 post a ticket from a PNG and see it on the
   await page.locator("label", { hasText: /^(Yes, )?English$/ }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
-  await expect(page.getByText(/Expected number Nº \d{6}/)).toBeVisible();
-  await page.getByRole("button", { name: "Print the ticket" }).click();
+  await expect(page.getByText(/It will be prompt #\d+\./)).toBeVisible();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/p\//, { timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 
@@ -128,7 +128,7 @@ test("T-MO-03 T-UC-05 admin hides a reported ticket", async ({ page, browser }) 
   await rp.getByRole("button", { name: "Report" }).click();
   await rp.getByRole("dialog").getByText("Spam or advertising").click();
   await rp.getByRole("button", { name: "Send report" }).click();
-  await expect(rp.getByText(/Thanks\. The desk will look at it/)).toBeVisible();
+  await expect(rp.getByText(/Thanks\. A moderator will look at it/)).toBeVisible();
   await reporter.close();
 
   await signIn(page, USERS.admin);
