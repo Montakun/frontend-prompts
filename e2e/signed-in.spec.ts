@@ -148,10 +148,84 @@ test("T-MO-03 T-UC-05 admin hides a reported ticket", async ({ page, browser }) 
   expect(res.status()).toBe(404);
 });
 
-test("T-AU-03 sign out returns to the feed as a visitor", async ({ page }) => {
+test("T-AU-04 sign out returns to the feed as a visitor", async ({ page }) => {
   await signIn(page, USERS.creator);
   await page.goto("/en/u/minhthu");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("header .tem")).toHaveCount(0);
+});
+
+test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
+  page,
+  browser,
+}) => {
+  await signIn(page, USERS.poster);
+  const title = `Draft in the rain ${stamp()}`;
+  await page.goto("/en/post");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "draft.png",
+    mimeType: "image/png",
+    buffer: makePng([], 64, 48),
+  });
+  await expect(page.getByText("draft.png uploaded")).toBeAttached({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("Title").fill(title);
+
+  // The 5 s timer saves to the server (publish:false) and the status line says so.
+  await expect(page.getByRole("status").filter({ hasText: /^Draft saved/ })).toBeVisible({
+    timeout: 15_000,
+  });
+
+  // Server side: the draft is listed for its author and is not public.
+  const mine = await page.request.get("/api/me/prompts?status=draft");
+  expect(mine.ok()).toBeTruthy();
+  const { items } = (await mine.json()) as { items: { slug: string; title: string }[] };
+  const saved = items.find((i) => i.title === title);
+  expect(saved, "draft listed under GET /me/prompts?status=draft").toBeTruthy();
+  await page.context().clearCookies();
+  await page.goto("/en");
+  await expect(feedTickets(page).filter({ hasText: title })).toHaveCount(0);
+
+  // Same browser: reload restores the form.
+  await signIn(page, USERS.poster);
+  await page.goto("/en/post");
+  await expect(page.getByText("We restored your unsaved draft.")).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByLabel("Title")).toHaveValue(title);
+
+  // Fresh browser (no localStorage): resuming from the server draft shows the same data.
+  const other = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+  const op = await other.newPage();
+  await signIn(op, USERS.poster);
+  await op.goto(`/en/post?draft=${saved!.slug}`);
+  await op.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(op.getByLabel("Title")).toHaveValue(title);
+  await other.close();
+});
+
+test("T-AU-03 delete account needs the exact handle, then the account is gone", async ({
+  page,
+}) => {
+  // moinhat is the seed's disposable "new user"; no other test depends on it.
+  const handle = "moinhat";
+  await signIn(page, handle);
+  await page.goto("/en/me/settings");
+  const confirm = page.getByLabel(`Type your handle ${handle} to confirm`);
+  const del = page.getByRole("button", { name: "Delete my account" });
+  await expect(del).toBeDisabled();
+  await confirm.fill("wrong");
+  await expect(del).toBeDisabled();
+  await confirm.fill(handle);
+  await expect(del).toBeEnabled();
+  await del.click();
+
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.locator("header .tem")).toHaveCount(0);
+  // Session is cleared and the profile is gone.
+  const me = await page.request.get("/api/me");
+  expect(((await me.json()) as { viewer: unknown }).viewer).toBeNull();
+  expect((await page.request.get(`/en/u/${handle}`)).status()).toBe(404);
+  const again = await page.request.post("/api/dev/sign-in", { data: { handle } });
+  expect(again.status()).toBe(404);
 });
