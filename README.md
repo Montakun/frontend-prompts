@@ -5,7 +5,7 @@ Sổ cái công khai các prompt AI. Mỗi prompt là một "phiếu" đánh s�
 Repo này chỉ có giao diện. Dữ liệu và nghiệp vụ nằm ở [Montakun/backend](https://github.com/Montakun/backend), gọi qua HTTP:
 
 - Server Components gọi `BACKEND_URL` qua `src/server/backend.ts` và chuyển kèm cookie đăng nhập, nên backend thấy đúng người dùng.
-- Trình duyệt gọi `/api/*` trên chính site này, Next chuyển tiếp sang backend (`rewrites` trong `next.config.ts`).
+- Trình duyệt gọi `/api/*` trên chính site này, `src/proxy.ts` chuyển tiếp sang backend. `BACKEND_URL` được đọc lúc chạy (không đóng cứng lúc build), nên một bản build hay một image Docker dùng được với backend bất kỳ.
 
 ## Chạy local
 
@@ -24,6 +24,42 @@ Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
    ```
    Mở http://localhost:3000. Muốn đổi cấu hình thì chép `.env.example` thành `.env.local`.
 3. Đăng nhập: khi `/api/health` của backend báo `auth: "dev"`, trang `/en/sign-in` hiện danh sách user mẫu để chọn (`minhthu` có Credit, bản nháp và phiếu chờ duyệt; `admin` vào được `/en/admin`). Khi backend dùng Supabase thì trang này hiện đăng nhập Google, GitHub và magic link.
+
+## Docker
+
+Cả stack (Postgres 17 + backend + frontend) trong `compose.yaml`, chỉ để chạy local và demo. Production vẫn là Vercel + Supabase.
+
+Cần Docker và checkout repo backend, mặc định ở `../../backend` (bố cục workspace Montaku). Backend được build bằng `Dockerfile` của chính repo đó.
+
+```bash
+docker compose up --build
+```
+
+Mở http://localhost:3000, đăng nhập ở `/en/sign-in` bằng user mẫu (`minhthu`, `admin`…). Backend chạy migration và seed mỗi lần khởi động (idempotent). Dữ liệu và file upload nằm trong volume; `docker compose down -v` để xoá sạch.
+
+| Biến (shell hoặc `.env` cạnh `compose.yaml`) | Mặc định                | Việc                                        |
+| -------------------------------------------- | ----------------------- | ------------------------------------------- |
+| `BACKEND_DIR`                                | `../../backend`         | Đường dẫn tới repo backend                  |
+| `FRONTEND_PORT`                              | `3000`                  | Cổng trên máy                               |
+| `SITE_URL`                                   | `http://localhost:3000` | `NEXT_PUBLIC_SITE_URL` (canonical, sitemap) |
+| `SESSION_SECRET`, `CRON_SECRET`              | giá trị demo trong file | Đổi khi chia sẻ stack cho người khác        |
+
+**Cảnh báo:** compose bật `AUTH_MODE=dev` và `ALLOW_DEV_AUTH=1`, ai vào được site cũng đăng nhập được thành bất kỳ user mẫu nào, kể cả admin. Vì vậy cổng 3000 chỉ mở trên `127.0.0.1`; không đổi thành `0.0.0.0` và không mở stack này ra internet.
+
+Chỉ build image frontend:
+
+```bash
+docker build -t montaku-frontend-prompts .
+```
+
+```bash
+docker run -p 3000:3000 -e BACKEND_URL=http://host.docker.internal:4000 montaku-frontend-prompts
+```
+
+- **Lúc chạy (`-e`):** `BACKEND_URL` (mặc định `http://backend:4000`, tên service trong compose), `NEXT_PUBLIC_SITE_URL` cho phía server.
+- **Lúc build (`--build-arg`):** `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `R2_PUBLIC_BASE_URL`. Next nhúng chúng vào bundle nên phải có lúc build. Đây đều là giá trị công khai; tuyệt đối không truyền secret qua build arg (nằm lại trong lịch sử image).
+- Image chạy bằng user `node` (không phải root), cổng 3000, `HEALTHCHECK` gọi `/robots.txt` (không phụ thuộc backend). Next build ở chế độ `output: "standalone"`.
+- Tag `v*` trên `main`: CI đẩy `ghcr.io/montakun/frontend-prompts:<tag>` và `:latest`. Giá trị `NEXT_PUBLIC_*` cho image này lấy từ **Variables** (không phải Secrets) của repo trên GitHub.
 
 ## Lệnh
 
@@ -76,7 +112,10 @@ e2e/                Playwright
 ## Nhánh, CI/CD và deploy
 
 - **`main` được khoá.** Không ai đẩy thẳng vào `main`. Mọi thay đổi đi qua Pull Request, CI phải xanh, và chỉ chủ dự án (@jeikai) được merge.
-- **Mỗi lần push lên bất kỳ nhánh nào** và mỗi PR vào `main`: Prettier → ESLint → typecheck → test → build.
+- **Mỗi lần push lên bất kỳ nhánh nào** và mỗi PR vào `main`: Prettier → ESLint → typecheck → test → build (job bắt buộc "Lint, format, test, build"), cộng thêm:
+  - **E2E (Playwright):** checkout `Montakun/backend` vào `./backend-src` (cùng tên nhánh nếu backend có nhánh đó, không thì `main`; chạy tay qua "Run workflow" thì chọn được `backend_ref`), build frontend rồi chạy `pnpm test:e2e` với backend PGlite + đăng nhập dev. Lỗi thì tải `playwright-report` trong Artifacts.
+  - **Docker image:** build image (cache GHA), không đẩy.
+  - Quét secret (gitleaks), `pnpm audit`, CodeQL.
 - **Deploy production:** merge PR vào `main`, rồi gắn tag lên commit đó:
   ```bash
   git checkout main && git pull
@@ -84,5 +123,5 @@ e2e/                Playwright
   ```bash
   git tag v0.1.0 && git push origin v0.1.0
   ```
-  CI chạy lại các bước kiểm tra, rồi deploy lên Vercel. Tag không nằm trên `main` thì CI không deploy.
+  CI chạy lại các bước kiểm tra và E2E, rồi deploy lên Vercel và đẩy image lên GHCR. Tag không nằm trên `main` thì CI không deploy, không đẩy image.
 - **Cài đặt một lần cho deploy:** tạo project Vercel cho repo này, đặt env theo `.env.example` (`BACKEND_URL` là URL production của backend), rồi thêm ba secret vào GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. File `vercel.json` tắt tự deploy theo git, nên chỉ tag mới deploy.

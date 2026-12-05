@@ -1,13 +1,21 @@
 name: CI/CD
 
-# Every branch push and every PR into main: format → lint → typecheck → test → build.
-# A tag v* (put on a commit that is already on main): the same checks, then deploy to production.
+# Every branch push and every PR into main: format → lint → typecheck → test → build, E2E against
+# the real backend, Docker image build, secret scan and dependency audit.
+# A tag v* (put on a commit that is already on main): the same checks, then deploy to production
+# (Vercel) and publish the Docker image to GHCR.
 on:
   push:
     branches: ["**"]
     tags: ["v*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: "Montakun/backend branch, tag or SHA for E2E (empty: same branch name if it exists, else main)"
+        required: false
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,6 +26,7 @@ permissions:
 
 env:
   NEXT_TELEMETRY_DISABLED: "1"
+  IMAGE: ghcr.io/montakun/frontend-prompts
 
 jobs:
   check:
@@ -42,6 +51,82 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the backend ref (input, else the same branch name, else main)
+        id: backend
+        env:
+          INPUT_REF: ${{ inputs.backend_ref }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          ref="$INPUT_REF"
+          if [ -z "$ref" ]; then
+            if [ "$GITHUB_REF_TYPE" = "branch" ] || [ -n "$GITHUB_HEAD_REF" ]; then
+              if git ls-remote --exit-code --heads https://github.com/Montakun/backend.git "$BRANCH" >/dev/null; then
+                ref="$BRANCH"
+              fi
+            fi
+          fi
+          ref="${ref:-main}"
+          echo "Backend ref: $ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Montakun/backend
+          ref: ${{ steps.backend.outputs.ref }}
+          path: backend-src
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            backend-src/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Install the backend
+        run: pnpm --dir backend-src install --frozen-lockfile
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build
+        run: pnpm build
+      # Playwright starts the backend (PGlite in memory, seeded, AUTH_MODE=dev) and `pnpm start`.
+      # VIDEO_PROVIDER stays mock: E2E never calls a paid provider.
+      - name: E2E
+        run: pnpm test:e2e
+        env:
+          CI: "true"
+          BACKEND_DIR: ./backend-src
+          VIDEO_PROVIDER: mock
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: ${{ env.IMAGE }}:ci
+          cache-from: type=gha,scope=frontend-prompts
+          cache-to: type=gha,scope=frontend-prompts,mode=max
 
   secrets:
     name: Secret scan (gitleaks)
@@ -71,7 +156,7 @@ jobs:
 
   deploy:
     name: Deploy to production (Vercel)
-    needs: check
+    needs: [check, e2e]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -105,3 +190,51 @@ jobs:
       - run: pnpm dlx vercel@68 pull --yes --environment=production --token="$VERCEL_TOKEN"
       - run: pnpm dlx vercel@68 build --prod --token="$VERCEL_TOKEN"
       - run: pnpm dlx vercel@68 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+  publish-image:
+    name: Publish image (GHCR)
+    needs: [check, e2e, docker]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The only job allowed to write packages, and only on v* tags.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tag must point at a commit on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main. Merge the PR into main first, then tag that commit."
+            exit 1
+          fi
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # NEXT_PUBLIC_* are inlined at build time and public by design: set them as repository
+      # *variables* (Settings → Secrets and variables → Actions → Variables), never secrets.
+      # BACKEND_URL is not here: the image reads it at run time.
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000' }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            R2_PUBLIC_BASE_URL=${{ vars.R2_PUBLIC_BASE_URL }}
+          cache-from: type=gha,scope=frontend-prompts
