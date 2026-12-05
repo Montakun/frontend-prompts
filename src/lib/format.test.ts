@@ -4,6 +4,7 @@ import {
   formatDuration,
   initials,
   percent,
+  safeFileHref,
   safeHttpUrl,
   signedAmount,
 } from "./format";
@@ -34,6 +35,16 @@ describe("formatters", () => {
     expect(initials("an")).toBe("A");
     expect(safeHttpUrl("javascript:alert(1)")).toBeNull();
     expect(safeHttpUrl("https://x.dev/a")).toBe("https://x.dev/a");
+    expect(safeHttpUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
+  });
+  it("keeps file links same-origin or http(s)", () => {
+    expect(safeFileHref("/api/uploads/local/skills/a.zip")).toBe("/api/uploads/local/skills/a.zip");
+    expect(safeFileHref("https://cdn.example.com/a.zip")).toBe("https://cdn.example.com/a.zip");
+    expect(safeFileHref("//evil.example/a.zip")).toBeNull();
+    expect(safeFileHref("/\\evil.example/a.zip")).toBeNull();
+    expect(safeFileHref("javascript:alert(1)")).toBeNull();
+    expect(safeFileHref("data:application/zip;base64,AA==")).toBeNull();
+    expect(safeFileHref(undefined)).toBeNull();
   });
   it("builds query strings without empty values", () => {
     expect(queryString({ tab: "new", kind: undefined, q: "" })).toBe("?tab=new");

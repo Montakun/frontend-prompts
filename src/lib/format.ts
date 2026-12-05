@@ -42,3 +42,13 @@ export function safeHttpUrl(raw: string): string | null {
     return null;
   }
 }
+
+/**
+ * Href for a file we serve or store: a same-origin path ("/api/uploads/local/…", never "//host")
+ * or an http(s) URL. Anything else (javascript:, data:, blob:…) gives null.
+ */
+export function safeFileHref(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  if (raw.startsWith("/")) return /^\/(?![/\\])/.test(raw) ? raw : null;
+  return safeHttpUrl(raw);
+}

@@ -191,3 +191,21 @@ test("T-NF-03 reduced motion prints tickets straight and still on hover", async 
   expect(["none", "0deg"]).toContain(s.rotate);
   expect(s.transform).toBe("none");
 });
+
+test("security headers: CSP is sent and browsing the feed and a ticket breaks none of it", async ({
+  page,
+}) => {
+  const violations: string[] = [];
+  page.on("console", (m) => {
+    if (/Content Security Policy|Refused to (load|execute|connect|apply)/i.test(m.text()))
+      violations.push(m.text());
+  });
+  const res = await page.goto("/en");
+  const headers = res?.headers() ?? {};
+  expect(headers["content-security-policy"]).toContain("object-src 'none'");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  await openFirstTicket(page);
+  await page.goto("/en/u/minhthu");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(violations).toEqual([]);
+});

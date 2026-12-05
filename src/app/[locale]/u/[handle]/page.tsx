@@ -146,7 +146,7 @@ export default async function ProfilePage({
                     <li key={url}>
                       <a
                         href={url}
-                        rel="nofollow noopener"
+                        rel="nofollow ugc noopener noreferrer"
                         className="underline underline-offset-4"
                       >
                         {l.label || new URL(url).hostname}

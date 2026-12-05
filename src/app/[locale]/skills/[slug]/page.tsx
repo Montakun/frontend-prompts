@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { FeedGrid } from "@/components/feed-grid";
 import { Link } from "@/i18n/navigation";
-import { safeHttpUrl } from "@/lib/format";
+import { safeFileHref, safeHttpUrl } from "@/lib/format";
 import { alternatesFor } from "@/lib/seo";
 import { backend, getViewer } from "@/server/backend";
 
@@ -33,6 +33,7 @@ export default async function SkillPage({ params }: { params: Params }) {
   if (!data) notFound();
   const { skill, prompts } = data;
   const url = skill.url ? safeHttpUrl(skill.url) : null;
+  const fileHref = safeFileHref(skill.fileUrl);
 
   return (
     <section className="wrap py-10 md:py-16">
@@ -60,13 +61,13 @@ export default async function SkillPage({ params }: { params: Params }) {
           </p>
           <p className="font-mono text-sm">{t("usedBy", { count: skill.promptCount })}</p>
           {url ? (
-            <a href={url} rel="nofollow noopener" className={buttonClass("muc")}>
+            <a href={url} rel="nofollow ugc noopener noreferrer" className={buttonClass("muc")}>
               <LinkIcon />
               {t("open")}
             </a>
           ) : null}
-          {skill.fileUrl ? (
-            <a href={skill.fileUrl} download className={buttonClass("vien")}>
+          {fileHref ? (
+            <a href={fileHref} download className={buttonClass("vien")}>
               {t("download")}
             </a>
           ) : null}
