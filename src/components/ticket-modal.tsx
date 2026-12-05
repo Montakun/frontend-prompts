@@ -3,11 +3,17 @@
 import { CloseIcon } from "@montaku/ui";
 import { type ReactNode, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 /**
  * Modal shell for the intercepted /p/[slug] route. Native <dialog> + showModal():
  * focus is trapped, the feed behind is inert, Esc / backdrop / close button go back.
+ *
+ * The @modal slot has no catch-all page: on a soft navigation elsewhere Next keeps the slot's
+ * last state, so the modal hides itself once the URL is no longer a ticket. (A `[...rest]`
+ * catch-all returning null made the router's predicted tree disagree with the server's on
+ * every navigation, which forced a second full RSC fetch and React's "called use() to
+ * suspend… did not call use()" dev error, e.g. when opening the Leaderboard.)
  */
 export function TicketModal({
   children,
@@ -22,15 +28,19 @@ export function TicketModal({
 }) {
   const router = useRouter();
   const locale = useLocale();
+  const pathname = usePathname();
+  const onTicket = pathname.startsWith("/p/");
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const d = ref.current;
-    if (d && !d.open) d.showModal();
-    d?.scrollTo({ top: 0 });
-  }, [fullPageHref]);
+    if (!d) return;
+    if (!d.open) d.showModal();
+    d.scrollTo({ top: 0 });
+  }, [fullPageHref, onTicket]);
 
   const close = () => router.back();
+  if (!onTicket) return null;
 
   return (
     <dialog

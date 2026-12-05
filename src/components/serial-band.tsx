@@ -1,11 +1,11 @@
-import { formatSerial } from "@montaku/core";
 import type { Card } from "@/server/api-types";
+import { promptNumber } from "@/lib/format";
 
 /** Ink strip of the latest serials, like a ticket printer's tape. Decorative. */
 export function SerialBand({ items }: { items: Card[] }) {
   const text = items
     .slice(0, 6)
-    .map((p) => `${formatSerial(p.serial)} · ${p.model.toUpperCase()}`)
+    .map((p) => `${promptNumber(p.serial)} · ${p.model.toUpperCase()}`)
     .join("      ");
   return (
     <div

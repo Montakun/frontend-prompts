@@ -2,13 +2,12 @@
 
 import {
   detectPromptLang,
-  formatSerial,
   LIMITS,
   PROMPT_KINDS,
   type PromptKind,
   type PromptLang,
 } from "@montaku/core";
-import { Button, CloseIcon, cx } from "@montaku/ui";
+import { Button, CloseIcon, cx, PlusIcon, UploadIcon } from "@montaku/ui";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
@@ -30,7 +29,10 @@ import { readMediaInfo, uploadFile } from "@/lib/upload";
 import type { Card, CreatePromptResult, Detail, Viewer } from "@/server/api-types";
 import { licenseKey } from "../format";
 import { TicketCard } from "../ticket-card";
+import { FieldHead } from "./field-head";
+import { ModelPicker } from "./model-picker";
 import { SkillPicker } from "./skill-picker";
+import { promptNumber } from "@/lib/format";
 
 const LOCAL_KEY = "mtk-post-draft";
 const AUTOSAVE_MS = 5_000;
@@ -103,6 +105,7 @@ export function PostWizard({
   const tk = useTranslations("feed");
   const tl = useTranslations("lang");
   const tlic = useTranslations("license");
+  const td = useTranslations("detail");
   const format = useFormatter();
   const locale = useLocale();
   const id = useId();
@@ -359,7 +362,7 @@ export function PostWizard({
     setTagInput("");
   }
 
-  const nextSerial = formatSerial(latestSerial + 1);
+  const nextSerial = promptNumber(latestSerial + 1);
   const previewCard: Card = {
     id: "preview",
     serial: latestSerial + 1,
@@ -392,6 +395,22 @@ export function PostWizard({
   };
 
   const steps = [t("step1"), t("step2"), t("step3")];
+  type HelpKey =
+    | "media"
+    | "kind"
+    | "title"
+    | "prompt"
+    | "negative"
+    | "model"
+    | "seed"
+    | "params"
+    | "skills"
+    | "tags"
+    | "license";
+  const help = (k: HelpKey) => ({
+    text: t(`helpText.${k}.text`),
+    example: t(`helpText.${k}.example`),
+  });
   const fieldClass = (field: keyof PostDraft) => cx("field", err(field) && "is-invalid");
   const describe = (field: keyof PostDraft, hint?: boolean) =>
     [err(field) ? `${id}-${field}-err` : null, hint ? `${id}-${field}-hint` : null]
@@ -460,7 +479,17 @@ export function PostWizard({
       ) : null}
 
       {step === 1 ? (
-        <section className="mt-5">
+        <section className="mt-3 grid max-w-[980px] gap-6" aria-labelledby={`${id}-media-label`}>
+          <div className="flex flex-col gap-2">
+            <FieldHead
+              labelId={`${id}-media-label`}
+              label={t("step1Title")}
+              required
+              help={help("media")}
+            />
+            <p className="text-ink-muted max-w-[62ch]">{t("step1Intro")}</p>
+          </div>
+
           <div
             className={cx("drop-zone", dragging && "is-over", err("media") && "is-invalid")}
             onDragOver={(e) => {
@@ -474,35 +503,57 @@ export function PostWizard({
               if (e.dataTransfer.files.length) void addFiles(e.dataTransfer.files);
             }}
           >
-            <p className="brush text-[30px] md:text-[38px]">
-              {dragging ? t("dropHere") : t("dropTitle")}
-            </p>
-            <p id={`${id}-media-hint`} className="text-ink-muted mt-2 max-w-[56ch] text-sm">
-              {t("dropHint")}
-            </p>
-            <input
-              ref={fileInput}
-              id={`${id}-media`}
-              type="file"
-              multiple
-              accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"
-              className="sr-only"
-              aria-describedby={describe("media", true)}
-              onChange={(e) => {
-                if (e.target.files?.length) void addFiles(e.target.files);
-                e.target.value = "";
-              }}
-            />
-            <label htmlFor={`${id}-media`} className="btn btn-muc mt-5 cursor-pointer">
-              {t("choose")}
-            </label>
-            <p className="text-ink-muted mt-3 font-mono text-xs">
-              {t("filesCount", { count: d.media.length, max: MAX_FILES })}
-            </p>
+            <div className="flex w-full flex-col items-center gap-3 text-center">
+              <span
+                aria-hidden
+                className="border-ink bg-paper grid h-14 w-14 place-items-center rounded-full border-[1.5px]"
+              >
+                <UploadIcon size={26} />
+              </span>
+              <p className="brush text-[26px] leading-tight md:text-[32px]">
+                {dragging ? t("dropHere") : t("dropTitle")}
+              </p>
+              <p className="text-ink-muted text-sm">{t("dropOr")}</p>
+              <input
+                ref={fileInput}
+                id={`${id}-media`}
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"
+                className="peer sr-only"
+                aria-required
+                aria-invalid={err("media") ? true : undefined}
+                aria-describedby={describe("media", true)}
+                onChange={(e) => {
+                  if (e.target.files?.length) void addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              <label
+                htmlFor={`${id}-media`}
+                className="btn btn-son cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--color-tem)]"
+              >
+                <PlusIcon />
+                {t("choose")}
+              </label>
+            </div>
+            <dl
+              id={`${id}-media-hint`}
+              className="border-rule mt-6 grid w-full gap-x-6 gap-y-1 border-t border-dashed pt-4 text-sm sm:grid-cols-[auto_1fr]"
+            >
+              <dt className="font-semibold">{t("formatsImage")}</dt>
+              <dd className="text-ink-muted">{t("formatsImageList")}</dd>
+              <dt className="font-semibold">{t("formatsVideo")}</dt>
+              <dd className="text-ink-muted">{t("formatsVideoList")}</dd>
+              <dt className="sr-only">{t("yourFiles")}</dt>
+              <dd className="text-ink-muted sm:col-start-2">
+                {t("formatsCount", { max: MAX_FILES })}
+              </dd>
+            </dl>
           </div>
           <ErrorLine field="media" />
           {problems.length ? (
-            <ul role="alert" className="mt-3 flex flex-col gap-1 text-sm">
+            <ul role="alert" className="flex flex-col gap-1 text-sm">
               {problems.map((p, i) => (
                 <li key={i} className="post-error">
                   {p.code === "tooMany"
@@ -514,359 +565,464 @@ export function PostWizard({
           ) : null}
 
           {d.media.length || uploads.length ? (
-            <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-              {d.media.map((m, i) => (
-                <li key={`${m.key}-${i}`} className="flex flex-col gap-1.5">
-                  <div
-                    className="bg-paper-deep border-ink relative overflow-hidden border"
-                    style={{ aspectRatio: `${m.width || 4} / ${m.height || 5}` }}
-                  >
-                    {m.kind === "video" ? (
-                      <video
-                        src={m.previewUrl}
-                        muted
-                        playsInline
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={m.previewUrl} alt="" className="h-full w-full object-cover" />
-                    )}
-                    {i === 0 ? (
-                      <span className="bg-ink text-paper absolute top-1.5 left-1.5 px-1.5 py-0.5 font-mono text-[11px]">
-                        {t("cover")}
-                      </span>
-                    ) : null}
-                    <button
-                      type="button"
-                      className="bg-paper-raised border-ink absolute top-1.5 right-1.5 grid h-8 w-8 place-items-center border"
-                      aria-label={t("removeFile", { name: `${i + 1}` })}
-                      onClick={() => {
-                        setMediaDirty(true);
-                        update({ media: d.media.filter((_, j) => j !== i) });
-                      }}
+            <div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-semibold">{t("yourFiles")}</h3>
+                <p className="text-ink-muted font-mono text-xs">
+                  {t("filesCount", { count: d.media.length, max: MAX_FILES })}
+                </p>
+              </div>
+              <p className="text-ink-muted mt-1 text-[13px]">{t("coverHint")}</p>
+              <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+                {d.media.map((m, i) => (
+                  <li key={`${m.key}-${i}`} className="flex flex-col gap-1.5">
+                    <div
+                      className={cx(
+                        "bg-paper-deep relative overflow-hidden border",
+                        i === 0 ? "border-ink border-2" : "border-ink-muted",
+                      )}
+                      style={{ aspectRatio: `${m.width || 4} / ${m.height || 5}` }}
                     >
-                      <CloseIcon size={14} />
-                    </button>
-                  </div>
-                  {i > 0 ? (
-                    <button
-                      type="button"
-                      className="text-left text-[13px] underline underline-offset-4"
-                      onClick={() => {
-                        setMediaDirty(true);
-                        update({ media: [m, ...d.media.filter((_, j) => j !== i)] });
-                      }}
-                    >
-                      {t("moveFirst", { name: `${i + 1}` })}
-                    </button>
-                  ) : null}
-                </li>
-              ))}
-              {uploads.map((u) => (
-                <li key={u.id} className="flex flex-col gap-1.5">
-                  <div className="bg-paper-deep border-ink-muted relative aspect-[4/5] overflow-hidden border border-dashed">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={u.previewUrl}
-                      alt=""
-                      className="h-full w-full object-cover opacity-60"
-                    />
-                    <div className="meter absolute inset-x-2 bottom-2 !h-2.5">
-                      <span style={{ width: `${Math.round(u.progress * 100)}%` }} />
+                      {m.kind === "video" ? (
+                        <video
+                          src={m.previewUrl}
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={m.previewUrl} alt="" className="h-full w-full object-cover" />
+                      )}
+                      {i === 0 ? (
+                        <span className="bg-ink text-paper absolute top-1.5 left-1.5 px-1.5 py-0.5 font-mono text-[11px]">
+                          {t("cover")}
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="bg-paper-raised border-ink absolute top-1.5 right-1.5 grid h-8 w-8 place-items-center border"
+                        aria-label={t("removeFile", { name: `${i + 1}` })}
+                        onClick={() => {
+                          setMediaDirty(true);
+                          update({ media: d.media.filter((_, j) => j !== i) });
+                        }}
+                      >
+                        <CloseIcon size={14} />
+                      </button>
                     </div>
-                  </div>
-                  <p className="text-[13px] break-all" role={u.failed ? "alert" : undefined}>
-                    {u.failed
-                      ? t("uploadFailed", { name: u.name })
-                      : t("uploading", { name: u.name, pct: Math.round(u.progress * 100) })}
-                  </p>
-                </li>
-              ))}
-            </ul>
+                    {i > 0 ? (
+                      <button
+                        type="button"
+                        className="text-left text-[13px] underline underline-offset-4"
+                        aria-label={t("moveFirst", { name: `${i + 1}` })}
+                        onClick={() => {
+                          setMediaDirty(true);
+                          update({ media: [m, ...d.media.filter((_, j) => j !== i)] });
+                        }}
+                      >
+                        {t("makeCover")}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+                {uploads.map((u) => (
+                  <li key={u.id} className="flex flex-col gap-1.5">
+                    <div className="bg-paper-deep border-ink-muted relative aspect-[4/5] overflow-hidden border border-dashed">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={u.previewUrl}
+                        alt=""
+                        className="h-full w-full object-cover opacity-60"
+                      />
+                      <div className="meter absolute inset-x-2 bottom-2 !h-2.5">
+                        <span style={{ width: `${Math.round(u.progress * 100)}%` }} />
+                      </div>
+                    </div>
+                    <p className="text-[13px] break-all" role={u.failed ? "alert" : undefined}>
+                      {u.failed
+                        ? t("uploadFailed", { name: u.name })
+                        : t("uploading", { name: u.name, pct: Math.round(u.progress * 100) })}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </section>
       ) : null}
 
       {step === 2 ? (
-        <section className="mt-5 grid max-w-[860px] gap-6">
-          <fieldset>
-            <legend className="mb-2 font-semibold">{t("kind")}</legend>
-            <div className="flex flex-wrap gap-2" id={`${id}-kind`} tabIndex={-1}>
-              {PROMPT_KINDS.map((k) => (
-                <label
-                  key={k}
-                  className="chip cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-ink)] has-[:checked]:text-[var(--color-paper)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-tem)]"
-                  style={{ "--k": STRIPE[k] } as CSSProperties}
-                >
-                  <input
-                    type="radio"
-                    name="kind"
-                    value={k}
-                    checked={d.kind === k}
-                    onChange={() => update({ kind: k })}
-                    className="sr-only"
-                  />
-                  <i aria-hidden />
-                  {tk(k)}
-                </label>
-              ))}
+        <section className="mt-5 grid max-w-[860px] gap-10">
+          <div className="grid gap-6">
+            <h3 className="post-section">{t("sectionResult")}</h3>
+            <div className="flex flex-col gap-2">
+              <FieldHead
+                labelId={`${id}-kind-label`}
+                label={t("kind")}
+                required
+                help={help("kind")}
+              />
+              <div
+                role="radiogroup"
+                aria-labelledby={`${id}-kind-label`}
+                aria-required
+                aria-describedby={describe("kind", true)}
+                className="flex flex-wrap gap-2"
+                id={`${id}-kind`}
+                tabIndex={-1}
+              >
+                {PROMPT_KINDS.map((k) => (
+                  <label
+                    key={k}
+                    className="chip cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-ink)] has-[:checked]:text-[var(--color-paper)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-tem)]"
+                    style={{ "--k": STRIPE[k] } as CSSProperties}
+                  >
+                    <input
+                      type="radio"
+                      name="kind"
+                      value={k}
+                      checked={d.kind === k}
+                      onChange={() => update({ kind: k })}
+                      className="sr-only"
+                    />
+                    <i aria-hidden />
+                    {tk(k)}
+                  </label>
+                ))}
+              </div>
+              <p id={`${id}-kind-hint`} className="text-ink-muted text-[13px]">
+                {t("kindHint")}
+              </p>
+              <ErrorLine field="kind" />
             </div>
-            <ErrorLine field="kind" />
-          </fieldset>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-title`} className="font-semibold">
-              {t("titleLabel")}
-            </label>
-            <input
-              id={`${id}-title`}
-              className={fieldClass("title")}
-              value={d.title}
-              maxLength={140}
-              onChange={(e) => update({ title: e.target.value })}
-              aria-invalid={err("title") ? true : undefined}
-              aria-describedby={describe("title", true)}
-            />
-            <p id={`${id}-title-hint`} className="text-ink-muted text-[13px]">
-              {t("titleHint")}
-            </p>
-            <ErrorLine field="title" />
+            <div className="flex flex-col gap-1.5">
+              <FieldHead
+                htmlFor={`${id}-title`}
+                label={t("titleLabel")}
+                required
+                help={help("title")}
+              />
+              <input
+                id={`${id}-title`}
+                className={fieldClass("title")}
+                value={d.title}
+                maxLength={140}
+                onChange={(e) => update({ title: e.target.value })}
+                aria-required
+                aria-invalid={err("title") ? true : undefined}
+                aria-describedby={describe("title", true)}
+              />
+              <p id={`${id}-title-hint`} className="text-ink-muted text-[13px]">
+                {t("titleHint")}
+              </p>
+              <ErrorLine field="title" />
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-baseline justify-between gap-3">
-              <label htmlFor={`${id}-promptText`} className="font-semibold">
-                {t("prompt")}
-              </label>
-              <span className="text-ink-muted font-mono text-xs">
-                {t("promptCount", {
-                  n: format.number(d.promptText.length),
-                  max: format.number(LIMITS.promptMaxChars),
-                })}
-              </span>
+          <div className="grid gap-6">
+            <h3 className="post-section">{t("sectionPrompt")}</h3>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <FieldHead
+                  htmlFor={`${id}-promptText`}
+                  label={t("prompt")}
+                  required
+                  help={help("prompt")}
+                />
+                <span className="text-ink-muted font-mono text-xs">
+                  {t("promptCount", {
+                    n: format.number(d.promptText.length),
+                    max: format.number(LIMITS.promptMaxChars),
+                  })}
+                </span>
+              </div>
+              <textarea
+                id={`${id}-promptText`}
+                className={cx(fieldClass("promptText"), "min-h-40 font-mono text-[15px]")}
+                value={d.promptText}
+                lang={d.lang}
+                onChange={(e) => update({ promptText: e.target.value })}
+                aria-required
+                aria-invalid={err("promptText") ? true : undefined}
+                aria-describedby={describe("promptText", true)}
+                spellCheck={false}
+              />
+              <p id={`${id}-promptText-hint`} className="text-ink-muted text-[13px]">
+                {t("promptHint")}
+              </p>
+              <ErrorLine field="promptText" />
             </div>
-            <textarea
-              id={`${id}-promptText`}
-              className={cx(fieldClass("promptText"), "min-h-40 font-mono text-[15px]")}
-              value={d.promptText}
-              lang={d.lang}
-              onChange={(e) => update({ promptText: e.target.value })}
-              aria-invalid={err("promptText") ? true : undefined}
-              aria-describedby={describe("promptText", true)}
-              spellCheck={false}
-            />
-            <p id={`${id}-promptText-hint`} className="text-ink-muted text-[13px]">
-              {t("promptHint")}
-            </p>
-            <ErrorLine field="promptText" />
+
+            {d.promptText.trim() ? (
+              <fieldset
+                id={`${id}-lang`}
+                tabIndex={-1}
+                className={cx(
+                  "border-ink-muted border border-dashed p-4",
+                  err("lang") && "is-invalid",
+                )}
+              >
+                <legend className="px-1 font-semibold">
+                  {t("langQuestion")}
+                  <span aria-hidden className="text-son ml-0.5 font-bold">
+                    *
+                  </span>
+                </legend>
+                {detected ? (
+                  <p className="text-ink-muted text-sm">{t("detected", { lang: tl(detected) })}</p>
+                ) : null}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(["en", "vi"] as PromptLang[]).map((l) => (
+                    <label
+                      key={l}
+                      className="chip cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-ink)] has-[:checked]:text-[var(--color-paper)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-tem)]"
+                    >
+                      <input
+                        type="radio"
+                        name="lang"
+                        value={l}
+                        checked={d.langConfirmed && d.lang === l}
+                        onChange={() => update({ lang: l, langConfirmed: true })}
+                        className="sr-only"
+                      />
+                      <span className="inline-block first-letter:uppercase">
+                        {l === detected && !d.langConfirmed
+                          ? t("langConfirm", { lang: tl(l) })
+                          : tl(l)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <ErrorLine field="lang" />
+              </fieldset>
+            ) : null}
+
+            <div className="flex flex-col gap-1.5">
+              <FieldHead
+                htmlFor={`${id}-neg`}
+                label={t("negative")}
+                optional
+                help={help("negative")}
+              />
+              <textarea
+                id={`${id}-neg`}
+                className="field min-h-20 font-mono text-sm"
+                value={d.negativePrompt}
+                lang={d.lang}
+                onChange={(e) => update({ negativePrompt: e.target.value })}
+                aria-describedby={`${id}-neg-hint`}
+                spellCheck={false}
+              />
+              <p id={`${id}-neg-hint`} className="text-ink-muted text-[13px]">
+                {t("negativeHint")}
+              </p>
+            </div>
           </div>
 
-          {d.promptText.trim() ? (
-            <fieldset
-              id={`${id}-lang`}
-              tabIndex={-1}
-              className={cx(
-                "border-ink-muted border border-dashed p-4",
-                err("lang") && "is-invalid",
-              )}
+          <div className="grid gap-6">
+            <h3 className="post-section">{t("sectionSettings")}</h3>
+            <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
+              <div className="flex flex-col gap-1.5">
+                <FieldHead
+                  htmlFor={`${id}-model`}
+                  label={t("model")}
+                  required
+                  help={help("model")}
+                />
+                <ModelPicker
+                  id={`${id}-model`}
+                  value={d.model}
+                  onChange={(model) => update({ model })}
+                  inputProps={{
+                    className: cx(fieldClass("model"), "w-full font-mono"),
+                    maxLength: 80,
+                    placeholder: t("modelHint"),
+                    "aria-required": true,
+                    "aria-invalid": err("model") ? true : undefined,
+                    "aria-describedby": describe("model"),
+                  }}
+                />
+                <ErrorLine field="model" />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <FieldHead htmlFor={`${id}-seed`} label={t("seed")} optional help={help("seed")} />
+                <input
+                  id={`${id}-seed`}
+                  className={cx(fieldClass("seed"), "font-mono")}
+                  inputMode="numeric"
+                  value={d.seed}
+                  onChange={(e) => update({ seed: e.target.value })}
+                  aria-invalid={err("seed") ? true : undefined}
+                  aria-describedby={describe("seed", true)}
+                />
+                <p id={`${id}-seed-hint`} className="text-ink-muted text-[13px]">
+                  {t("seedHint")}
+                </p>
+                <ErrorLine field="seed" />
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-labelledby={`${id}-params-label`}
+              aria-describedby={`${id}-params-hint`}
+              className="flex flex-col gap-2"
             >
-              <legend className="px-1 font-semibold">{t("langQuestion")}</legend>
-              {detected ? (
-                <p className="text-ink-muted text-sm">{t("detected", { lang: tl(detected) })}</p>
-              ) : null}
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(["en", "vi"] as PromptLang[]).map((l) => (
+              <FieldHead
+                labelId={`${id}-params-label`}
+                label={t("params")}
+                optional
+                help={help("params")}
+              />
+              <p id={`${id}-params-hint`} className="text-ink-muted text-[13px]">
+                {t("paramsHint")}
+              </p>
+              {d.params.map((row, i) => (
+                <div key={i} className="flex gap-2">
+                  <input
+                    className="field w-2/5 font-mono text-sm"
+                    aria-label={`${t("paramKey")} ${i + 1}`}
+                    placeholder={t("paramKey")}
+                    value={row.key}
+                    onChange={(e) =>
+                      update({
+                        params: d.params.map((p, j) =>
+                          j === i ? { ...p, key: e.target.value } : p,
+                        ),
+                      })
+                    }
+                  />
+                  <input
+                    className="field flex-1 font-mono text-sm"
+                    aria-label={`${t("paramValue")} ${i + 1}`}
+                    placeholder={t("paramValue")}
+                    value={row.value}
+                    onChange={(e) =>
+                      update({
+                        params: d.params.map((p, j) =>
+                          j === i ? { ...p, value: e.target.value } : p,
+                        ),
+                      })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-vien px-3"
+                    aria-label={t("removeParam", { key: row.key || String(i + 1) })}
+                    onClick={() => update({ params: d.params.filter((_, j) => j !== i) })}
+                  >
+                    <CloseIcon size={14} />
+                  </button>
+                </div>
+              ))}
+              <Button
+                variant="vien"
+                className="self-start text-sm"
+                onClick={() => update({ params: [...d.params, { key: "", value: "" }] })}
+              >
+                {t("addParam")}
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid gap-6">
+            <h3 className="post-section">{t("sectionMore")}</h3>
+            <div className="flex flex-col gap-1.5">
+              <FieldHead
+                htmlFor={`${id}-skills`}
+                label={t("skills")}
+                optional
+                help={help("skills")}
+              />
+              <p id={`${id}-skills-hint`} className="text-ink-muted text-[13px]">
+                {t("skillsHint")}
+              </p>
+              <SkillPicker
+                id={`${id}-skills`}
+                describedBy={`${id}-skills-hint`}
+                skills={d.skills}
+                newSkill={d.newSkill}
+                onChange={(skills, newSkill) => update({ skills, newSkill })}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <FieldHead htmlFor={`${id}-tags`} label={t("tags")} optional help={help("tags")} />
+              <div className="field flex flex-wrap items-center gap-1.5 !py-1.5">
+                {d.tags.map((tag) => (
+                  <span key={tag} className="tag">
+                    #{tag}
+                    <button
+                      type="button"
+                      aria-label={t("tagRemove", { tag })}
+                      onClick={() => update({ tags: d.tags.filter((x) => x !== tag) })}
+                      className="grid h-6 w-6 place-items-center"
+                    >
+                      <CloseIcon size={12} />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  id={`${id}-tags`}
+                  className="min-w-32 flex-1 bg-transparent py-1.5 outline-none"
+                  value={tagInput}
+                  aria-describedby={`${id}-tags-hint`}
+                  onChange={(e) => {
+                    if (e.target.value.includes(",")) addTag(e.target.value);
+                    else setTagInput(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && tagInput.trim()) {
+                      e.preventDefault();
+                      addTag(tagInput);
+                    } else if (e.key === "Backspace" && !tagInput && d.tags.length) {
+                      update({ tags: d.tags.slice(0, -1) });
+                    }
+                  }}
+                  onBlur={() => tagInput.trim() && addTag(tagInput)}
+                />
+              </div>
+              <p id={`${id}-tags-hint`} className="text-ink-muted text-[13px]">
+                {t("tagsHint")}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <FieldHead
+                labelId={`${id}-license-label`}
+                label={t("license")}
+                help={help("license")}
+              />
+              <div
+                role="radiogroup"
+                aria-labelledby={`${id}-license-label`}
+                aria-describedby={`${id}-license-hint`}
+                className="flex flex-wrap gap-2"
+              >
+                {(["cc-by-4.0", "cc0"] as const).map((l) => (
                   <label
                     key={l}
                     className="chip cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-ink)] has-[:checked]:text-[var(--color-paper)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-tem)]"
                   >
                     <input
                       type="radio"
-                      name="lang"
+                      name="license"
                       value={l}
-                      checked={d.langConfirmed && d.lang === l}
-                      onChange={() => update({ lang: l, langConfirmed: true })}
+                      checked={d.license === l}
+                      onChange={() => update({ license: l })}
                       className="sr-only"
                     />
-                    <span className="inline-block first-letter:uppercase">
-                      {l === detected && !d.langConfirmed
-                        ? t("langConfirm", { lang: tl(l) })
-                        : tl(l)}
-                    </span>
+                    {tlic(licenseKey(l))}
                   </label>
                 ))}
               </div>
-              <ErrorLine field="lang" />
-            </fieldset>
-          ) : null}
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-neg`} className="font-semibold">
-              {t("negative")}
-            </label>
-            <textarea
-              id={`${id}-neg`}
-              className="field min-h-20 font-mono text-sm"
-              value={d.negativePrompt}
-              lang={d.lang}
-              onChange={(e) => update({ negativePrompt: e.target.value })}
-              spellCheck={false}
-            />
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${id}-model`} className="font-semibold">
-                {t("model")}
-              </label>
-              <input
-                id={`${id}-model`}
-                className={cx(fieldClass("model"), "font-mono")}
-                value={d.model}
-                maxLength={80}
-                onChange={(e) => update({ model: e.target.value })}
-                placeholder={t("modelHint")}
-                aria-invalid={err("model") ? true : undefined}
-                aria-describedby={describe("model")}
-              />
-              <ErrorLine field="model" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${id}-seed`} className="font-semibold">
-                {t("seed")}
-              </label>
-              <input
-                id={`${id}-seed`}
-                className={cx(fieldClass("seed"), "font-mono")}
-                inputMode="numeric"
-                value={d.seed}
-                onChange={(e) => update({ seed: e.target.value })}
-                aria-invalid={err("seed") ? true : undefined}
-                aria-describedby={describe("seed")}
-              />
-              <ErrorLine field="seed" />
+              <p id={`${id}-license-hint`} className="text-ink-muted text-[13px]">
+                {t("licenseHint")}
+              </p>
             </div>
           </div>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 font-semibold">{t("params")}</legend>
-            {d.params.map((row, i) => (
-              <div key={i} className="flex gap-2">
-                <input
-                  className="field w-2/5 font-mono text-sm"
-                  aria-label={`${t("paramKey")} ${i + 1}`}
-                  placeholder={t("paramKey")}
-                  value={row.key}
-                  onChange={(e) =>
-                    update({
-                      params: d.params.map((p, j) => (j === i ? { ...p, key: e.target.value } : p)),
-                    })
-                  }
-                />
-                <input
-                  className="field flex-1 font-mono text-sm"
-                  aria-label={`${t("paramValue")} ${i + 1}`}
-                  placeholder={t("paramValue")}
-                  value={row.value}
-                  onChange={(e) =>
-                    update({
-                      params: d.params.map((p, j) =>
-                        j === i ? { ...p, value: e.target.value } : p,
-                      ),
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  className="btn btn-vien px-3"
-                  aria-label={t("removeParam", { key: row.key || String(i + 1) })}
-                  onClick={() => update({ params: d.params.filter((_, j) => j !== i) })}
-                >
-                  <CloseIcon size={14} />
-                </button>
-              </div>
-            ))}
-            <Button
-              variant="vien"
-              className="self-start text-sm"
-              onClick={() => update({ params: [...d.params, { key: "", value: "" }] })}
-            >
-              {t("addParam")}
-            </Button>
-          </fieldset>
-
-          <SkillPicker
-            skills={d.skills}
-            newSkill={d.newSkill}
-            onChange={(skills, newSkill) => update({ skills, newSkill })}
-          />
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-tags`} className="font-semibold">
-              {t("tags")}
-            </label>
-            <div className="field flex flex-wrap items-center gap-1.5 !py-1.5">
-              {d.tags.map((tag) => (
-                <span key={tag} className="tag">
-                  #{tag}
-                  <button
-                    type="button"
-                    aria-label={t("tagRemove", { tag })}
-                    onClick={() => update({ tags: d.tags.filter((x) => x !== tag) })}
-                    className="grid h-6 w-6 place-items-center"
-                  >
-                    <CloseIcon size={12} />
-                  </button>
-                </span>
-              ))}
-              <input
-                id={`${id}-tags`}
-                className="min-w-32 flex-1 bg-transparent py-1.5 outline-none"
-                value={tagInput}
-                aria-describedby={`${id}-tags-hint`}
-                onChange={(e) => {
-                  if (e.target.value.includes(",")) addTag(e.target.value);
-                  else setTagInput(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && tagInput.trim()) {
-                    e.preventDefault();
-                    addTag(tagInput);
-                  } else if (e.key === "Backspace" && !tagInput && d.tags.length) {
-                    update({ tags: d.tags.slice(0, -1) });
-                  }
-                }}
-                onBlur={() => tagInput.trim() && addTag(tagInput)}
-              />
-            </div>
-            <p id={`${id}-tags-hint`} className="text-ink-muted text-[13px]">
-              {t("tagsHint")}
-            </p>
-          </div>
-
-          <fieldset>
-            <legend className="mb-2 font-semibold">{t("license")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {(["cc-by-4.0", "cc0"] as const).map((l) => (
-                <label
-                  key={l}
-                  className="chip cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-ink)] has-[:checked]:text-[var(--color-paper)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-tem)]"
-                >
-                  <input
-                    type="radio"
-                    name="license"
-                    value={l}
-                    checked={d.license === l}
-                    onChange={() => update({ license: l })}
-                    className="sr-only"
-                  />
-                  {tlic(licenseKey(l))}
-                </label>
-              ))}
-            </div>
-            <p className="text-ink-muted mt-2 text-[13px]">{t("licenseHint")}</p>
-          </fieldset>
         </section>
       ) : null}
 
@@ -880,7 +1036,7 @@ export function PostWizard({
             </p>
           </div>
           <div className="min-w-0">
-            <div className="print-box" data-label={locale === "vi" ? "BẢN IN" : "PROMPT PRINT"}>
+            <div className="print-box" data-label={td("print")}>
               <pre
                 lang={d.lang}
                 className="font-mono text-[15px] leading-[1.65] whitespace-pre-wrap"

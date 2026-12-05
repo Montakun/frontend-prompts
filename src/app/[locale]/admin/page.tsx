@@ -1,4 +1,3 @@
-import { formatSerial } from "@montaku/core";
 import { buttonClass } from "@montaku/ui";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -9,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
 import type { AdminQueueType } from "@/server/api-types";
+import { promptNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -91,7 +91,7 @@ export default async function AdminPage({
                 <TicketCard prompt={item.prompt} sizes="220px" />
                 <div className="min-w-0">
                   <p className="font-mono text-xs tracking-[0.1em]">
-                    {formatSerial(item.prompt.serial)} · {ts(item.prompt.status)} ·{" "}
+                    {promptNumber(item.prompt.serial)} · {ts(item.prompt.status)} ·{" "}
                     {t("validLikes", { n: format.number(Math.round(item.validLikes)) })}
                   </p>
                   <p className="mt-1 font-semibold">

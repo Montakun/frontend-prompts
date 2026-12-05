@@ -2,7 +2,7 @@
 
 import { CloseIcon } from "@montaku/ui";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import {
   type NewSkill,
@@ -11,49 +11,95 @@ import {
   type SkillChip,
   SKILL_TYPES,
 } from "@/server/api-types";
+import { type ComboGroup, Combobox } from "./combobox";
 
-/** Pick existing skills (GET /skills?q) or describe one new skill (sent as `newSkill`). */
+const NEW = "__new__";
+
+/**
+ * Pick existing skills (combobox over GET /skills, recent ones on focus, search while typing)
+ * or describe one new skill (sent as `newSkill`). The label and help live in the form.
+ */
 export function SkillPicker({
+  id,
   skills,
   newSkill,
   onChange,
+  describedBy,
 }: {
+  id: string;
   skills: SkillChip[];
   newSkill: NewSkill | null;
   onChange: (skills: SkillChip[], newSkill: NewSkill | null) => void;
+  describedBy?: string;
 }) {
   const t = useTranslations("post");
   const ts = useTranslations("skills");
-  const id = useId();
   const [q, setQ] = useState("");
+  const [recent, setRecent] = useState<Skill[] | null>(null);
   const [results, setResults] = useState<Skill[]>([]);
   const [searched, setSearched] = useState("");
+
+  // Recent skills, shown before anything is typed.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api<Page<Skill>>("/skills?limit=8", { signal: ctrl.signal })
+      .then((r) => setRecent(r.items))
+      .catch(() => setRecent([]));
+    return () => ctrl.abort();
+  }, []);
 
   useEffect(() => {
     const term = q.trim();
     if (term.length < 2) return;
     const ctrl = new AbortController();
     const timer = setTimeout(() => {
-      api<Page<Skill>>(`/skills?q=${encodeURIComponent(term)}`, { signal: ctrl.signal })
+      api<Page<Skill>>(`/skills?q=${encodeURIComponent(term)}&limit=8`, { signal: ctrl.signal })
         .then((r) => {
-          setResults(r.items.slice(0, 6));
+          setResults(r.items);
           setSearched(term);
         })
         .catch(() => undefined);
-    }, 250);
+    }, 200);
     return () => {
       clearTimeout(timer);
       ctrl.abort();
     };
   }, [q]);
 
-  const visible =
-    q.trim().length >= 2 ? results.filter((r) => !skills.some((s) => s.id === r.id)) : [];
+  const term = q.trim();
+  const searching = term.length >= 2;
+  const pool = (searching ? (searched === term ? results : []) : (recent ?? [])).filter(
+    (r) => !skills.some((s) => s.id === r.id),
+  );
+  const byId = new Map(pool.map((s) => [s.id, s]));
+  const groups: ComboGroup[] = [];
+  if (pool.length)
+    groups.push({
+      id: "skills",
+      label: searching ? t("skillSuggestions") : t("skillsRecent"),
+      options: pool.map((s) => ({
+        id: s.id,
+        label: s.name,
+        detail: s.description || undefined,
+        meta: `${ts(`type_${s.type}`)} · ${t("skillUsedBy", { count: s.promptCount })}`,
+      })),
+    });
+  if (term && !newSkill)
+    groups.push({
+      id: "new",
+      label: t("skillNewBadge"),
+      options: [{ id: NEW, label: t("skillCreate", { name: term }) }],
+    });
+  const footer =
+    (searching && searched !== term) || (!searching && recent === null)
+      ? t("skillsLoading")
+      : searching && pool.length === 0
+        ? t("skillNone")
+        : undefined;
+  const count = groups.reduce((n, g) => n + g.options.length, 0);
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 font-semibold">{t("skills")}</legend>
-      <p className="text-ink-muted text-[13px]">{t("skillsHint")}</p>
+    <div className="flex flex-col gap-2">
       {skills.length || newSkill ? (
         <ul className="flex flex-wrap gap-2">
           {skills.map((s) => (
@@ -89,57 +135,33 @@ export function SkillPicker({
           ) : null}
         </ul>
       ) : null}
-      <label htmlFor={`${id}-q`} className="sr-only">
-        {t("skillSearch")}
-      </label>
-      <input
-        id={`${id}-q`}
-        type="search"
-        className="field"
-        placeholder={t("skillSearch")}
+      <Combobox
+        id={id}
         value={q}
-        onChange={(e) => setQ(e.target.value)}
-        autoComplete="off"
+        onInputChange={setQ}
+        groups={groups}
+        listLabel={t("skillSuggestions")}
+        status={t("comboResults", { count })}
+        footer={footer}
+        onSelect={(o) => {
+          if (o.id === NEW) {
+            onChange(skills, { name: term, type: "other", description: "" });
+          } else {
+            const s = byId.get(o.id);
+            if (s)
+              onChange(
+                [...skills, { id: s.id, slug: s.slug, name: s.name, type: s.type }],
+                newSkill,
+              );
+          }
+          setQ("");
+        }}
+        inputProps={{
+          className: "field",
+          placeholder: t("skillSearch"),
+          "aria-describedby": describedBy,
+        }}
       />
-      {q.trim().length >= 2 ? (
-        <ul className="border-rule flex flex-col border" aria-live="polite">
-          {visible.map((s) => (
-            <li key={s.id} className="border-rule border-b last:border-b-0">
-              <button
-                type="button"
-                className="hover:bg-paper-deep flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left"
-                onClick={() => {
-                  onChange(
-                    [...skills, { id: s.id, slug: s.slug, name: s.name, type: s.type }],
-                    newSkill,
-                  );
-                  setQ("");
-                }}
-              >
-                <span>{s.name}</span>
-                <span className="text-ink-muted font-mono text-xs">{ts(`type_${s.type}`)}</span>
-              </button>
-            </li>
-          ))}
-          {searched === q.trim() && visible.length === 0 ? (
-            <li className="text-ink-muted px-3 py-2 text-sm">{t("skillNone")}</li>
-          ) : null}
-          {!newSkill ? (
-            <li className="border-rule border-t border-dashed">
-              <button
-                type="button"
-                className="hover:bg-paper-deep min-h-11 w-full px-3 text-left font-semibold"
-                onClick={() => {
-                  onChange(skills, { name: q.trim(), type: "other", description: "" });
-                  setQ("");
-                }}
-              >
-                {t("skillCreate", { name: q.trim() })}
-              </button>
-            </li>
-          ) : null}
-        </ul>
-      ) : null}
       {newSkill ? (
         <div className="border-ink-muted grid gap-3 border border-dashed p-3 md:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
@@ -179,6 +201,6 @@ export function SkillPicker({
           </label>
         </div>
       ) : null}
-    </fieldset>
+    </div>
   );
 }
