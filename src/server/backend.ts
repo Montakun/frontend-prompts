@@ -2,11 +2,41 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { env } from "@/lib/env";
-import type { FeedPage, FeedQuery, TicketResponse, Viewer } from "./api-types";
+import { queryString } from "@/lib/query";
+import type {
+  AdminQueueItem,
+  AdminQueueType,
+  AuditRow,
+  Card,
+  Detail,
+  FeedPage,
+  FeedQuery,
+  Health,
+  LeaderboardRow,
+  ModelCount,
+  Notification,
+  Page,
+  Profile,
+  PromptStatus,
+  Skill,
+  SkillPage,
+  Viewer,
+  Wallet,
+} from "./api-types";
+
+/** A non-2xx answer other than 404 (404 becomes `null`). */
+export class BackendError extends Error {
+  constructor(
+    readonly status: number,
+    readonly path: string,
+  ) {
+    super(`Backend GET ${path} answered ${status}`);
+  }
+}
 
 /**
  * Server-side client for the Montaku backend. Server Components call it over HTTP and
- * forward the visitor's cookies, so the backend sees the same Supabase session (RLS).
+ * forward the visitor's cookies, so the backend sees the same session.
  * The browser reaches the backend through the /api rewrite in next.config.ts.
  */
 async function get<T>(path: string, { anonymous = false } = {}): Promise<T | null> {
@@ -16,27 +46,80 @@ async function get<T>(path: string, { anonymous = false } = {}): Promise<T | nul
     cache: "no-store",
   });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Backend GET ${path} answered ${res.status}`);
+  if (!res.ok) throw new BackendError(res.status, path);
   return (await res.json()) as T;
 }
 
-function feedPath(q: FeedQuery) {
-  const sp = new URLSearchParams();
-  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== "") sp.set(k, String(v));
-  return `/prompts?${sp}`;
+/** Like `get`, but 401/403 also become `null` (owner-only or admin-only pages). */
+async function getPrivate<T>(path: string): Promise<T | null> {
+  try {
+    return await get<T>(path);
+  } catch (e) {
+    if (e instanceof BackendError && (e.status === 401 || e.status === 403)) return null;
+    throw e;
+  }
 }
 
-export const getViewer = cache(
-  async (): Promise<Viewer | null> => (await get<{ viewer: Viewer | null }>("/me"))?.viewer ?? null,
-);
+const empty = <T>(): Page<T> => ({ items: [], nextCursor: null });
+const enc = encodeURIComponent;
 
-const ticket = cache((slug: string) => get<TicketResponse>(`/prompts/${encodeURIComponent(slug)}`));
+export const getViewer = cache(async (): Promise<Viewer | null> => {
+  try {
+    return (await get<{ viewer: Viewer | null }>("/me"))?.viewer ?? null;
+  } catch {
+    // The header must render even when the backend is down; pages show their own errors.
+    return null;
+  }
+});
+
+export const getHealth = cache(async (): Promise<Health | null> => {
+  try {
+    return await get<Health>("/health", { anonymous: true });
+  } catch {
+    return null;
+  }
+});
 
 export const backend = {
   feed: async (q: FeedQuery, opts?: { anonymous?: boolean }) =>
-    (await get<FeedPage>(feedPath(q), opts)) ?? { items: [], nextCursor: null },
-  ticket,
-  latestSerial: cache(
-    async () => (await get<{ serial: number }>("/prompts/latest-serial"))?.serial ?? 0,
-  ),
+    (await get<FeedPage>(`/prompts${queryString(q)}`, opts)) ?? empty<Card>(),
+  ticket: cache((slug: string) => get<Detail>(`/prompts/${enc(slug)}`)),
+  latestSerial: cache(async () => {
+    try {
+      return (await get<{ serial: number }>("/prompts/latest-serial"))?.serial ?? 0;
+    } catch {
+      return 0;
+    }
+  }),
+  models: cache(async () => {
+    try {
+      return (await get<{ items: ModelCount[] }>("/prompts/models"))?.items ?? [];
+    } catch {
+      return [];
+    }
+  }),
+  myPrompts: (status: "draft" | "published" | "pending_review", cursor?: string) =>
+    getPrivate<Page<Card & { status: PromptStatus }>>(
+      `/me/prompts${queryString({ status, cursor })}`,
+    ),
+  skills: async (q: { q?: string; type?: string; cursor?: string }) =>
+    (await get<Page<Skill>>(`/skills${queryString(q)}`)) ?? empty<Skill>(),
+  skill: cache((slug: string) => get<SkillPage>(`/skills/${enc(slug)}`)),
+  user: cache((handle: string) => get<Profile>(`/users/${enc(handle)}`)),
+  userPrompts: (handle: string, tab: "prompts" | "saved", cursor?: string) =>
+    getPrivate<Page<Card>>(`/users/${enc(handle)}/prompts${queryString({ tab, cursor })}`),
+  userSkills: (handle: string, cursor?: string) =>
+    getPrivate<Page<Skill>>(
+      `/users/${enc(handle)}/prompts${queryString({ tab: "skills", cursor })}`,
+    ),
+  leaderboard: async (period: "week" | "month") =>
+    (await get<{ items: LeaderboardRow[] }>(`/leaderboard${queryString({ period })}`))?.items ?? [],
+  notifications: (cursor?: string) =>
+    getPrivate<Page<Notification>>(`/notifications${queryString({ cursor })}`),
+  wallet: (cursor?: string) => getPrivate<Wallet>(`/credit/wallet${queryString({ cursor })}`),
+  adminQueue: (type: AdminQueueType, cursor?: string) =>
+    getPrivate<Page<AdminQueueItem>>(`/admin/queue${queryString({ type, cursor })}`),
+  adminAudit: (cursor?: string) =>
+    getPrivate<Page<AuditRow>>(`/admin/audit${queryString({ format: "json", cursor })}`),
+  adminSettings: () => getPrivate<Record<string, unknown>>("/admin/settings"),
 };
