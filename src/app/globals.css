@@ -236,4 +236,104 @@
       padding: 20px;
     }
   }
+  /* Section titles inside a step: mono caps over a dashed rule. */
+  .post-section {
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--color-rule);
+    font: 600 12.5px/1.2 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+  /* "Required" next to the label (the red asterisk is in the label itself). */
+  .field-required {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    padding: 3px 5px;
+    border: 1px solid var(--color-son);
+  }
+
+  /* ---------- "?" help next to a label ---------- */
+  .help-tip {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-paper-raised);
+    font: 700 13px/1 var(--font-mono);
+    cursor: help;
+  }
+  .help-tip:hover,
+  .help-tip[aria-expanded="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .help-tip:focus-visible {
+    outline: 2px solid var(--color-tem);
+    outline-offset: 2px;
+  }
+  /* Touch target ≥ 44px without changing the drawn size. */
+  .help-tip::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+  .help-tip-pop {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -12px;
+    z-index: 30;
+    width: max-content;
+    max-width: min(320px, 80vw);
+    padding: 10px 12px;
+    background: var(--color-paper-raised);
+    border: 1px solid var(--color-ink);
+    box-shadow: 3px 3px 0 var(--color-ink);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+  }
+
+  /* ---------- combobox suggestions (Model, Skills) ---------- */
+  .combo-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline: 0;
+    z-index: 25;
+    max-height: min(360px, 60vh);
+    overflow-y: auto;
+    background: var(--color-paper-raised);
+    border: 1px solid var(--color-ink);
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+  .combo-group {
+    position: sticky;
+    top: 0;
+    padding: 8px 12px 4px;
+    background: var(--color-paper-raised);
+    font: 600 11px/1.2 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+  .combo-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .combo-option.is-active {
+    background: var(--color-paper-deep);
+    box-shadow: inset 3px 0 0 var(--color-ink);
+  }
 }
