@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Montaku Prompts — prompt có kết quả thật.",
+    "description": "Mỗi prompt là một tấm phiếu có số: prompt nguyên văn, model, và thứ nó tạo ra. Chép, chạy thử, đăng phiếu của bạn."
+  },
+  "nav": {
+    "home": "Montaku Prompts, về trang chủ",
+    "main": "Chính",
+    "explore": "Phiếu",
+    "leaderboard": "Bảng xếp hạng",
+    "skills": "Skill",
+    "search": "Tìm phiếu",
+    "searchPlaceholder": "Tìm theo chủ đề, model, người đăng",
+    "post": "Đăng phiếu",
+    "language": "Ngôn ngữ",
+    "signIn": "Đăng nhập",
+    "skip": "Bỏ qua, tới nội dung"
+  },
+  "hero": {
+    "title": "Prompt có kết quả <em>thật.</em>",
+    "sub": "Mỗi prompt là một tấm phiếu có số: prompt nguyên văn, model, và thứ nó tạo ra. Chép, chạy thử, đăng phiếu của bạn.",
+    "featuredTop": "TUẦN {week}",
+    "featuredMain": "NỔI BẬT"
+  },
+  "feed": {
+    "week": "Phiếu tuần {week}",
+    "weekSub": "Bàn Montaku chọn · {range}",
+    "filters": "Lọc theo loại",
+    "all": "Tất cả",
+    "image": "Ảnh",
+    "video": "Video",
+    "app": "App",
+    "agent": "Agent & Skill",
+    "next": "Phiếu tiếp theo là của bạn.",
+    "end": "Hết phiếu tuần này. Thứ Hai in phiếu mới.",
+    "none": "Không có phiếu nào khớp “{q}”. Thử bớt từ hoặc đổi model.",
+    "more": "Xem thêm phiếu",
+    "error": "Chưa tải được phiếu. Kiểm tra lại kết nối mạng.",
+    "retry": "Thử lại"
+  },
+  "kind": {
+    "image": "ẢNH",
+    "video": "VIDEO",
+    "app": "APP",
+    "agent": "AGENT"
+  },
+  "ticket": {
+    "open": "Mở phiếu {serial}: {title}",
+    "like": "Thích, {count} lượt",
+    "unlike": "Bỏ thích, {count} lượt",
+    "seconds": "{n} giây",
+    "writtenIn": "Viết bằng {lang}"
+  },
+  "lang": {
+    "en": "tiếng Anh",
+    "vi": "tiếng Việt"
+  },
+  "detail": {
+    "back": "Về sổ phiếu",
+    "postedBy": "ĐĂNG BỞI",
+    "print": "BẢN IN",
+    "writtenIn": "Viết bằng {lang}",
+    "showTranslation": "Xem bản dịch {lang}",
+    "hideTranslation": "Ẩn bản dịch",
+    "translationNote": "Bản dịch máy. Kết quả được tạo từ prompt gốc.",
+    "copy": "Chép prompt",
+    "copyTranslation": "Chép bản dịch",
+    "openInVideo": "Mở trong Montaku Video",
+    "openInVideoSoon": "Montaku Video ra mắt năm 2027. Khi đó nút này sẽ gửi prompt thẳng vào trình dựng.",
+    "invoice": "Thông tin phiếu",
+    "serial": "Phiếu số",
+    "kind": "Loại",
+    "model": "Model",
+    "params": "Tham số",
+    "seed": "Seed",
+    "promptLang": "Ngôn ngữ prompt",
+    "posted": "Ngày đăng",
+    "copies": "Lượt chép",
+    "remixes": "Lượt remix",
+    "remixCount": "{n} phiếu",
+    "creditEarned": "Credit nhận (chỉ bạn thấy)",
+    "ownerNote": "Chỉ bạn thấy ô này. Credit chỉ dùng trong Montaku, không đổi ra tiền.",
+    "remixChain": "Chuỗi remix",
+    "copied": "ĐÃ CHÉP",
+    "copiedLive": "Đã chép prompt",
+    "copyFailed": "Trình duyệt chặn bộ nhớ tạm. Hãy bôi đen prompt và tự chép."
+  },
+  "nudge": {
+    "question": "Xem bằng Tiếng Việt?",
+    "yes": "Có",
+    "no": "Không"
+  },
+  "footer": {
+    "ledger": "MONTAKU PROMPTS · SỔ PHIẾU CÔNG KHAI",
+    "credit": "Credit chỉ dùng trong Montaku, không quy đổi thành tiền."
+  },
+  "tabs": {
+    "label": "Thanh tab",
+    "explore": "Phiếu",
+    "search": "Tìm",
+    "post": "Đăng",
+    "credits": "Tem",
+    "me": "Tôi"
+  },
+  "credit": {
+    "stampTitle": "Credit của bạn (chỉ bạn thấy)",
+    "title": "Tem của bạn",
+    "available": "Khả dụng",
+    "pending": "Đang chờ",
+    "empty": "Chưa có tem. Bạn nhận Credit khi người khác chép hoặc remix phiếu của bạn."
+  },
+  "me": {
+    "title": "Tôi",
+    "empty": "Sổ của bạn còn trống. Phiếu đầu tiên sẽ mang số Nº {next}.",
+    "language": "Ngôn ngữ"
+  },
+  "search": {
+    "title": "Tìm trong sổ phiếu",
+    "submit": "Tìm"
+  },
+  "soon": {
+    "title": "Sắp in.",
+    "body": "Trang này đã có trong kế hoạch sprint. Trong lúc chờ, mọi phiếu đều ở trang chủ."
+  },
+  "signIn": {
+    "title": "Đăng nhập để đăng và thích phiếu",
+    "google": "Tiếp tục với Google",
+    "github": "Tiếp tục với GitHub",
+    "emailLabel": "Email",
+    "emailSend": "Gửi link đăng nhập qua email",
+    "emailSent": "Mở hộp thư nhé. Link dùng được trong một giờ.",
+    "notConfigured": "Bản này chưa cài đăng nhập. Thêm khoá Supabase vào .env.local (xem README).",
+    "error": "Đăng nhập chưa được. Thử lại nhé."
+  },
+  "errors": {
+    "title": "Phiếu bị rách.",
+    "body": "Chưa in được trang này. Thử lại sau giây lát.",
+    "retry": "Thử lại",
+    "notFoundTitle": "Không có phiếu mang số này.",
+    "notFoundBody": "Có thể phiếu đã bị gỡ, hoặc đường link bị gõ sai.",
+    "home": "Về sổ phiếu"
+  }
+}

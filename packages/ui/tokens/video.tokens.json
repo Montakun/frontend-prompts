@@ -1,0 +1,6 @@
+{"name":"Montaku Video","version":1,"extends":"../montaku-prompts/tokens.json","concept":"A · Bàn dựng mực + phiếu ma",
+"color":{"shell-0":"#141310","shell-1":"#1B1A17","shell-2":"#262420","shell-3":"#2E2B26","shell-line":"#36322B","shell-line-strong":"#4A443B","on-shell":"#F4ECDD","on-shell-muted":"#B3A893","focus-on-shell":"#8FB0E8","playhead":"#F2542D","track-audio":"#123F42","track-audio-wave":"#7CC2C7","track-text":"#3A352D","state-queued":"#5B5348","state-running":"#1D3E7A","state-done":"#C93A14","state-failed":"#8A2E12"},
+"font":{"ui":"Be Vietnam Pro","mono":"IBM Plex Mono","brush":"Shantell Sans 800"},
+"layout":{"header":52,"left":336,"right":296,"timeline":280,"trackLabel":120,"trackText":44,"trackVideo":80,"trackAudio":48},
+"motion":{"ease":"cubic-bezier(.23,1,.32,1)","fast":"150ms","base":"220ms","stamp":"1100ms"},
+"i18n":{"default":"en","locales":["en","vi"]}}

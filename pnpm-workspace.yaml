@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+
+# Packages allowed to run install scripts (pnpm blocks others by default).
+onlyBuiltDependencies:
+  - "@parcel/watcher"
+  - "@swc/core"
+  - esbuild
+  - sharp

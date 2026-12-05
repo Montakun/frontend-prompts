@@ -1,0 +1,4 @@
+{
+  "extends": "@montaku/config/tsconfig/base.json",
+  "include": ["src"]
+}

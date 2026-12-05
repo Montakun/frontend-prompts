@@ -1,0 +1,23 @@
+{
+  "name": "@montaku/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure domain rules shared by Prompts and Video: serials, credit ledger, like weight, prompt language.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@montaku/config": "workspace:*",
+    "eslint": "^9.39.0",
+    "vitest": "^5.1.2"
+  }
+}

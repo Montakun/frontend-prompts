@@ -1,0 +1,132 @@
+{
+ "name": "Montaku Prompts",
+ "version": 2,
+ "concept": "A · Phiếu",
+ "color": {
+  "themes": [
+   {
+    "id": "light",
+    "name": "Giấy"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "paper",
+    "value": {
+     "light": "#F4ECDD"
+    },
+    "usage": "Nền trang, giấy ngà kẻ dòng"
+   },
+   {
+    "name": "paper-deep",
+    "value": {
+     "light": "#E9DDC7"
+    },
+    "usage": "Nền phụ, chỗ chờ ảnh"
+   },
+   {
+    "name": "paper-raised",
+    "value": {
+     "light": "#FBF7EF"
+    },
+    "usage": "Mặt phiếu, ô nhập"
+   },
+   {
+    "name": "rule",
+    "value": {
+     "light": "#CDBFA8"
+    },
+    "usage": "Dòng kẻ, gạch chấm"
+   },
+   {
+    "name": "ink",
+    "value": {
+     "light": "#1B1A17"
+    },
+    "usage": "Chữ chính (14,8:1)"
+   },
+   {
+    "name": "ink-muted",
+    "value": {
+     "light": "#5B5348"
+    },
+    "usage": "Chữ phụ (6,4:1)"
+   },
+   {
+    "name": "son",
+    "value": {
+     "light": "#C93A14"
+    },
+    "usage": "Nút chính, mộc; chữ trắng 5,1:1. Không dùng cho chữ nhỏ trên giấy"
+   },
+   {
+    "name": "son-bright",
+    "value": {
+     "light": "#F2542D"
+    },
+    "usage": "Mảng lớn, chỉ đi với chữ mực"
+   },
+   {
+    "name": "on-son",
+    "value": {
+     "light": "#FFFFFF"
+    },
+    "usage": "Chữ trên son"
+   },
+   {
+    "name": "tem",
+    "value": {
+     "light": "#1D3E7A"
+    },
+    "usage": "Tem Credit, viền focus"
+   },
+   {
+    "name": "kind-image",
+    "value": {
+     "light": "#155E63"
+    },
+    "usage": "Cuống phiếu Ảnh"
+   },
+   {
+    "name": "kind-video",
+    "value": {
+     "light": "#C93A14"
+    },
+    "usage": "Cuống phiếu Video"
+   },
+   {
+    "name": "kind-app",
+    "value": {
+     "light": "#2F5D2A"
+    },
+    "usage": "Cuống phiếu App"
+   },
+   {
+    "name": "kind-agent",
+    "value": {
+     "light": "#7A4A00"
+    },
+    "usage": "Cuống phiếu Agent/Skill"
+   }
+  ]
+ },
+ "font": {
+  "brush": "Shantell Sans 800 (INFM 100, BNCE 0)",
+  "display": "Bricolage Grotesque",
+  "ui": "Be Vietnam Pro",
+  "mono": "IBM Plex Mono"
+ },
+ "motion": {
+  "ease": "cubic-bezier(.23,1,.32,1)",
+  "fast": "160ms",
+  "base": "280ms",
+  "stamp": "1100ms"
+ },
+ "i18n": {
+  "default": "en",
+  "locales": [
+   "en",
+   "vi"
+  ]
+ }
+}

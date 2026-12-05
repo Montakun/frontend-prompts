@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "title": "Montaku Prompts — every prompt, with the result it made.",
+    "description": "Each one is a numbered ticket: the exact prompt, the model, and what came out. Copy it, run it, post your own."
+  },
+  "nav": {
+    "home": "Montaku Prompts, home",
+    "main": "Main",
+    "explore": "Explore",
+    "leaderboard": "Leaderboard",
+    "skills": "Skills",
+    "search": "Search tickets",
+    "searchPlaceholder": "Search by subject, model or author",
+    "post": "Post a ticket",
+    "language": "Language",
+    "signIn": "Sign in",
+    "skip": "Skip to content"
+  },
+  "hero": {
+    "title": "Every prompt, <em>with the result</em> it made.",
+    "sub": "Each one is a numbered ticket: the exact prompt, the model, and what came out. Copy it, run it, post your own.",
+    "featuredTop": "WEEK {week}",
+    "featuredMain": "FEATURED"
+  },
+  "feed": {
+    "week": "Week {week} tickets",
+    "weekSub": "Picked by the Montaku desk · {range}",
+    "filters": "Filter by kind",
+    "all": "All",
+    "image": "Image",
+    "video": "Video",
+    "app": "App",
+    "agent": "Agent & Skill",
+    "next": "The next ticket is yours.",
+    "end": "That's every ticket this week. New ones print Monday.",
+    "none": "No tickets match “{q}”. Try fewer words or another model.",
+    "more": "More tickets",
+    "error": "We couldn't load the tickets. Check your connection.",
+    "retry": "Try again"
+  },
+  "kind": {
+    "image": "IMAGE",
+    "video": "VIDEO",
+    "app": "APP",
+    "agent": "AGENT"
+  },
+  "ticket": {
+    "open": "Open ticket {serial}: {title}",
+    "like": "Like, {count}",
+    "unlike": "Remove like, {count}",
+    "seconds": "{n} sec",
+    "writtenIn": "Written in {lang}"
+  },
+  "lang": {
+    "en": "English",
+    "vi": "Vietnamese"
+  },
+  "detail": {
+    "back": "Back to the ledger",
+    "postedBy": "POSTED BY",
+    "print": "PROMPT PRINT",
+    "writtenIn": "Written in {lang}",
+    "showTranslation": "Show {lang} translation",
+    "hideTranslation": "Hide translation",
+    "translationNote": "Machine translation. The result was made with the original prompt.",
+    "copy": "Copy prompt",
+    "copyTranslation": "Copy translation",
+    "openInVideo": "Open in Montaku Video",
+    "openInVideoSoon": "Montaku Video opens in 2027. This button will send the prompt straight to the editor.",
+    "invoice": "Ticket details",
+    "serial": "Ticket Nº",
+    "kind": "Kind",
+    "model": "Model",
+    "params": "Parameters",
+    "seed": "Seed",
+    "promptLang": "Prompt language",
+    "posted": "Posted",
+    "copies": "Copies",
+    "remixes": "Remixes",
+    "remixCount": "{n, plural, one {# ticket} other {# tickets}}",
+    "creditEarned": "Credit earned (only you see this)",
+    "ownerNote": "Only you see this box. Credit works only inside Montaku and can't be cashed out.",
+    "remixChain": "Remix chain",
+    "copied": "COPIED",
+    "copiedLive": "Prompt copied",
+    "copyFailed": "Your browser blocked the clipboard. Select the prompt and copy it by hand."
+  },
+  "nudge": {
+    "question": "Xem bằng Tiếng Việt?",
+    "yes": "Có",
+    "no": "Không"
+  },
+  "footer": {
+    "ledger": "MONTAKU PROMPTS · A PUBLIC LEDGER OF PROMPTS",
+    "credit": "Credit works only inside Montaku. It can't be exchanged for money."
+  },
+  "tabs": {
+    "label": "Tabs",
+    "explore": "Explore",
+    "search": "Search",
+    "post": "Post",
+    "credits": "Credits",
+    "me": "Me"
+  },
+  "credit": {
+    "stampTitle": "Your Credit (only you see this)",
+    "title": "Your stamps",
+    "available": "Available",
+    "pending": "Pending",
+    "empty": "No stamps yet. You earn Credit when people copy or remix your tickets."
+  },
+  "me": {
+    "title": "Me",
+    "empty": "Your ledger is empty. Your first ticket will be Nº {next}.",
+    "language": "Language"
+  },
+  "search": {
+    "title": "Search the ledger",
+    "submit": "Search"
+  },
+  "soon": {
+    "title": "Printing soon.",
+    "body": "This page is on the Sprint plan. Until then, the feed has every ticket."
+  },
+  "signIn": {
+    "title": "Sign in to post and like tickets",
+    "google": "Continue with Google",
+    "github": "Continue with GitHub",
+    "emailLabel": "Email",
+    "emailSend": "Email me a sign-in link",
+    "emailSent": "Check your inbox. The link works for one hour.",
+    "notConfigured": "Sign-in isn't set up on this copy yet. Add the Supabase keys to .env.local (see README).",
+    "error": "Sign-in didn't work. Try again."
+  },
+  "errors": {
+    "title": "Something tore.",
+    "body": "We couldn't print this page. Try again in a moment.",
+    "retry": "Try again",
+    "notFoundTitle": "No ticket with that number.",
+    "notFoundBody": "It may have been removed, or the link has a typo.",
+    "home": "Back to the ledger"
+  }
+}

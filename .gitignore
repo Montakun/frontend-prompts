@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+.turbo/
+
+# tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# env & secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/

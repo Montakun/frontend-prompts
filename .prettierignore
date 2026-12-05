@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.next
+dist
+coverage
+playwright-report
+LICENSE
+DESIGN.md
+*.tokens.json

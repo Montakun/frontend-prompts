@@ -1,0 +1,16 @@
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { LanguageSwitch } from "./language-switch";
+
+export async function SiteFooter() {
+  const t = await getTranslations("footer");
+  return (
+    <footer className="wrap border-ink text-ink-muted flex flex-wrap justify-between gap-6 border-t pt-7 pb-12 font-mono text-xs leading-relaxed tracking-[0.06em]">
+      <span>{t("ledger")}</span>
+      <Suspense>
+        <LanguageSwitch className="flex items-center gap-1.5 font-sans text-sm tracking-normal md:hidden" />
+      </Suspense>
+      <span>{t("credit")}</span>
+    </footer>
+  );
+}

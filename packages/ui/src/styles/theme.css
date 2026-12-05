@@ -1,0 +1,55 @@
+/*
+ * Concept "Phiếu" tokens as Tailwind v4 theme variables.
+ * Source of truth: packages/ui/tokens/*.tokens.json (copied from the design files).
+ * tokens.test.ts fails if a value here drifts from the JSON.
+ */
+@theme {
+  /* Prompts · paper */
+  --color-paper: #f4ecdd;
+  --color-paper-deep: #e9ddc7;
+  --color-paper-raised: #fbf7ef;
+  --color-rule: #cdbfa8;
+  --color-ink: #1b1a17;
+  --color-ink-muted: #5b5348;
+  --color-son: #c93a14;
+  --color-son-bright: #f2542d;
+  --color-on-son: #ffffff;
+  --color-tem: #1d3e7a;
+  --color-kind-image: #155e63;
+  --color-kind-video: #c93a14;
+  --color-kind-app: #2f5d2a;
+  --color-kind-agent: #7a4a00;
+
+  /* Video · dark editing shell */
+  --color-shell-0: #141310;
+  --color-shell-1: #1b1a17;
+  --color-shell-2: #262420;
+  --color-shell-3: #2e2b26;
+  --color-shell-line: #36322b;
+  --color-shell-line-strong: #4a443b;
+  --color-on-shell: #f4ecdd;
+  --color-on-shell-muted: #b3a893;
+  --color-focus-on-shell: #8fb0e8;
+  --color-playhead: #f2542d;
+  --color-track-audio: #123f42;
+  --color-track-audio-wave: #7cc2c7;
+  --color-track-text: #3a352d;
+  --color-state-queued: #5b5348;
+  --color-state-running: #1d3e7a;
+  --color-state-done: #c93a14;
+  --color-state-failed: #8a2e12;
+
+  /* Fonts: apps set the --font-*-src variables with next/font (self-hosted, unicode-range split). */
+  --font-brush: var(--font-brush-src), "Shantell Sans", cursive;
+  --font-display: var(--font-display-src), "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: var(--font-ui-src), "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: var(--font-mono-src), "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Square corners everywhere (DESIGN.md §4: buttons are square). */
+  --radius-none: 0;
+
+  --ease-phieu: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-stamp: 1100ms;
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@montaku/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design system for concept \"Phiếu\": tokens, CSS and React components shared by Prompts and Video.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles/theme.css": "./src/styles/theme.css",
+    "./styles/phieu.css": "./src/styles/phieu.css",
+    "./styles/shell.css": "./src/styles/shell.css",
+    "./tokens/prompts.tokens.json": "./tokens/prompts.tokens.json",
+    "./tokens/video.tokens.json": "./tokens/video.tokens.json"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@montaku/config": "workspace:*",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "eslint": "^9.39.0",
+    "react": "^19.3.1",
+    "vitest": "^5.1.2"
+  }
+}

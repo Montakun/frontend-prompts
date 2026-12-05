@@ -1,0 +1,15 @@
+/* Dark editing shell for Montaku Video (docs/design/video/DESIGN.md §2). No paper texture here. */
+@layer components {
+  .shell {
+    background: var(--color-shell-0);
+    color: var(--color-on-shell);
+  }
+  .shell :focus-visible {
+    outline: 2px solid var(--color-focus-on-shell);
+    outline-offset: 2px;
+  }
+  .shell-panel {
+    background: var(--color-shell-1);
+    border-color: var(--color-shell-line);
+  }
+}
