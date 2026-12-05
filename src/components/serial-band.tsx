@@ -1,8 +1,8 @@
 import { formatSerial } from "@montaku/core";
-import type { PromptCard } from "@/server/api-types";
+import type { Card } from "@/server/api-types";
 
 /** Ink strip of the latest serials, like a ticket printer's tape. Decorative. */
-export function SerialBand({ items }: { items: PromptCard[] }) {
+export function SerialBand({ items }: { items: Card[] }) {
   const text = items
     .slice(0, 6)
     .map((p) => `${formatSerial(p.serial)} · ${p.model.toUpperCase()}`)

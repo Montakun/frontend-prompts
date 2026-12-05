@@ -1,52 +1,85 @@
 import { buttonClass, SearchIcon } from "@montaku/ui";
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Feed } from "@/components/feed";
+import { FeedControls, parseFilters } from "@/components/feed-controls";
+import { FeedGrid } from "@/components/feed-grid";
+import { queryString } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
+import type { FeedPage } from "@/server/api-types";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("search"), robots: { index: false } };
+}
+
+/** Full-text search (unaccent) combined with the same filters and the same feed (T-SR-01). */
 export default async function SearchPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; cursor?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { q: raw, cursor } = await searchParams;
-  const q = raw?.trim().slice(0, 200) || undefined;
-  const [t, tn, viewer] = await Promise.all([
+  const viewer = await getViewer();
+  const f = parseFilters(await searchParams, Boolean(viewer));
+  const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
+  const [t, tn, tf, models] = await Promise.all([
     getTranslations("search"),
     getTranslations("nav"),
-    getViewer(),
+    getTranslations("feed"),
+    backend.models(),
   ]);
-  const page = q ? await backend.feed({ q, cursor }) : null;
+  const page = f.q ? await backend.feed(query).catch((): FeedPage | null => null) : null;
 
   return (
     <section className="wrap pt-8 pb-16">
       <h1 className="font-display text-[32px] font-extrabold tracking-tight md:text-[44px]">
         {t("title")}
       </h1>
-      <form role="search" className="mt-6 flex gap-2">
+      <form role="search" action="" className="mt-6 flex max-w-[720px] gap-2">
+        {f.kind ? <input type="hidden" name="kind" value={f.kind} /> : null}
+        {f.model ? <input type="hidden" name="model" value={f.model} /> : null}
+        {f.lang ? <input type="hidden" name="lang" value={f.lang} /> : null}
         <label className="border-ink bg-paper-raised flex h-11 flex-1 items-center gap-2 border px-3">
           <SearchIcon />
           <span className="sr-only">{tn("search")}</span>
           <input
             name="q"
             type="search"
-            defaultValue={q}
+            defaultValue={f.q}
             placeholder={tn("searchPlaceholder")}
             className="placeholder:text-ink-muted min-w-0 flex-1 bg-transparent outline-none"
           />
         </label>
         <button className={buttonClass("muc")}>{t("submit")}</button>
       </form>
-      {page ? (
-        <Feed
-          page={page}
-          q={q}
-          signedIn={Boolean(viewer)}
-          moreHref={{ pathname: "/search", query: { q: q! } }}
-        />
+      <p className="text-ink-muted mt-3 text-sm">{t("prompt")}</p>
+      {f.q ? (
+        <>
+          <div className="border-ink mt-8 border-b pb-6">
+            <FeedControls
+              pathname="/search"
+              filters={f}
+              models={models}
+              signedIn={Boolean(viewer)}
+            />
+          </div>
+          <FeedGrid
+            key={queryString(query)}
+            initial={page}
+            endpoint={`/prompts${queryString(query)}`}
+            signedIn={Boolean(viewer)}
+            emptyText={tf("none", { q: f.q })}
+            endText={null}
+          />
+        </>
       ) : null}
     </section>
   );

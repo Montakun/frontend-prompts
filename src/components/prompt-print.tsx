@@ -14,6 +14,9 @@ interface Props {
   likeCount: number;
   liked: boolean;
   signedIn: boolean;
+  negativePrompt?: string;
+  /** Save / Report, printed in the same row as Like. */
+  extraActions?: React.ReactNode;
 }
 
 /**
@@ -28,6 +31,8 @@ export function PromptPrint({
   likeCount,
   liked,
   signedIn,
+  negativePrompt,
+  extraActions,
 }: Props) {
   const t = useTranslations("detail");
   const tl = useTranslations("lang");
@@ -58,7 +63,11 @@ export function PromptPrint({
     setLive(t("copiedLive"));
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setStamp(0), 1_500);
-    void fetch(`/api/prompts/${promptId}/copy`, { method: "POST" }).catch(() => undefined);
+    void fetch(`/api/prompts/${promptId}/copy`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ translated: Boolean(showTr && translation) }),
+    }).catch(() => undefined);
   }
 
   return (
@@ -85,6 +94,16 @@ export function PromptPrint({
             </button>
           ) : null}
         </div>
+        {negativePrompt ? (
+          <div className="border-rule mt-3 border-t border-dashed pt-3">
+            <p className="text-ink-muted font-mono text-[11px] tracking-[0.14em]">
+              {t("negative")}
+            </p>
+            <pre lang={lang} className="mt-1 font-mono text-sm leading-relaxed whitespace-pre-wrap">
+              {negativePrompt}
+            </pre>
+          </div>
+        ) : null}
         {showTr && translation ? (
           <div id="prompt-translation" className="border-rule mt-3 border-t border-dashed pt-3">
             <pre
@@ -121,9 +140,10 @@ export function PromptPrint({
           signedIn={signedIn}
           variant="button"
         />
+        {extraActions}
       </div>
       {videoNote ? (
-        <p id="video-note" className="text-ink-muted mt-3 text-sm">
+        <p id="video-note" role="status" className="text-ink-muted mt-3 text-sm">
           {t("openInVideoSoon")}
         </p>
       ) : null}

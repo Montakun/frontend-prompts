@@ -51,14 +51,14 @@
   .feed > .slot.wide {
     grid-column: span 6;
   }
-  .feed > .slot:nth-child(4n + 2) {
-    margin-top: 56px;
+  .feed > .slot {
+    margin-top: var(--stagger, 0px);
+    /* cheap virtualisation: off-screen tickets skip layout and paint */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
   }
-  .feed > .slot:nth-child(4n + 3) {
-    margin-top: 18px;
-  }
-  .feed > .slot:nth-child(4n) {
-    margin-top: 84px;
+  .feed > .slot-end {
+    content-visibility: visible;
   }
   @media (max-width: 1100px) {
     .feed > .slot {
@@ -76,7 +76,11 @@
     .feed > .slot,
     .feed > .slot.wide {
       grid-column: auto;
-      margin-top: 0 !important;
+      margin-top: 0;
+    }
+    /* tilt is a desktop detail (SRS feature 5) */
+    .feed .ticket {
+      rotate: 0deg;
     }
   }
 
@@ -106,6 +110,130 @@
   @media (prefers-reduced-motion: reduce) {
     .feed .ticket:hover {
       transform: none;
+    }
+  }
+}
+
+@layer base {
+  /* The feed behind an open dialog does not scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-son);
+  }
+}
+
+@layer components {
+  /* Blank cover: the ledger page itself, ruled, with a red margin line. */
+  .profile-cover-blank {
+    background:
+      linear-gradient(
+        to right,
+        transparent 0 72px,
+        var(--color-son) 72px 73.5px,
+        transparent 73.5px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 23px,
+        color-mix(in srgb, var(--color-rule) 70%, transparent) 23px 24px
+      ),
+      var(--color-paper-deep);
+  }
+}
+
+@layer components {
+  /* ---------- post wizard ---------- */
+  .post-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1.5px solid var(--color-ink);
+  }
+  .post-stepper > li {
+    position: relative;
+    padding: 12px 0 0;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+  .post-stepper > li + li {
+    padding-left: 14px;
+    border-left: 1px dashed var(--color-rule);
+  }
+  .post-stepper > li[aria-current="step"] {
+    color: var(--color-ink);
+  }
+  /* a son punch mark on the current step, like a conductor's clipper */
+  .post-stepper > li[aria-current="step"]::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-son);
+  }
+  .post-stepper > li + li[aria-current="step"]::before {
+    left: 14px;
+  }
+  .post-stepper > li[data-done] {
+    color: var(--color-ink);
+  }
+  .post-stepper button {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px;
+    background:
+      radial-gradient(circle, var(--color-rule) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+      var(--color-paper-raised);
+    border: 2px dashed var(--color-ink-muted);
+    transition:
+      border-color var(--duration-fast) var(--ease-phieu),
+      background-color var(--duration-fast) var(--ease-phieu);
+  }
+  .drop-zone.is-over {
+    border-color: var(--color-ink);
+    border-style: solid;
+    background-color: var(--color-paper-deep);
+  }
+  .drop-zone.is-invalid,
+  .is-invalid {
+    border-color: var(--color-son);
+  }
+  .field.is-invalid {
+    outline: 1px solid var(--color-son);
+    outline-offset: -2px;
+  }
+  /* Errors are ink text (small son text fails contrast); the son square marks them. */
+  .post-error {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+  .post-error::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    background: var(--color-son);
+  }
+  @media (max-width: 860px) {
+    .drop-zone {
+      padding: 20px;
     }
   }
 }

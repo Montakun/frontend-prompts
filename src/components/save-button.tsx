@@ -1,0 +1,52 @@
+"use client";
+
+import { BookmarkIcon } from "@montaku/ui";
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { useRouter } from "@/i18n/navigation";
+import { api, ApiError } from "@/lib/api";
+
+/** Optimistic save toggle (POST /prompts/:id/save). */
+export function SaveButton({
+  promptId,
+  initialSaved,
+  signedIn,
+}: {
+  promptId: string;
+  initialSaved: boolean;
+  signedIn: boolean;
+}) {
+  const t = useTranslations("detail");
+  const router = useRouter();
+  const [saved, setSaved] = useState(initialSaved);
+  const [pending, start] = useTransition();
+
+  function toggle() {
+    if (!signedIn) return router.push("/sign-in");
+    const prev = saved;
+    setSaved(!prev);
+    start(async () => {
+      try {
+        const r = await api<{ saved: boolean }>(`/prompts/${promptId}/save`, { method: "POST" });
+        setSaved(r.saved);
+      } catch (e) {
+        setSaved(prev);
+        if (e instanceof ApiError && e.status === 401) router.push("/sign-in");
+      }
+    });
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={pending}
+      aria-pressed={saved}
+      aria-label={saved ? t("unsaveLabel") : t("saveLabel")}
+      className="btn btn-vien px-3.5 text-sm"
+    >
+      <BookmarkIcon filled={saved} />
+      {saved ? t("saved") : t("save")}
+    </button>
+  );
+}

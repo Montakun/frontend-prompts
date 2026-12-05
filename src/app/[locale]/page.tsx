@@ -1,13 +1,25 @@
-import { isoWeek, promptKindSchema } from "@montaku/core";
+import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { Feed } from "@/components/feed";
+import { FeedControls, parseFilters } from "@/components/feed-controls";
+import { FeedGrid } from "@/components/feed-grid";
 import { Hero } from "@/components/hero";
-import { KindFilters } from "@/components/kind-filters";
 import { SerialBand } from "@/components/serial-band";
+import { queryString } from "@/lib/query";
+import { alternatesFor } from "@/lib/seo";
+import { vnWeek } from "@/lib/week";
 import { backend, getViewer } from "@/server/backend";
+import type { FeedPage } from "@/server/api-types";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: alternatesFor(locale, "") };
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function HomePage({
   params,
@@ -18,55 +30,65 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const sp = await searchParams;
-  const kind = promptKindSchema.safeParse(one(sp.kind)).data;
-  const q = one(sp.q)?.trim().slice(0, 200) || undefined;
-  const cursor = one(sp.cursor);
+  const viewer = await getViewer();
+  const f = parseFilters(await searchParams, Boolean(viewer));
+  const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
 
-  const [page, viewer, t, format] = await Promise.all([
-    backend.feed({ kind, q, cursor }),
-    getViewer(),
+  const [page, models, latestSerial, t, format] = await Promise.all([
+    backend.feed(query).catch((): FeedPage | null => null),
+    backend.models(),
+    backend.latestSerial(),
     getTranslations("feed"),
     getFormatter(),
   ]);
 
-  const now = new Date();
-  const week = isoWeek(now);
-  const monday = new Date(now);
-  monday.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
-  const sunday = new Date(monday);
-  sunday.setUTCDate(monday.getUTCDate() + 6);
-  const range = format.dateTimeRange(monday, sunday, { month: "short", day: "numeric" });
-
-  const first = !q && !cursor && !kind;
-  const stack = page.items.filter((p) => p.kind === "video" || p.kind === "image");
+  const { week, monday, sunday } = vnWeek();
+  const range = format.dateTimeRange(monday, sunday, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  const first = f.tab === "new" && !f.q && !f.kind && !f.model && !f.lang;
+  const items = page?.items ?? [];
+  const stack = items.filter((p) => p.media.kind !== "video" || p.media.poster);
+  const filtered = Boolean(f.kind || f.model || f.lang);
 
   return (
     <>
       {first ? (
         <>
           <Hero week={week} stack={stack.slice(0, 2)} />
-          <SerialBand items={page.items} />
+          <SerialBand items={items} />
         </>
       ) : null}
-      <section className="wrap">
-        <div className="border-ink flex flex-col items-start justify-between gap-6 border-b pt-8 pb-6 md:flex-row md:items-end md:pt-14">
-          <h2 className="font-display text-[32px] leading-none font-extrabold tracking-[-0.02em] md:text-[44px]">
+      <section className="wrap" aria-labelledby="feed-title">
+        <div className="border-ink flex flex-col gap-6 border-b pt-8 pb-6 md:pt-14">
+          <h2
+            id="feed-title"
+            className="font-display text-[32px] leading-none font-extrabold tracking-[-0.02em] md:text-[44px]"
+          >
             {t("week", { week })}
             <small className="text-ink-muted ml-3 hidden align-middle font-mono text-[13px] font-medium tracking-[0.08em] md:inline">
               {t("weekSub", { range })}
             </small>
           </h2>
-          <KindFilters active={kind} q={q} />
+          <FeedControls pathname="/" filters={f} models={models} signedIn={Boolean(viewer)} />
         </div>
-        <Feed
-          page={page}
-          q={q}
+        <FeedGrid
+          key={queryString(query)}
+          initial={page}
+          endpoint={`/prompts${queryString(query)}`}
           signedIn={Boolean(viewer)}
-          moreHref={{
-            pathname: "/",
-            query: { ...(kind ? { kind } : {}), ...(q ? { q } : {}) },
-          }}
+          latestSerial={latestSerial}
+          emptyText={
+            f.q
+              ? t("none", { q: f.q })
+              : f.tab === "following"
+                ? t("followingEmpty")
+                : filtered
+                  ? t("noneFiltered")
+                  : t("end")
+          }
         />
       </section>
     </>
