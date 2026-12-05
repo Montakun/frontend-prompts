@@ -1,10 +1,14 @@
 import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
-// E2E needs the backend. Point BACKEND_DIR at a checkout of Montakun/backend (default: ../../backend,
-// the Montaku workspace layout) and Playwright starts it in mock mode, or run it yourself on :4000.
+// E2E needs the backend. Point BACKEND_DIR at a checkout of the backend repo (default: ../../backend,
+// the Montaku workspace layout) and Playwright starts it with dev sign-in, in-memory PGlite (migrated
+// and seeded at start) and local uploads. Or run it yourself on :4000 with AUTH_MODE=dev.
 const backendDir = process.env.BACKEND_DIR ?? "../../backend";
+const uploadDir = join(tmpdir(), "montaku-e2e-uploads");
 
 export default defineConfig({
   testDir: "./e2e",
@@ -31,7 +35,14 @@ export default defineConfig({
             command: `pnpm --dir ${backendDir} start`,
             url: "http://localhost:4000/api/health",
             reuseExistingServer: !process.env.CI,
-            env: { DATA_SOURCE: "mock", PORT: "4000" },
+            env: {
+              PORT: "4000",
+              AUTH_MODE: "dev",
+              DATABASE_URL: "",
+              PGLITE_DATA_DIR: "",
+              UPLOAD_DIR: uploadDir,
+              CRON_SECRET: "e2e-cron-secret-0000",
+            },
           },
         ]
       : []),

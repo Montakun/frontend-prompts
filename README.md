@@ -11,7 +11,7 @@ Repo này chỉ có giao diện. Dữ liệu và nghiệp vụ nằm ở [Montak
 
 Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
 
-1. Chạy backend trước, trong repo `backend` (mặc định dùng dữ liệu mẫu, không cần tài khoản):
+1. Chạy backend trước, trong repo `backend` (mặc định PGlite trong bộ nhớ có dữ liệu mẫu, đăng nhập dev, upload lưu ở máy; không cần tài khoản):
    ```bash
    pnpm install && pnpm dev
    ```
@@ -23,6 +23,7 @@ Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
    pnpm dev
    ```
    Mở http://localhost:3000. Muốn đổi cấu hình thì chép `.env.example` thành `.env.local`.
+3. Đăng nhập: khi `/api/health` của backend báo `auth: "dev"`, trang `/en/sign-in` hiện danh sách user mẫu để chọn (`minhthu` có Credit, bản nháp và phiếu chờ duyệt; `admin` vào được `/en/admin`). Khi backend dùng Supabase thì trang này hiện đăng nhập Google, GitHub và magic link.
 
 ## Lệnh
 
@@ -33,14 +34,30 @@ Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
 | `pnpm test:e2e` | Playwright trên desktop và mobile. Tự bật backend nếu có checkout ở `BACKEND_DIR` (mặc định `../../backend`), không thì cần backend đang chạy ở cổng 4000 |
 | `pnpm format`   | Prettier ghi lại file (hook pre-commit cũng tự chạy cho file đã stage)                                                                                    |
 
-Lần đầu chạy E2E: `pnpm exec playwright install chromium`.
+Lần đầu chạy E2E: `pnpm exec playwright install chromium`, hoặc trỏ `PW_CHROMIUM_PATH` vào một Chromium có sẵn. Playwright bật backend với `AUTH_MODE=dev`, PGlite trong bộ nhớ và `UPLOAD_DIR` trong thư mục tạm. Test ghi dữ liệu (`e2e/signed-in.spec.ts`) chỉ chạy ở project desktop, theo thứ tự; tên test mang mã T-xx trong `docs/requirements/traceability.md`.
+
+## Trang
+
+| Đường dẫn                                 | Nội dung                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `/[locale]`                               | Feed: tab New/Top/Following, chip loại, model, ngôn ngữ, cuộn vô hạn, thẻ "Your next ticket"  |
+| `/[locale]/p/[slug]`                      | Chi tiết phiếu (SSR). Bấm từ feed thì mở dạng modal (intercepting route `@modal/(.)p/[slug]`) |
+| `/[locale]/search?q=`                     | Tìm kiếm không dấu, kết hợp bộ lọc                                                            |
+| `/[locale]/post`                          | Đăng phiếu 3 bước, tự lưu nháp 5 giây (server + localStorage), `?draft=<slug>` để mở lại nháp |
+| `/[locale]/skills`, `/skills/[slug]`      | Danh sách skill và trang skill                                                                |
+| `/[locale]/u/[handle]`                    | Hồ sơ (không bao giờ có Credit); `/me` chuyển tới hồ sơ của mình                              |
+| `/[locale]/me/settings`                   | Sửa hồ sơ, ảnh đại diện 2 MB, ảnh bìa 5 MB, xoá tài khoản                                     |
+| `/[locale]/me/credits`                    | Ví tem, chỉ chủ tài khoản thấy                                                                |
+| `/[locale]/notifications`, `/leaderboard` | Thông báo, bảng xếp hạng tuần/tháng                                                           |
+| `/[locale]/admin`                         | Bàn kiểm duyệt; 404 với người không phải admin                                                |
 
 ## Cấu trúc
 
 ```
-src/app/[locale]/   trang: feed, chi tiết phiếu /p/[slug], tìm kiếm, đăng nhập, me, credits
+src/app/[locale]/   trang (xem bảng Trang); @modal là slot modal chi tiết phiếu
 src/server/         client gọi backend + kiểu dữ liệu API (api-types.ts)
-src/components/     phiếu, feed, bản in prompt, dấu ĐÃ CHÉP…
+src/components/     phiếu, feed, bản in prompt, dấu ĐÃ CHÉP, wizard đăng phiếu (post/)…
+src/lib/            hàm thuần có test: bố cục feed, đọc metadata PNG, luật form đăng, upload, tuần VN
 messages/           mọi chuỗi giao diện, en.json + vi.json (có test giữ key hai file khớp nhau)
 packages/ui         design system "Phiếu": token, CSS, component (dùng chung với frontend-video)
 packages/core       luật thuần (số phiếu, loại prompt…): bản chép từ backend src/shared/core
