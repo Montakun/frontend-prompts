@@ -25,7 +25,9 @@ Mỗi kết quả prompt là một **tấm phiếu** trong một cuốn sổ cô
 - đường đục lỗ và hai khuyết tròn;
 - mép phải răng cưa.
 
-Trang đặt trên giấy ngà kẻ dòng như sổ, có hạt giấy và lề đỏ. Màu đỏ chỉ xuất hiện như dấu đóng: logo, mộc "Nổi bật" và mộc "Đã chép". Pinterest chỉ là điểm xuất phát ý tưởng: không dùng masonry, không dùng thẻ giống hệt nhau.
+Trang đặt trên giấy ngà kẻ dòng như sổ, có hạt giấy và lề đỏ. Màu đỏ chỉ xuất hiện như dấu đóng: logo, mộc "Nổi bật" và mộc "Đã chép".
+
+> Cập nhật 06/12/2026 (PO): danh sách prompt chuyển sang lưới masonry kiểu Pinterest, thẻ thẳng, không nghiêng, không so le (xem §5). Thẻ trong danh sách bỏ cuống/lỗ đục cho gọn; vẫn giữ màu theo loại, chữ, và thông tin: tiêu đề, model, tác giả, lượt thích.
 
 ## 2. Màu (collection Figma "Phiếu · Color")
 
@@ -82,18 +84,21 @@ Text style trong Figma: Brush Hero, Brush, Display, H2, Title, Button, Body, Bod
 
 ## 5. Bố cục
 
-### Feed
+### Feed (masonry, cập nhật 06/12/2026)
 
-- Lưới 12 cột: phiếu hẹp chiếm 3 cột, phiếu ngang chiếm 6 cột.
-- Phiếu đặt so le theo nhịp bốn phiếu: lệch 0 / 56 / 18 / 84 px.
-- Mỗi phiếu nghiêng ngẫu nhiên trong khoảng -1,5° đến 1,5°.
-- Cuối feed có một phiếu trống viền gạch: "Phiếu tiếp theo là của bạn."
+- Dùng chung cho trang chủ, các tab hồ sơ, tìm kiếm, trang skill và "liên quan" ở trang chi tiết (`components/masonry.tsx`).
+- Thẻ giữ đúng tỉ lệ ảnh/video từ API (kẹp trong 1:2 đến 2:1; thiếu kích thước thì 4:5), xếp theo thứ tự feed vào cột đang ngắn nhất (hoà thì cột trái). Thêm trang mới không làm thẻ cũ đổi chỗ.
+- Số cột theo bề rộng khung chứa: 2 (< 600 px), 3, 4 (≥ 880), 5 (≥ 1140), 6 (≥ 1400). Khoảng cách 12 / 16 / 20 px, đều cả ngang lẫn dọc.
+- Không nghiêng, không so le. Thứ tự DOM = thứ tự feed (Tab và trình đọc màn hình đi theo feed).
+- Thẻ: ảnh/video ở trên, nhãn loại màu ở góc; dưới là tiêu đề (tối đa 2 dòng), dòng model mono, tác giả và lượt thích.
+- Cuộn vô hạn theo cursor, mỗi trang 12 thẻ; khung xương khi tải; câu kết khi hết; lỗi thì có nút thử lại. Cuối feed trang chủ vẫn có thẻ viền gạch "Prompt tiếp theo có thể là của bạn".
+- Hover (hoặc focus bằng bàn phím): prompt nhiều ảnh tự trượt 1,8 s/ảnh, có chấm chỉ vị trí; prompt video phát đoạn xem trước tắt tiếng, lặp. Rời chuột thì về ảnh bìa. Cảm ứng và `prefers-reduced-motion`: không tự chạy.
 
 ### Hero
 
 - Chữ cọ "Prompt có kết quả thật.", trong đó chữ "thật." màu son.
 - Bên cạnh là chồng phiếu nhỏ và mộc Nổi bật.
-- Dưới hero có một dải mực chạy số sê-ri.
+- Dưới hero là dải mực chạy vòng liên tục các prompt nổi bật tuần (số, tiêu đề, model); mỗi mục mở chi tiết. Dừng khi hover/focus; `prefers-reduced-motion` thì đứng yên và cuộn tay.
 
 ### Chi tiết
 
@@ -116,7 +121,7 @@ Text style trong Figma: Brush Hero, Brush, Display, H2, Title, Button, Body, Bod
 ## 6. Chuyển động
 
 - Easing `cubic-bezier(.23,1,.32,1)`, thời lượng 160–280 ms.
-- Hover phiếu: nhấc lên 4 px và thẳng lại về 0°.
+- Hover thẻ: nhấc lên 3 px, bóng đậm hơn (không xoay).
 - Chép prompt: mộc "ĐÃ CHÉP" đóng xuống, thu từ 1.6 về 1 kèm xoay, giữ một lúc rồi mờ dần. Hiệu ứng này thay cho toast.
 - Với `prefers-reduced-motion`, mộc hiện rồi tắt, không có hiệu ứng thu phóng.
 - Nút ấn xuống thu về 0.97.

@@ -1,9 +1,9 @@
 import { Seal } from "@montaku/ui";
 import { getTranslations } from "next-intl/server";
 import type { Card } from "@/server/api-types";
-import { TicketCard } from "./ticket-card";
+import { PromptCard } from "./prompt-card";
 
-/** Brush headline (one per screen), a small stack of tickets and the "featured" seal. */
+/** Brush headline (one per screen), a small stack of results and the "featured" seal. */
 export async function Hero({ week, stack }: { week: number; stack: Card[] }) {
   const t = await getTranslations("hero");
   const [a, b] = stack;
@@ -17,13 +17,13 @@ export async function Hero({ week, stack }: { week: number; stack: Card[] }) {
       </div>
       <div className="relative hidden h-[500px] md:block" aria-hidden>
         {a ? (
-          <div className="absolute top-[60px] left-0 w-[260px]">
-            <TicketCard prompt={a} tilt={-6} bare ratio="4/3" sizes="260px" priority />
+          <div className="absolute top-[60px] left-0 w-[260px] rotate-[-6deg]">
+            <PromptCard prompt={a} bare ratio={3 / 4} sizes="260px" priority />
           </div>
         ) : null}
         {b ? (
-          <div className="absolute top-0 left-[49%] w-[260px]">
-            <TicketCard prompt={b} tilt={4} bare ratio="1/1" sizes="260px" priority />
+          <div className="absolute top-0 left-[49%] w-[260px] rotate-[4deg]">
+            <PromptCard prompt={b} bare ratio={1} sizes="260px" priority />
           </div>
         ) : null}
         <Seal

@@ -1,14 +1,14 @@
-import { formatSerial } from "@montaku/core";
 import { buttonClass } from "@montaku/ui";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminActions, AdminSettingsForm } from "@/components/admin-actions";
-import { TicketCard } from "@/components/ticket-card";
+import { PromptCard } from "@/components/prompt-card";
 import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
 import type { AdminQueueType } from "@/server/api-types";
+import { promptNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -88,10 +88,10 @@ export default async function AdminPage({
                 data-testid="admin-item"
                 className="border-rule grid gap-6 border-b py-8 md:grid-cols-[220px_minmax(0,1fr)_minmax(0,1fr)]"
               >
-                <TicketCard prompt={item.prompt} sizes="220px" />
+                <PromptCard prompt={item.prompt} sizes="220px" />
                 <div className="min-w-0">
                   <p className="font-mono text-xs tracking-[0.1em]">
-                    {formatSerial(item.prompt.serial)} · {ts(item.prompt.status)} ·{" "}
+                    {promptNumber(item.prompt.serial)} · {ts(item.prompt.status)} ·{" "}
                     {t("validLikes", { n: format.number(Math.round(item.validLikes)) })}
                   </p>
                   <p className="mt-1 font-semibold">
