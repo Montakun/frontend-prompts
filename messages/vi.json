@@ -70,7 +70,9 @@
     "loading": "Đang tải thêm prompt…",
     "loaded": "Đã tải thêm {count} prompt",
     "error": "Chưa tải được prompt. Kiểm tra lại kết nối mạng.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "endAll": "Bạn đã xem hết rồi.",
+    "ticker": "Prompt nổi bật"
   },
   "kind": {
     "image": "ẢNH",
