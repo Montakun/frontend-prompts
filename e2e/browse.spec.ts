@@ -11,16 +11,22 @@ test("T-NF-07 root goes to English and never guesses by browser language", async
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
 });
 
-test("T-FD-01 feed shows prompt cards with a kind stub and a tilt", async ({ page, isMobile }) => {
+test("T-FD-01 feed shows straight prompt cards with a kind label", async ({ page }) => {
   await page.goto("/en");
-  const tickets = feedTickets(page);
-  await expect(tickets.first()).toBeVisible();
-  expect(await tickets.count()).toBeGreaterThan(5);
-  const tilts = await tickets.evaluateAll((els) =>
-    els.map((e) => parseFloat((e as HTMLElement).style.getPropertyValue("--tilt"))),
+  const cards = feedTickets(page);
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.count()).toBeGreaterThan(5);
+  const styles = await cards.evaluateAll((els) =>
+    els.map((e) => {
+      const c = getComputedStyle(e);
+      return { rotate: c.rotate, kind: e.getAttribute("data-kind") };
+    }),
   );
-  for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(1.5);
-  if (!isMobile) expect(new Set(tilts).size).toBeGreaterThan(1);
+  for (const s of styles) {
+    expect(["none", "0deg"]).toContain(s.rotate);
+    expect(["image", "video", "app", "agent"]).toContain(s.kind);
+  }
+  await expect(cards.first().locator(".card-kind")).toBeVisible();
 });
 
 test("T-FD-03 filters by kind and keeps only that kind", async ({ page }) => {
@@ -153,7 +159,7 @@ test("T-PF-01 a public profile shows stats but never Credit", async ({ page }) =
   await expect(page.locator(".tem")).toHaveCount(0);
 });
 
-test("T-NF-02 keyboard reaches a ticket and the focus ring is the tem colour", async ({
+test("T-NF-02 keyboard reaches a card and the focus ring is the tem colour", async ({
   page,
   isMobile,
 }) => {
@@ -173,10 +179,7 @@ test("T-NF-02 keyboard reaches a ticket and the focus ring is the tem colour", a
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("T-NF-03 reduced motion prints tickets straight and still on hover", async ({
-  page,
-  isMobile,
-}) => {
+test("T-NF-03 reduced motion keeps cards still on hover", async ({ page, isMobile }) => {
   test.skip(isMobile, "hover is desktop");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
