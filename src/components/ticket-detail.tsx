@@ -12,6 +12,8 @@ import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
 import { TicketCard } from "./ticket-card";
+import { TryRun } from "./try-run";
+import { VerifyPanel } from "./verify-panel";
 
 /**
  * Prompt detail (SRS screen 2), shared by the SSR page /p/[slug] and the modal over the feed.
@@ -94,6 +96,9 @@ export async function TicketDetail({
               </>
             }
           />
+          {p.kind === "image" || p.kind === "video" ? (
+            <TryRun promptId={p.id} kind={p.kind} signedIn={signedIn} />
+          ) : null}
           <InvoiceTable prompt={p} creditEarned={earned} />
           {isOwner ? (
             <div className="border-tem text-tem mt-6 flex items-center gap-4 border border-dashed p-3.5 text-sm">
@@ -101,6 +106,7 @@ export async function TicketDetail({
               <span>{t("ownerNote")}</span>
             </div>
           ) : null}
+          {isOwner ? <VerifyPanel promptId={p.id} autoCheck={p.status === "published"} /> : null}
           {p.skills?.length ? (
             <div className="mt-7">
               <h2 className="mb-2 text-sm font-semibold">{t("skills")}</h2>

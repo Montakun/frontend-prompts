@@ -511,5 +511,36 @@
     "notFoundBody": "Có thể phiếu đã bị gỡ, hoặc đường link bị gõ sai.",
     "home": "Về sổ phiếu",
     "signInNeeded": "Bạn cần đăng nhập trước."
+  },
+  "tryRun": {
+    "title": "Chạy thử prompt này",
+    "hintImage": "Tạo 1 ảnh từ prompt này bằng model của Montaku. Tốn 1 Credit, được hoàn lại nếu lỗi.",
+    "hintVideo": "Tạo 1 clip ngắn từ prompt này bằng model của Montaku. Tốn 1 Credit, được hoàn lại nếu lỗi.",
+    "cta": "Chạy thử · 1 Credit",
+    "again": "Chạy lại · 1 Credit",
+    "running": "Đang tạo…",
+    "progress": "Đang tạo… {progress}%",
+    "resultAlt": "Kết quả của prompt này trên model Montaku",
+    "caption": "Tạo bằng {model}. Kết quả có thể khác model của tác giả.",
+    "errors": {
+      "noCredit": "Bạn đã hết Credit. Chia sẻ prompt được kiểm tra hợp lệ để nhận thêm.",
+      "busy": "Hôm nay lượt chạy thử đã hết. Bạn quay lại vào ngày mai nhé.",
+      "failed": "Model chưa chạy xong lượt này. Credit đã được hoàn lại.",
+      "generic": "Có lỗi xảy ra, bạn thử lại nhé."
+    }
+  },
+  "verify": {
+    "title": "Kiểm tra prompt",
+    "hint": "Model của Montaku kiểm tra prompt của bạn có phải prompt thật, dùng lại được không. Chỉ bạn thấy ô này.",
+    "check": "Kiểm tra prompt",
+    "recheck": "Kiểm tra lại",
+    "checking": "Đang kiểm tra…",
+    "none": "Chưa kiểm tra.",
+    "failed": "Chưa kiểm tra được, bạn thử lại sau nhé.",
+    "verdict": {
+      "valid": "Prompt hợp lệ",
+      "invalid": "Cần sửa lại",
+      "error": "Chưa kiểm tra được"
+    }
   }
 }
