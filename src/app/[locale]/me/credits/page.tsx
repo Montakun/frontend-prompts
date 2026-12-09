@@ -85,6 +85,15 @@ export default async function CreditsPage({
                   <div>
                     <dt className="text-ink-muted text-sm">{t("available")}</dt>
                     <dd className="font-mono text-[34px] leading-tight">{n(wallet.available)}</dd>
+                    <dd className="mt-1 text-sm">
+                      {t("tryRunsLeft", {
+                        runs: Math.max(
+                          0,
+                          Math.floor(wallet.available / (viewer.credit.tryRunCost ?? 1)),
+                        ),
+                      })}
+                    </dd>
+                    <dd className="text-ink-muted mt-1 max-w-[36ch] text-[13px]">{t("earnHow")}</dd>
                   </div>
                   <div>
                     <dt className="text-ink-muted text-sm">{t("pending")}</dt>
