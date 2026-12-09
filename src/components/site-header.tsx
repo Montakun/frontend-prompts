@@ -1,23 +1,17 @@
-import {
-  Avatar,
-  BellIcon,
-  buttonClass,
-  CreditStamp,
-  Lockup,
-  PlusIcon,
-  SearchIcon,
-} from "@montaku/ui";
+import { BellIcon, buttonClass, CreditIcon, Lockup, PlusIcon, SearchIcon } from "@montaku/ui";
 import { formatSerial } from "@montaku/core";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Viewer } from "@/server/api-types";
+import { getHealth } from "@/server/backend";
+import { AccountMenu } from "./account-menu";
 import { HeaderNav } from "./header-nav";
 import { LanguageSwitch } from "./language-switch";
 
 /**
  * Seal logo + "montaku / PROMPTS", nav, search, "English · Tiếng Việt", then for the
- * signed-in owner only: notifications, the Credit stamp and the account link.
+ * signed-in owner only: notifications, the Credit count (four-point star) and the account menu.
  */
 export async function SiteHeader({
   viewer,
@@ -26,11 +20,12 @@ export async function SiteHeader({
   viewer: Viewer | null;
   latestSerial: number;
 }) {
-  const [t, tc, format, locale] = await Promise.all([
+  const [t, tc, format, locale, health] = await Promise.all([
     getTranslations("nav"),
     getTranslations("credit"),
     getFormatter(),
     getLocale(),
+    viewer ? getHealth() : null,
   ]);
   const unread = viewer?.unreadNotifications ?? 0;
   return (
@@ -84,16 +79,24 @@ export async function SiteHeader({
                 />
               ) : null}
             </Link>
-            <Link href="/me/credits" aria-label={tc("stampTitle")} className="hidden sm:block">
-              <CreditStamp
-                amount={format.number(viewer.credit.available)}
-                label={tc("stampLabel")}
-                title={tc("stampTitle")}
+            <Link
+              href="/me/credits"
+              aria-label={t("creditLink", { count: viewer.credit.available })}
+              title={tc("stampTitle")}
+              className="border-ink bg-paper-raised text-ink hidden h-[34px] items-center gap-1.5 border pr-3 pl-[9px] font-mono text-[15px] font-bold no-underline sm:inline-flex"
+            >
+              <CreditIcon className="text-tem" />
+              {format.number(viewer.credit.available)}
+            </Link>
+            <div className="hidden md:block">
+              <AccountMenu
+                handle={viewer.handle}
+                displayName={viewer.displayName}
+                avatarUrl={viewer.avatarUrl}
+                credit={format.number(viewer.credit.available)}
+                authMode={health?.auth ?? "supabase"}
               />
-            </Link>
-            <Link href="/me" aria-label={t("account")} className="hidden md:block">
-              <Avatar name={viewer.displayName} src={viewer.avatarUrl} size={36} />
-            </Link>
+            </div>
           </div>
         ) : (
           <Link

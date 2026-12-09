@@ -133,3 +133,20 @@ export function LinkIcon({ size = 14, ...p }: IconProps) {
     </svg>
   );
 }
+
+/**
+ * Credit: a four-point star with the red cursor block from the seal's "M_" (DESIGN.md §7).
+ * The star takes currentColor (tem blue in the header); the cursor block stays son red.
+ * `mono` drops the red block for one-colour places (e.g. on a tem-blue fill).
+ */
+export function CreditIcon({ size = 18, mono, ...p }: IconProps & { mono?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden focusable={false} {...p}>
+      <path
+        fill="currentColor"
+        d="M9.84 .82c.64 4.97 3.86 8.19 8.83 9.02-4.97.83-8.19 4.05-8.83 9.02-.64-4.97-3.86-8.19-8.83-9.02C5.98 9.01 9.2 5.79 9.84.82z"
+      />
+      {mono ? null : <rect x="16.6" y="19" width="6" height="3" fill="var(--color-son)" />}
+    </svg>
+  );
+}

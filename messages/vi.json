@@ -17,12 +17,12 @@
   "nav": {
     "home": "Montaku Prompts, về trang chủ",
     "main": "Chính",
-    "explore": "Phiếu",
+    "explore": "Khám phá",
     "leaderboard": "Bảng xếp hạng",
     "skills": "Skill",
-    "search": "Tìm phiếu",
+    "search": "Tìm prompt",
     "searchPlaceholder": "Tìm theo chủ đề, model, người đăng",
-    "post": "Đăng phiếu",
+    "post": "Đăng prompt",
     "language": "Ngôn ngữ",
     "signIn": "Đăng nhập",
     "signOut": "Đăng xuất",
@@ -33,7 +33,10 @@
     "profile": "Trang của bạn",
     "settings": "Cài đặt",
     "wallet": "Tem của bạn",
-    "admin": "Bàn kiểm duyệt"
+    "admin": "Bàn kiểm duyệt",
+    "accountMenu": "Menu tài khoản: trang cá nhân, Credit, cài đặt",
+    "credit": "Credit của bạn",
+    "creditLink": "Credit của bạn: {count}"
   },
   "hero": {
     "title": "Prompt có kết quả <em>thật.</em>",
@@ -199,10 +202,10 @@
   },
   "tabs": {
     "label": "Thanh tab",
-    "explore": "Phiếu",
+    "explore": "Khám phá",
     "search": "Tìm",
     "post": "Đăng",
-    "credits": "Tem",
+    "credits": "Credit",
     "me": "Tôi"
   },
   "credit": {

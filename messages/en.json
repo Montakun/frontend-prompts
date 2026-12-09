@@ -20,9 +20,9 @@
     "explore": "Explore",
     "leaderboard": "Leaderboard",
     "skills": "Skills",
-    "search": "Search tickets",
+    "search": "Search prompts",
     "searchPlaceholder": "Search by subject, model or author",
-    "post": "Post a ticket",
+    "post": "Share your prompt",
     "language": "Language",
     "signIn": "Sign in",
     "signOut": "Sign out",
@@ -33,7 +33,10 @@
     "profile": "Your profile",
     "settings": "Settings",
     "wallet": "Your stamps",
-    "admin": "Moderation desk"
+    "admin": "Moderation desk",
+    "accountMenu": "Account menu: profile, Credit, settings",
+    "credit": "Your Credit",
+    "creditLink": "Your Credit: {count}"
   },
   "hero": {
     "title": "Every prompt, <em>with the result</em> it made.",
