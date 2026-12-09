@@ -58,12 +58,12 @@ test("T-SO-04 follow a creator", async ({ page }) => {
   await expect(follow).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
 });
 
-test("T-CR-04 T-UC-06 the wallet shows stamps to the owner, with no way to cash out", async ({
+test("T-CR-04 T-UC-06 the wallet shows Credit to the owner, with no way to cash out", async ({
   page,
 }) => {
   await signIn(page, USERS.creator);
   await page.goto("/en/me/credits");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your stamps");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Credit");
   await expect(page.getByText("Available").first()).toBeVisible();
   await expect(page.getByTestId("wallet-footer")).toContainText("can't be exchanged for money");
   await expect(
