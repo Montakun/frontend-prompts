@@ -81,6 +81,7 @@ export async function SiteHeader({
             </Link>
             <Link
               href="/me/credits"
+              data-credit
               aria-label={t("creditLink", { count: viewer.credit.available })}
               title={tc("stampTitle")}
               className="border-ink bg-paper-raised text-ink hidden h-[34px] items-center gap-1.5 border pr-3 pl-[9px] font-mono text-[15px] font-bold no-underline sm:inline-flex"

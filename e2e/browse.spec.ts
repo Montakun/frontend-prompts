@@ -72,7 +72,7 @@ test("T-DT-01 a ticket opens as a modal over the feed and as an SSR page", async
   expect(res.status()).toBe(200);
   expect(html).toContain("PROMPT PRINT");
   expect(html).toMatch(/hreflang="vi"/i);
-  expect(html).not.toMatch(/\\?"creditEarned\\?":\s*\d|class="tem"/);
+  expect(html).not.toMatch(/\\?"creditEarned\\?":\s*\d|class="tem"|data-credit/);
   await page.goto("/en/p/hoi-an-lantern-seller-at-blue-hour-481");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("lantern seller");
   await expect(page.locator(".print-box [lang]").first()).toHaveAttribute("lang", "en");

@@ -9,14 +9,14 @@ test.skip(({ isMobile }) => isMobile, "mutating journeys run on the desktop proj
 const DETAIL = "/en/p/hoi-an-lantern-seller-at-blue-hour-481";
 const stamp = () => Date.now().toString(36);
 
-test("T-AU-01 dev sign-in shows the header Credit stamp to the owner only", async ({ page }) => {
+test("T-AU-01 dev sign-in shows the header Credit count to the owner only", async ({ page }) => {
   await page.goto("/en/sign-in");
   await page.getByRole("button", { name: /Minh Thư/ }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toBeVisible();
+  await expect(page.locator("header [data-credit]")).toBeVisible();
   // Someone else's profile never shows Credit, even signed in.
   await page.goto("/en/u/quanghuy");
-  await expect(page.locator("main .tem")).toHaveCount(0);
+  await expect(page.locator("main .tem, main [data-credit]")).toHaveCount(0);
 });
 
 test("T-SO-01 T-SO-02 like and save a ticket, then find it under Saved", async ({ page }) => {
