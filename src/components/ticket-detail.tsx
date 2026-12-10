@@ -1,8 +1,7 @@
-import { formatSerial } from "@montaku/core";
 import { Avatar, CreditStamp, Ticket } from "@montaku/ui";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { tiltFor } from "@/lib/feed-layout";
+import { mediaRatio } from "@/lib/masonry";
 import type { Detail, Viewer } from "@/server/api-types";
 import { Comments } from "./comments";
 import { localTitle } from "./format";
@@ -11,9 +10,9 @@ import { MediaCarousel } from "./media-carousel";
 import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
-import { TicketCard } from "./ticket-card";
-import { TryRun } from "./try-run";
-import { VerifyPanel } from "./verify-panel";
+import { Masonry } from "./masonry";
+import { PromptCard } from "./prompt-card";
+import { promptNumber } from "@/lib/format";
 
 /**
  * Prompt detail (SRS screen 2), shared by the SSR page /p/[slug] and the modal over the feed.
@@ -39,7 +38,7 @@ export async function TicketDetail({
   const isOwner = viewer?.id === p.author.id;
   const earned = isOwner ? p.creditEarned : undefined;
   const title = localTitle(p, locale);
-  const serial = formatSerial(p.serial);
+  const serial = promptNumber(p.serial);
   const media = p.mediaAll?.length ? p.mediaAll : [p.media];
 
   return (
@@ -74,7 +73,7 @@ export async function TicketDetail({
           {p.remixOf ? (
             <p className="text-ink-muted text-sm">
               <Link href={`/p/${p.remixOf.slug}`} className="underline underline-offset-4">
-                {t("remixOf", { serial: formatSerial(p.remixOf.serial) })}
+                {t("remixOf", { serial: promptNumber(p.remixOf.serial) })}
               </Link>
             </p>
           ) : null}
@@ -153,10 +152,9 @@ export async function TicketDetail({
             />
             {p.remixChain.map((c) => (
               <li key={`${c.id}-chain`}>
-                <TicketCard
+                <PromptCard
                   prompt={c}
-                  ratio="4/3"
-                  tilt={tiltFor(c.id)}
+                  ratio={3 / 4}
                   signedIn={signedIn}
                   sizes="(max-width: 860px) 50vw, 25vw"
                 />
@@ -173,18 +171,13 @@ export async function TicketDetail({
           <h2 className="font-display mb-6 text-[26px] font-extrabold tracking-tight">
             {t("related")}
           </h2>
-          <ul className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-4">
-            {p.related.slice(0, 4).map((c) => (
-              <li key={`${c.id}-rel`}>
-                <TicketCard
-                  prompt={c}
-                  tilt={tiltFor(c.id)}
-                  signedIn={signedIn}
-                  sizes="(max-width: 860px) 100vw, 25vw"
-                />
-              </li>
-            ))}
-          </ul>
+          <Masonry
+            items={p.related.slice(0, 6).map((c) => ({
+              key: `${c.id}-rel`,
+              ratio: mediaRatio(c.media),
+              node: <PromptCard prompt={c} signedIn={signedIn} />,
+            }))}
+          />
         </section>
       ) : null}
     </>

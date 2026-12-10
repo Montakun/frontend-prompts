@@ -9,14 +9,14 @@ test.skip(({ isMobile }) => isMobile, "mutating journeys run on the desktop proj
 const DETAIL = "/en/p/hoi-an-lantern-seller-at-blue-hour-481";
 const stamp = () => Date.now().toString(36);
 
-test("T-AU-01 dev sign-in shows the header Credit stamp to the owner only", async ({ page }) => {
+test("T-AU-01 dev sign-in shows the header Credit count to the owner only", async ({ page }) => {
   await page.goto("/en/sign-in");
   await page.getByRole("button", { name: /Minh Thư/ }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toBeVisible();
+  await expect(page.locator("header [data-credit]")).toBeVisible();
   // Someone else's profile never shows Credit, even signed in.
   await page.goto("/en/u/quanghuy");
-  await expect(page.locator("main .tem")).toHaveCount(0);
+  await expect(page.locator("main .tem, main [data-credit]")).toHaveCount(0);
 });
 
 test("T-SO-01 T-SO-02 like and save a ticket, then find it under Saved", async ({ page }) => {
@@ -58,12 +58,12 @@ test("T-SO-04 follow a creator", async ({ page }) => {
   await expect(follow).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
 });
 
-test("T-CR-04 T-UC-06 the wallet shows stamps to the owner, with no way to cash out", async ({
+test("T-CR-04 T-UC-06 the wallet shows Credit to the owner, with no way to cash out", async ({
   page,
 }) => {
   await signIn(page, USERS.creator);
   await page.goto("/en/me/credits");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your stamps");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Credit");
   await expect(page.getByText("Available").first()).toBeVisible();
   await expect(page.getByTestId("wallet-footer")).toContainText("can't be exchanged for money");
   await expect(
@@ -97,21 +97,118 @@ test("T-PO-01 T-PO-02 T-MD-01 T-UC-02 post a ticket from a PNG and see it on the
   await expect(page.getByText(/Found generation settings in terraces.png/)).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
-  // The PNG metadata filled the recipe.
-  await expect(page.getByLabel("Prompt", { exact: true })).toHaveValue(/rice terraces at dawn/);
-  await expect(page.getByLabel("Seed")).toHaveValue("424242");
+  // The PNG metadata filled in the prompt and settings.
+  await expect(page.getByRole("textbox", { name: "Prompt", exact: true })).toHaveValue(
+    /rice terraces at dawn/,
+  );
+  await expect(page.getByRole("textbox", { name: /^Seed/ })).toHaveValue("424242");
   await page.locator("label", { hasText: "IMAGE" }).click();
-  await page.getByLabel("Title").fill(title);
+  await page.getByRole("textbox", { name: "Title", exact: true }).fill(title);
   await page.locator("label", { hasText: /^(Yes, )?English$/ }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
 
-  await expect(page.getByText(/Expected number Nº \d{6}/)).toBeVisible();
-  await page.getByRole("button", { name: "Print the ticket" }).click();
+  await expect(page.getByText(/It will be prompt #\d+\./)).toBeVisible();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/p\//, { timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 
   await page.goto("/en");
   await expect(feedTickets(page).filter({ hasText: title }).first()).toBeVisible();
+});
+
+test("T-PO-04 share form: required marks, help tips and model/skill suggestions", async ({
+  page,
+}) => {
+  await signIn(page, USERS.poster);
+  await page.goto("/en/post");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // Step 1: what to upload, the limits, and a clear required mark.
+  await expect(page.getByText("What did the prompt make?")).toBeVisible();
+  await expect(page.getByText("PNG, JPG, WebP, GIF, AVIF · up to 20 MB each")).toBeVisible();
+  await expect(page.locator('input[type="file"]')).toHaveAttribute("aria-required", "true");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByText("Add at least one result.")).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "form.png",
+    mimeType: "image/png",
+    buffer: makePng([], 64, 48),
+  });
+  await expect(page.getByText("form.png uploaded")).toBeAttached({ timeout: 15_000 });
+  await expect(page.getByText("Cover", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+
+  // Step 2: required fields match the backend (kind, title, prompt, model); the rest is optional.
+  await expect(page.getByRole("heading", { name: "Prompt & settings" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Kind" })).toHaveAttribute(
+    "aria-required",
+    "true",
+  );
+  await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveAttribute(
+    "aria-required",
+    "true",
+  );
+  await expect(page.getByRole("combobox", { name: "Model" })).toHaveAttribute(
+    "aria-required",
+    "true",
+  );
+  await expect(page.getByRole("textbox", { name: "Seed (optional)" })).not.toHaveAttribute(
+    "aria-required",
+    "true",
+  );
+
+  // "?" help: hover, keyboard focus and click all show it; Escape closes it.
+  const seedHelp = page.getByRole("button", { name: "Help: Seed" });
+  const seedTip = page.getByRole("tooltip").filter({ hasText: "random number" });
+  await expect(seedHelp).toHaveAccessibleDescription(/random number.*Example: 424242/);
+  await seedHelp.hover();
+  await expect(seedTip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(seedTip).toBeHidden();
+  await page.getByRole("textbox", { name: "Seed (optional)" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(seedHelp).toBeFocused();
+  await expect(seedTip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(seedTip).toBeHidden();
+  const paramsHelp = page.getByRole("button", { name: "Help: Parameters" });
+  await paramsHelp.click();
+  await expect(page.getByRole("tooltip").filter({ hasText: "steps = 30" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("tooltip").filter({ hasText: "steps = 30" })).toBeHidden();
+
+  // Model: grouped suggestions on focus, filtered while typing, keyboard to pick, free text kept.
+  const model = page.getByRole("combobox", { name: "Model" });
+  await model.click();
+  const models = page.getByRole("listbox", { name: "Model suggestions" });
+  await expect(models).toBeVisible();
+  await expect(models.getByRole("group", { name: "Video models" })).toBeVisible();
+  await expect(models.getByRole("group", { name: "Image models" })).toBeVisible();
+  await model.fill("kling");
+  await expect(models.getByRole("option").first()).toContainText("kling");
+  await page.keyboard.press("ArrowDown");
+  await expect(model).toHaveAttribute("aria-activedescendant", /.+/);
+  await page.keyboard.press("Enter");
+  await expect(models).toBeHidden();
+  await expect(model).toHaveValue(/^kling /);
+  await model.fill("my own model v2");
+  await expect(models.getByRole("option", { name: "Use “my own model v2”" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(models).toBeHidden();
+  await expect(model).toHaveValue("my own model v2");
+
+  // Skills: existing skills with a short description, or a new one.
+  const skill = page.getByRole("combobox", { name: "Skills (optional)" });
+  await skill.click();
+  const skills = page.getByRole("listbox", { name: "Skills" });
+  await expect(skills.getByRole("group", { name: "Recent skills" })).toBeVisible();
+  const first = skills.getByRole("option").first();
+  const name = (await first.locator("span span").first().textContent())!.trim();
+  await first.click();
+  await expect(page.getByRole("button", { name: `Remove ${name}` })).toBeVisible();
+  await skill.fill("zz-brand-new-skill");
+  await expect(skills.getByRole("option", { name: /Add “zz-brand-new-skill”/ })).toBeVisible();
 });
 
 test("T-MO-03 T-UC-05 admin hides a reported ticket", async ({ page, browser }) => {
@@ -128,7 +225,7 @@ test("T-MO-03 T-UC-05 admin hides a reported ticket", async ({ page, browser }) 
   await rp.getByRole("button", { name: "Report" }).click();
   await rp.getByRole("dialog").getByText("Spam or advertising").click();
   await rp.getByRole("button", { name: "Send report" }).click();
-  await expect(rp.getByText(/Thanks\. The desk will look at it/)).toBeVisible();
+  await expect(rp.getByText(/Thanks\. A moderator will look at it/)).toBeVisible();
   await reporter.close();
 
   await signIn(page, USERS.admin);
@@ -153,7 +250,7 @@ test("T-AU-04 sign out returns to the feed as a visitor", async ({ page }) => {
   await page.goto("/en/u/minhthu");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toHaveCount(0);
+  await expect(page.locator("header .tem, header [data-credit]")).toHaveCount(0);
 });
 
 test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
@@ -170,7 +267,7 @@ test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
   });
   await expect(page.getByText("draft.png uploaded")).toBeAttached({ timeout: 15_000 });
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByLabel("Title").fill(title);
+  await page.getByRole("textbox", { name: "Title", exact: true }).fill(title);
 
   // The 5 s timer saves to the server (publish:false) and the status line says so.
   await expect(page.getByRole("status").filter({ hasText: /^Draft saved/ })).toBeVisible({
@@ -192,7 +289,7 @@ test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
   await page.goto("/en/post");
   await expect(page.getByText("We restored your unsaved draft.")).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByLabel("Title")).toHaveValue(title);
+  await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue(title);
 
   // Fresh browser (no localStorage): resuming from the server draft shows the same data.
   const other = await browser.newContext({ baseURL: test.info().project.use.baseURL });
@@ -200,7 +297,7 @@ test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
   await signIn(op, USERS.poster);
   await op.goto(`/en/post?draft=${saved!.slug}`);
   await op.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(op.getByLabel("Title")).toHaveValue(title);
+  await expect(op.getByRole("textbox", { name: "Title", exact: true })).toHaveValue(title);
   await other.close();
 });
 
@@ -221,7 +318,7 @@ test("T-AU-03 delete account needs the exact handle, then the account is gone", 
   await del.click();
 
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toHaveCount(0);
+  await expect(page.locator("header .tem, header [data-credit]")).toHaveCount(0);
   // Session is cleared and the profile is gone.
   const me = await page.request.get("/api/me");
   expect(((await me.json()) as { viewer: unknown }).viewer).toBeNull();
