@@ -1,6 +1,5 @@
 "use client";
 
-import { formatSerial } from "@montaku/core";
 import { Button, buttonClass, cx } from "@montaku/ui";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
@@ -9,6 +8,7 @@ import { api } from "@/lib/api";
 import { staggerFor, tiltFor } from "@/lib/feed-layout";
 import type { Card, Page } from "@/server/api-types";
 import { TicketCard } from "./ticket-card";
+import { promptNumber } from "@/lib/format";
 
 type Status = "idle" | "loading" | "error";
 
@@ -136,11 +136,11 @@ export function FeedGrid({ initial, endpoint, signedIn, emptyText, latestSerial,
           >
             <div className="border-ink-muted flex min-h-[300px] flex-col items-start justify-center gap-4 border-[1.5px] border-dashed p-7">
               <p className="text-ink-muted font-mono text-xs tracking-[0.14em]">
-                {formatSerial(latestSerial + 1)}
+                {promptNumber(latestSerial + 1)}
               </p>
               <p className="brush text-[30px]">{t("next")}</p>
               <p className="text-ink-muted text-sm">
-                {t("nextSerial", { serial: formatSerial(latestSerial + 1) })}
+                {t("nextSerial", { serial: promptNumber(latestSerial + 1) })}
               </p>
               <Link href="/post" className={buttonClass("son")}>
                 {tn("post")}

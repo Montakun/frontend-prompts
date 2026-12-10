@@ -28,19 +28,27 @@ describe("messages", () => {
         vars(get(vi as never, k)).filter((v) => !vars(get(en as never, k)).includes(v)),
       ]).toEqual([k, []]);
   });
-  it("keeps the required SRS sentences (§14)", () => {
-    expect(en.feed.end).toBe("That's every ticket this week. New ones print Monday.");
-    expect(vi.feed.end).toBe("Hết phiếu tuần này. Thứ Hai in phiếu mới.");
-    expect(en.profile.empty).toBe("Your ledger is empty. Your first ticket will be Nº {next}.");
+  it("keeps the required SRS sentences (§14, reworded in plain language by the PO)", () => {
+    expect(en.feed.end).toBe("You've seen every prompt this week. New picks arrive on Monday.");
+    expect(vi.feed.end).toBe("Bạn đã xem hết prompt tuần này. Thứ Hai có lượt chọn mới.");
+    expect(en.profile.empty).toBe("You haven't shared a prompt yet.");
     expect(en.credit.emptyHow).toBe(
-      "Tickets earn stamps when people like them. Your first stamp arrives at 50 likes.",
+      "Your prompts earn Credit when people like them. The first reward comes at 50 likes.",
     );
     expect(vi.credit.emptyHow).toBe(
-      "Phiếu được nhiều người thích thì có tem. Tem đầu tiên đến ở mốc 50 lượt thích.",
+      "Prompt của bạn được nhiều người thích thì nhận Credit. Mốc thưởng đầu tiên là 50 lượt thích.",
     );
     expect(en.footer.credit).toBe(
       "Credit works only inside Montaku. It can't be exchanged for money.",
     );
+  });
+  it("says what the site is in plain words: no ticket / stamp / print metaphor (PO, 05/12/2026)", () => {
+    const values = (o: object): string[] =>
+      Object.values(o).flatMap((v) => (v && typeof v === "object" ? values(v) : [String(v)]));
+    const enTheme = /\b(tickets?|stamps?|ledger|print(s|ed|ing)?|proof|recipe|desk)\b|Nº/i;
+    const viTheme = /phiếu|\btem\b|sổ (cái|phiếu)|bản in|in phiếu|công thức|bàn kiểm duyệt|Nº/i;
+    expect(values(en).filter((v) => enTheme.test(v))).toEqual([]);
+    expect(values(vi).filter((v) => viTheme.test(v))).toEqual([]);
   });
   it("never uses the banned marketing words", () => {
     const banned = /unleash|supercharge|revolutioni[sz]e|seamless|elevate|world's first|#1/i;

@@ -1,4 +1,3 @@
-import { formatSerial } from "@montaku/core";
 import { Avatar, CreditStamp, Ticket } from "@montaku/ui";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +11,7 @@ import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
 import { TicketCard } from "./ticket-card";
+import { promptNumber } from "@/lib/format";
 
 /**
  * Prompt detail (SRS screen 2), shared by the SSR page /p/[slug] and the modal over the feed.
@@ -37,7 +37,7 @@ export async function TicketDetail({
   const isOwner = viewer?.id === p.author.id;
   const earned = isOwner ? p.creditEarned : undefined;
   const title = localTitle(p, locale);
-  const serial = formatSerial(p.serial);
+  const serial = promptNumber(p.serial);
   const media = p.mediaAll?.length ? p.mediaAll : [p.media];
 
   return (
@@ -72,7 +72,7 @@ export async function TicketDetail({
           {p.remixOf ? (
             <p className="text-ink-muted text-sm">
               <Link href={`/p/${p.remixOf.slug}`} className="underline underline-offset-4">
-                {t("remixOf", { serial: formatSerial(p.remixOf.serial) })}
+                {t("remixOf", { serial: promptNumber(p.remixOf.serial) })}
               </Link>
             </p>
           ) : null}
