@@ -10,6 +10,8 @@ import { MediaCarousel } from "./media-carousel";
 import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
+import { TryRun } from "./try-run";
+import { VerifyPanel } from "./verify-panel";
 import { Masonry } from "./masonry";
 import { PromptCard } from "./prompt-card";
 import { promptNumber } from "@/lib/format";
