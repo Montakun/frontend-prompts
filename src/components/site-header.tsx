@@ -1,5 +1,12 @@
-import { BellIcon, buttonClass, CreditIcon, Lockup, PlusIcon, SearchIcon } from "@montaku/ui";
-import { formatSerial } from "@montaku/core";
+import {
+  Avatar,
+  BellIcon,
+  buttonClass,
+  CreditStamp,
+  Lockup,
+  PlusIcon,
+  SearchIcon,
+} from "@montaku/ui";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
@@ -8,6 +15,7 @@ import { getHealth } from "@/server/backend";
 import { AccountMenu } from "./account-menu";
 import { HeaderNav } from "./header-nav";
 import { LanguageSwitch } from "./language-switch";
+import { promptNumber } from "@/lib/format";
 
 /**
  * Seal logo + "montaku / PROMPTS", nav, search, "English · Tiếng Việt", then for the
@@ -32,7 +40,7 @@ export async function SiteHeader({
     <header className="border-rule sticky top-0 z-20 border-b bg-[color-mix(in_srgb,var(--color-paper)_94%,transparent)]">
       <div className="wrap flex h-[60px] items-center gap-3 md:h-[72px] md:gap-6">
         <Link href="/" aria-label={t("home")} className="shrink-0 no-underline">
-          <Lockup product="PROMPTS" serial={formatSerial(latestSerial)} />
+          <Lockup product="PROMPTS" serial={t("latest", { serial: promptNumber(latestSerial) })} />
         </Link>
         <HeaderNav
           label={t("main")}

@@ -1,14 +1,15 @@
 "use client";
 
-import { formatSerial } from "@montaku/core";
-import { Button, buttonClass, cx } from "@montaku/ui";
+import { Button, buttonClass } from "@montaku/ui";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
-import { staggerFor, tiltFor } from "@/lib/feed-layout";
+import { promptNumber } from "@/lib/format";
+import { aspectFor, mediaRatio } from "@/lib/masonry";
 import type { Card, Page } from "@/server/api-types";
-import { TicketCard } from "./ticket-card";
+import { Masonry, type MasonryItem } from "./masonry";
+import { PromptCard } from "./prompt-card";
 
 type Status = "idle" | "loading" | "error";
 
@@ -20,19 +21,22 @@ interface Props {
   signedIn: boolean;
   /** Shown when the very first page is empty. */
   emptyText: string;
-  /** Latest serial; the "Your next ticket" card prints latest + 1. Omit to hide the card. */
+  /** Latest serial; the "Your prompt could be next" card prints latest + 1. Omit to hide it. */
   latestSerial?: number;
-  /** Line under the last ticket. Defaults to the end-of-week sentence; null hides it. */
+  /** Line under the last card. Defaults to the end-of-week sentence; null gives a short plain line. */
   endText?: string | null;
 }
 
 const withCursor = (endpoint: string, cursor: string) =>
   `${endpoint}${endpoint.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}`;
 
+/** Placeholder shapes shown in the shortest columns while the next page loads. */
+const SKELETON_RATIOS = [1.25, 1, 1.5, 0.75, 1.25] as const;
+
 /**
- * The staggered 12-column ledger with infinite scroll by cursor (UC-PR-01, T-FD-02).
- * An IntersectionObserver loads the next page; the "Load more" button stays as the
- * keyboard and no-observer fallback. Off-screen slots skip rendering (content-visibility).
+ * Masonry card list with infinite scroll by cursor (UC-PR-01, T-FD-02). An IntersectionObserver
+ * near the bottom loads the next page; the "Load more" button stays as the keyboard and
+ * no-observer fallback, and a failed page shows a retry. Remount (key) to reset on new filters.
  */
 export function FeedGrid({ initial, endpoint, signedIn, emptyText, latestSerial, endText }: Props) {
   const t = useTranslations("feed");
@@ -96,58 +100,51 @@ export function FeedGrid({ initial, endpoint, signedIn, emptyText, latestSerial,
     );
   }
 
+  const cells: MasonryItem[] = items.map((p, i) => ({
+    key: p.id,
+    ratio: mediaRatio(p.media),
+    node: <PromptCard prompt={p} signedIn={signedIn} priority={i < 4} />,
+  }));
+  if (status === "loading")
+    SKELETON_RATIOS.forEach((ratio, n) =>
+      cells.push({
+        key: `skeleton-${n}`,
+        ratio,
+        body: 52,
+        node: (
+          <div className="card-skeleton" aria-hidden>
+            <div style={{ aspectRatio: aspectFor(ratio) }} />
+            <p />
+            <p />
+          </div>
+        ),
+      }),
+    );
+  if (done && latestSerial != null)
+    cells.push({
+      key: "next",
+      ratio: 0,
+      body: 300,
+      node: (
+        <div className="border-ink-muted flex min-h-[280px] flex-col items-start justify-center gap-4 border-[1.5px] border-dashed p-6">
+          <p className="text-ink-muted font-mono text-xs tracking-[0.14em]">
+            {promptNumber(latestSerial + 1)}
+          </p>
+          <p className="brush text-[24px] leading-tight">{t("next")}</p>
+          <p className="text-ink-muted text-sm">
+            {t("nextSerial", { serial: promptNumber(latestSerial + 1) })}
+          </p>
+          <Link href="/post" className={buttonClass("son")}>
+            {tn("post")}
+          </Link>
+        </div>
+      ),
+    });
+
   return (
     <>
-      <div className="feed pt-10 pb-6" aria-busy={status === "loading"}>
-        {items.map((p, i) => (
-          <div
-            key={p.id}
-            className={cx("slot", p.wide && "wide")}
-            style={{ "--stagger": `${staggerFor(i)}px` } as CSSProperties}
-          >
-            <TicketCard
-              prompt={p}
-              tilt={tiltFor(p.id)}
-              signedIn={signedIn}
-              priority={i < 4}
-              sizes={p.wide ? "(max-width: 860px) 100vw, 50vw" : undefined}
-            />
-          </div>
-        ))}
-        {status === "loading"
-          ? [0, 1, 2, 3].map((n) => (
-              <div
-                key={`ph-${n}`}
-                aria-hidden
-                className="slot"
-                style={{ "--stagger": `${staggerFor(items.length + n)}px` } as CSSProperties}
-              >
-                <div className="ticket-skeleton">
-                  <i />
-                  <div className="aspect-[4/5]" />
-                </div>
-              </div>
-            ))
-          : null}
-        {done && latestSerial != null ? (
-          <div
-            className="slot slot-end"
-            style={{ "--stagger": `${staggerFor(items.length)}px` } as CSSProperties}
-          >
-            <div className="border-ink-muted flex min-h-[300px] flex-col items-start justify-center gap-4 border-[1.5px] border-dashed p-7">
-              <p className="text-ink-muted font-mono text-xs tracking-[0.14em]">
-                {formatSerial(latestSerial + 1)}
-              </p>
-              <p className="brush text-[30px]">{t("next")}</p>
-              <p className="text-ink-muted text-sm">
-                {t("nextSerial", { serial: formatSerial(latestSerial + 1) })}
-              </p>
-              <Link href="/post" className={buttonClass("son")}>
-                {tn("post")}
-              </Link>
-            </div>
-          </div>
-        ) : null}
+      <div className="pt-8 pb-6">
+        <Masonry items={cells} className="feed" busy={status === "loading"} />
       </div>
 
       <div ref={sentinel} className="flex flex-col items-center gap-4 pt-4 pb-16">
@@ -161,8 +158,15 @@ export function FeedGrid({ initial, endpoint, signedIn, emptyText, latestSerial,
             </Button>
           </>
         ) : done ? (
-          endText === null ? null : (
-            <p className="brush text-ink-muted pt-6 pb-8 text-center text-[30px]">
+          endText === null ? (
+            <p className="text-ink-muted pt-2 pb-4 text-center text-sm" data-testid="feed-end">
+              {t("endAll")}
+            </p>
+          ) : (
+            <p
+              className="brush text-ink-muted pt-6 pb-8 text-center text-[30px]"
+              data-testid="feed-end"
+            >
               {endText ?? t("end")}
             </p>
           )

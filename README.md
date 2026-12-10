@@ -74,26 +74,27 @@ Lần đầu chạy E2E: `pnpm exec playwright install chromium`, hoặc trỏ `
 
 ## Trang
 
-| Đường dẫn                                 | Nội dung                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `/[locale]`                               | Feed: tab New/Top/Following, chip loại, model, ngôn ngữ, cuộn vô hạn, thẻ "Your next ticket"  |
-| `/[locale]/p/[slug]`                      | Chi tiết phiếu (SSR). Bấm từ feed thì mở dạng modal (intercepting route `@modal/(.)p/[slug]`) |
-| `/[locale]/search?q=`                     | Tìm kiếm không dấu, kết hợp bộ lọc                                                            |
-| `/[locale]/post`                          | Đăng phiếu 3 bước, tự lưu nháp 5 giây (server + localStorage), `?draft=<slug>` để mở lại nháp |
-| `/[locale]/skills`, `/skills/[slug]`      | Danh sách skill và trang skill                                                                |
-| `/[locale]/u/[handle]`                    | Hồ sơ (không bao giờ có Credit); `/me` chuyển tới hồ sơ của mình                              |
-| `/[locale]/me/settings`                   | Sửa hồ sơ, ảnh đại diện 2 MB, ảnh bìa 5 MB, xoá tài khoản                                     |
-| `/[locale]/me/credits`                    | Ví tem, chỉ chủ tài khoản thấy                                                                |
-| `/[locale]/notifications`, `/leaderboard` | Thông báo, bảng xếp hạng tuần/tháng                                                           |
-| `/[locale]/admin`                         | Bàn kiểm duyệt; 404 với người không phải admin                                                |
+| Đường dẫn                                 | Nội dung                                                                                                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/[locale]`                               | Feed masonry: dải prompt nổi bật chạy vòng, tab New/Top/Following, chip loại, model, ngôn ngữ, cuộn vô hạn, thẻ "Your prompt could be next"                                             |
+| `/[locale]/p/[slug]`                      | Chi tiết phiếu (SSR). Bấm từ feed thì mở dạng modal (intercepting route `@modal/(.)p/[slug]`)                                                                                           |
+| `/[locale]/search?q=`                     | Tìm kiếm không dấu, kết hợp bộ lọc                                                                                                                                                      |
+| `/[locale]/post`                          | Chia sẻ prompt 3 bước (tải kết quả → prompt & thông số → xem lại & đăng), tự lưu nháp 5 giây (server + localStorage), `?draft=<slug>` để mở lại nháp. Ô Model/Skill có gợi ý (combobox) |
+| `/[locale]/skills`, `/skills/[slug]`      | Danh sách skill và trang skill                                                                                                                                                          |
+| `/[locale]/u/[handle]`                    | Hồ sơ (không bao giờ có Credit); `/me` chuyển tới hồ sơ của mình                                                                                                                        |
+| `/[locale]/me/settings`                   | Sửa hồ sơ, ảnh đại diện 2 MB, ảnh bìa 5 MB, xoá tài khoản                                                                                                                               |
+| `/[locale]/me/credits`                    | Ví tem, chỉ chủ tài khoản thấy                                                                                                                                                          |
+| `/[locale]/notifications`, `/leaderboard` | Thông báo, bảng xếp hạng tuần/tháng                                                                                                                                                     |
+| `/[locale]/admin`                         | Bàn kiểm duyệt; 404 với người không phải admin                                                                                                                                          |
 
 ## Cấu trúc
 
 ```
-src/app/[locale]/   trang (xem bảng Trang); @modal là slot modal chi tiết phiếu
+src/app/[locale]/   trang (xem bảng Trang); @modal là slot modal chi tiết prompt (không có catch-all: modal tự ẩn khi URL không còn là /p/…)
 src/server/         client gọi backend + kiểu dữ liệu API (api-types.ts)
 src/components/     phiếu, feed, bản in prompt, dấu ĐÃ CHÉP, wizard đăng phiếu (post/)…
-src/lib/            hàm thuần có test: bố cục feed, đọc metadata PNG, luật form đăng, upload, tuần VN
+src/lib/            hàm thuần có test: masonry, hover preview của thẻ, đọc metadata PNG, luật form đăng, gợi ý model, upload, tuần VN
+src/data/models.ts  danh sách model gợi ý cho ô Model (sửa ở đây; model đã dùng trên site lấy từ GET /api/prompts/models)
 messages/           mọi chuỗi giao diện, en.json + vi.json (có test giữ key hai file khớp nhau)
 packages/ui         design system "Phiếu": token, CSS, component (dùng chung với frontend-video)
 packages/core       luật thuần (số phiếu, loại prompt…): bản chép từ backend src/shared/core

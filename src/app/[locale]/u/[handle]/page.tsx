@@ -1,4 +1,3 @@
-import { formatSerial } from "@montaku/core";
 import { Avatar, buttonClass } from "@montaku/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -12,7 +11,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { SignOutButton } from "@/components/sign-out-button";
 import { SkillList } from "@/components/skill-list";
 import { Link } from "@/i18n/navigation";
-import { safeHttpUrl } from "@/lib/format";
+import { promptNumber, safeHttpUrl } from "@/lib/format";
 import { one } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
 import { backend, getHealth, getViewer } from "@/server/backend";
@@ -49,10 +48,9 @@ export default async function ProfilePage({
   const tabRaw = one((await searchParams).tab);
   const tab = tabRaw === "skills" ? "skills" : tabRaw === "saved" && isOwner ? "saved" : "prompts";
 
-  const [t, format, latestSerial, health, drafts, pending] = await Promise.all([
+  const [t, format, health, drafts, pending] = await Promise.all([
     getTranslations("profile"),
     getFormatter(),
-    backend.latestSerial(),
     isOwner ? getHealth() : null,
     isOwner ? backend.myPrompts("draft").catch(() => null) : null,
     isOwner ? backend.myPrompts("pending_review").catch(() => null) : null,
@@ -62,7 +60,6 @@ export default async function ProfilePage({
     tab === "skills" ? null : await backend.userPrompts(profile.handle, tab).catch(() => null);
   const skills =
     tab === "skills" ? await backend.userSkills(profile.handle).catch(() => null) : null;
-  const next = formatSerial(latestSerial + 1).replace("Nº ", "");
 
   const stats = [
     { n: profile.following, label: t("following") },
@@ -205,7 +202,7 @@ export default async function ProfilePage({
                   {drafts.items.map((d) => (
                     <li key={d.id}>
                       <Link href={{ pathname: "/post", query: { draft: d.slug } }} className="tag">
-                        {d.title || formatSerial(d.serial)}
+                        {d.title || promptNumber(d.serial)}
                       </Link>
                     </li>
                   ))}
@@ -254,7 +251,7 @@ export default async function ProfilePage({
           )
         ) : prompts && prompts.items.length === 0 && tab === "prompts" ? (
           <p className="brush max-w-[26ch] py-14 text-[30px]">
-            {isOwner ? t("empty", { next }) : t("emptyOther", { name: profile.displayName })}
+            {isOwner ? t("empty") : t("emptyOther", { name: profile.displayName })}
           </p>
         ) : (
           <FeedGrid
