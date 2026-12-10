@@ -28,7 +28,7 @@ import {
 import { readMediaInfo, uploadFile } from "@/lib/upload";
 import type { Card, CreatePromptResult, Detail, Viewer } from "@/server/api-types";
 import { licenseKey } from "../format";
-import { TicketCard } from "../ticket-card";
+import { PromptCard } from "../prompt-card";
 import { FieldHead } from "./field-head";
 import { ModelPicker } from "./model-picker";
 import { SkillPicker } from "./skill-picker";
@@ -1030,7 +1030,7 @@ export function PostWizard({
         <section className="mt-5 grid items-start gap-10 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
           <div>
             <p className="brush mb-5 text-[26px]">{t("previewTitle")}</p>
-            <TicketCard prompt={previewCard} tilt={-1} preview sizes="320px" />
+            <PromptCard prompt={previewCard} preview sizes="320px" />
             <p className="text-ink-muted mt-4 font-mono text-[13px]">
               {t("previewNote", { serial: nextSerial })}
             </p>

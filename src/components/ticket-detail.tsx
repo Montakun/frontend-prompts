@@ -1,7 +1,7 @@
 import { Avatar, CreditStamp, Ticket } from "@montaku/ui";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { tiltFor } from "@/lib/feed-layout";
+import { mediaRatio } from "@/lib/masonry";
 import type { Detail, Viewer } from "@/server/api-types";
 import { Comments } from "./comments";
 import { localTitle } from "./format";
@@ -10,7 +10,8 @@ import { MediaCarousel } from "./media-carousel";
 import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
-import { TicketCard } from "./ticket-card";
+import { Masonry } from "./masonry";
+import { PromptCard } from "./prompt-card";
 import { promptNumber } from "@/lib/format";
 
 /**
@@ -147,10 +148,9 @@ export async function TicketDetail({
             />
             {p.remixChain.map((c) => (
               <li key={`${c.id}-chain`}>
-                <TicketCard
+                <PromptCard
                   prompt={c}
-                  ratio="4/3"
-                  tilt={tiltFor(c.id)}
+                  ratio={3 / 4}
                   signedIn={signedIn}
                   sizes="(max-width: 860px) 50vw, 25vw"
                 />
@@ -167,18 +167,13 @@ export async function TicketDetail({
           <h2 className="font-display mb-6 text-[26px] font-extrabold tracking-tight">
             {t("related")}
           </h2>
-          <ul className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-4">
-            {p.related.slice(0, 4).map((c) => (
-              <li key={`${c.id}-rel`}>
-                <TicketCard
-                  prompt={c}
-                  tilt={tiltFor(c.id)}
-                  signedIn={signedIn}
-                  sizes="(max-width: 860px) 100vw, 25vw"
-                />
-              </li>
-            ))}
-          </ul>
+          <Masonry
+            items={p.related.slice(0, 6).map((c) => ({
+              key: `${c.id}-rel`,
+              ratio: mediaRatio(c.media),
+              node: <PromptCard prompt={c} signedIn={signedIn} />,
+            }))}
+          />
         </section>
       ) : null}
     </>

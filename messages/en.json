@@ -70,7 +70,9 @@
     "loading": "Loading more prompts…",
     "loaded": "{count, plural, one {# more prompt} other {# more prompts}} loaded",
     "error": "We couldn't load the prompts. Check your connection.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "endAll": "That's everything for now.",
+    "ticker": "Trending prompts"
   },
   "kind": {
     "image": "IMAGE",
