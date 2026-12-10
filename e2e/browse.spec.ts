@@ -119,7 +119,7 @@ test("T-NF-08 T-ST-06 anonymous visitors never see Credit, only the footer line"
 }) => {
   for (const path of ["/en", "/en/u/minhthu", "/en/leaderboard"]) {
     await page.goto(path);
-    await expect(page.locator(".tem")).toHaveCount(0);
+    await expect(page.locator(".tem, [data-credit]")).toHaveCount(0);
   }
   await expect(
     page.getByText("Credit works only inside Montaku. It can't be exchanged for money."),
@@ -128,7 +128,7 @@ test("T-NF-08 T-ST-06 anonymous visitors never see Credit, only the footer line"
 
 test("T-CR-04 the wallet needs the owner", async ({ page }) => {
   await page.goto("/en/me/credits");
-  await expect(page.locator(".tem")).toHaveCount(0);
+  await expect(page.locator(".tem, [data-credit]")).toHaveCount(0);
   await expect(page.getByText("Available")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /sign in/i }).first()).toBeVisible();
 });
@@ -156,7 +156,7 @@ test("T-PF-01 a public profile shows stats but never Credit", async ({ page }) =
   await page.goto("/en/u/minhthu");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Minh Thư");
   await expect(page.getByText("valid likes")).toBeVisible();
-  await expect(page.locator(".tem")).toHaveCount(0);
+  await expect(page.locator(".tem, [data-credit]")).toHaveCount(0);
 });
 
 test("T-NF-02 keyboard reaches a card and the focus ring is the tem colour", async ({

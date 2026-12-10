@@ -1,12 +1,4 @@
-import {
-  Avatar,
-  BellIcon,
-  buttonClass,
-  CreditStamp,
-  Lockup,
-  PlusIcon,
-  SearchIcon,
-} from "@montaku/ui";
+import { BellIcon, buttonClass, CreditIcon, Lockup, PlusIcon, SearchIcon } from "@montaku/ui";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";

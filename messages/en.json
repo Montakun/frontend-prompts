@@ -32,8 +32,9 @@
     "account": "Your account",
     "profile": "Your profile",
     "settings": "Settings",
-    "wallet": "Your stamps",
-    "admin": "Moderation desk",
+    "wallet": "Your Credit",
+    "admin": "Moderation",
+    "latest": "latest {serial}",
     "accountMenu": "Account menu: profile, Credit, settings",
     "credit": "Your Credit",
     "creditLink": "Your Credit: {count}"

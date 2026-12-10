@@ -250,7 +250,7 @@ test("T-AU-04 sign out returns to the feed as a visitor", async ({ page }) => {
   await page.goto("/en/u/minhthu");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toHaveCount(0);
+  await expect(page.locator("header .tem, header [data-credit]")).toHaveCount(0);
 });
 
 test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
@@ -318,7 +318,7 @@ test("T-AU-03 delete account needs the exact handle, then the account is gone", 
   await del.click();
 
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toHaveCount(0);
+  await expect(page.locator("header .tem, header [data-credit]")).toHaveCount(0);
   // Session is cleared and the profile is gone.
   const me = await page.request.get("/api/me");
   expect(((await me.json()) as { viewer: unknown }).viewer).toBeNull();
