@@ -1,4 +1,3 @@
-import { formatSerial } from "@montaku/core";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -7,6 +6,7 @@ import { TicketDetail } from "@/components/ticket-detail";
 import { Link } from "@/i18n/navigation";
 import { alternatesFor } from "@/lib/seo";
 import { backend, getViewer } from "@/server/backend";
+import { promptNumber } from "@/lib/format";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { locale, slug } = await params;
   const p = await backend.ticket(slug).catch(() => null);
   if (!p) return {};
-  const title = `${formatSerial(p.serial)} · ${localTitle(p, locale)}`;
+  const title = `${promptNumber(p.serial)} · ${localTitle(p, locale)}`;
   const image = p.media.kind === "video" ? p.media.poster : p.media.src;
   return {
     title,
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     // Public metadata never carries Credit (NFR-UI-08). OG of a ticket: the result, Nº, kind, model.
     openGraph: {
       title,
-      description: `${formatSerial(p.serial)} · ${p.kind.toUpperCase()} · ${p.model}`,
+      description: `${promptNumber(p.serial)} · ${p.kind.toUpperCase()} · ${p.model}`,
       type: "article",
       images: image ? [{ url: image, width: p.media.width, height: p.media.height }] : [],
     },

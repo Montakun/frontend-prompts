@@ -8,3 +8,6 @@ export function queryString(q: object) {
 }
 
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/** Cards per feed page. Small enough that infinite scroll kicks in early on a wide screen. */
+export const FEED_PAGE_SIZE = 12;

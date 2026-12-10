@@ -4,6 +4,7 @@ import {
   formatDuration,
   initials,
   percent,
+  promptNumber,
   safeFileHref,
   safeHttpUrl,
   signedAmount,
@@ -11,6 +12,12 @@ import {
 import { queryString } from "./query";
 
 describe("formatters", () => {
+  it("numbers prompts as #482, never padded or locale-formatted", () => {
+    expect(promptNumber(482)).toBe("#482");
+    expect(promptNumber(12345)).toBe("#12345");
+    expect(() => promptNumber(-1)).toThrow();
+    expect(() => promptNumber(1.5)).toThrow();
+  });
   it("formats bytes per locale", () => {
     expect(formatBytes(21 * 1024 * 1024)).toBe("21 MB");
     expect(formatBytes(1.5 * 1024 * 1024, "vi")).toBe("1,5 MB");

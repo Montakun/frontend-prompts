@@ -11,16 +11,22 @@ test("T-NF-07 root goes to English and never guesses by browser language", async
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
 });
 
-test("T-FD-01 feed prints tickets with a kind stub and a tilt", async ({ page, isMobile }) => {
+test("T-FD-01 feed shows straight prompt cards with a kind label", async ({ page }) => {
   await page.goto("/en");
-  const tickets = feedTickets(page);
-  await expect(tickets.first()).toBeVisible();
-  expect(await tickets.count()).toBeGreaterThan(5);
-  const tilts = await tickets.evaluateAll((els) =>
-    els.map((e) => parseFloat((e as HTMLElement).style.getPropertyValue("--tilt"))),
+  const cards = feedTickets(page);
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.count()).toBeGreaterThan(5);
+  const styles = await cards.evaluateAll((els) =>
+    els.map((e) => {
+      const c = getComputedStyle(e);
+      return { rotate: c.rotate, kind: e.getAttribute("data-kind") };
+    }),
   );
-  for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(1.5);
-  if (!isMobile) expect(new Set(tilts).size).toBeGreaterThan(1);
+  for (const s of styles) {
+    expect(["none", "0deg"]).toContain(s.rotate);
+    expect(["image", "video", "app", "agent"]).toContain(s.kind);
+  }
+  await expect(cards.first().locator(".card-kind")).toBeVisible();
 });
 
 test("T-FD-03 filters by kind and keeps only that kind", async ({ page }) => {
@@ -31,15 +37,13 @@ test("T-FD-03 filters by kind and keeps only that kind", async ({ page }) => {
   expect(kinds.every((k) => k === "video")).toBeTruthy();
 });
 
-test("T-FD-05 T-ST-04 the last card is the next ticket number", async ({ page, request }) => {
+test("T-FD-05 T-ST-04 the last card is the next prompt number", async ({ page, request }) => {
   const { serial } = (await (await request.get("/api/prompts/latest-serial")).json()) as {
     serial: number;
   };
   await page.goto("/en?kind=agent");
-  await expect(page.getByText("Your next ticket")).toBeVisible();
-  await expect(
-    page.getByText(`It will print as Nº ${String(serial + 1).padStart(6, "0")}.`),
-  ).toBeVisible();
+  await expect(page.getByText("Your prompt could be next")).toBeVisible();
+  await expect(page.getByText(`It will be prompt #${serial + 1}.`)).toBeVisible();
 });
 
 test("T-SR-01 search ignores accents", async ({ page }) => {
@@ -49,19 +53,19 @@ test("T-SR-01 search ignores accents", async ({ page }) => {
   await expect(tickets.filter({ hasText: "phở" }).first()).toBeVisible();
 });
 
-test("T-ST-01 search with no match prints the empty line in each language", async ({ page }) => {
+test("T-ST-01 search with no match shows the empty line in each language", async ({ page }) => {
   await page.goto("/en/search?q=zzzz");
-  await expect(page.getByText("No tickets match “zzzz”")).toBeVisible();
+  await expect(page.getByText("No prompts match “zzzz”")).toBeVisible();
   await page.goto("/vi/search?q=zzzz");
-  await expect(page.getByText("Không có phiếu nào khớp “zzzz”")).toBeVisible();
+  await expect(page.getByText("Không có prompt nào khớp “zzzz”")).toBeVisible();
 });
 
-test("T-DT-01 a ticket opens as a modal over the feed and as an SSR page", async ({ page }) => {
+test("T-DT-01 a prompt opens as a modal over the feed and as an SSR page", async ({ page }) => {
   await page.goto("/en");
   await openFirstTicket(page);
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.print-box[data-label="PROMPT PRINT"]')).toBeVisible();
+  await expect(dialog.locator('.print-box[data-label="PROMPT"]')).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/en$/);
@@ -70,9 +74,9 @@ test("T-DT-01 a ticket opens as a modal over the feed and as an SSR page", async
   const res = await page.request.get("/en/p/hoi-an-lantern-seller-at-blue-hour-481");
   const html = await res.text();
   expect(res.status()).toBe(200);
-  expect(html).toContain("PROMPT PRINT");
+  expect(html).toContain('data-label="PROMPT"');
   expect(html).toMatch(/hreflang="vi"/i);
-  expect(html).not.toMatch(/\\?"creditEarned\\?":\s*\d|class="tem"/);
+  expect(html).not.toMatch(/\\?"creditEarned\\?":\s*\d|class="tem"|data-credit/);
   await page.goto("/en/p/hoi-an-lantern-seller-at-blue-hour-481");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("lantern seller");
   await expect(page.locator(".print-box [lang]").first()).toHaveAttribute("lang", "en");
@@ -115,7 +119,7 @@ test("T-NF-08 T-ST-06 anonymous visitors never see Credit, only the footer line"
 }) => {
   for (const path of ["/en", "/en/u/minhthu", "/en/leaderboard"]) {
     await page.goto(path);
-    await expect(page.locator(".tem")).toHaveCount(0);
+    await expect(page.locator(".tem, [data-credit]")).toHaveCount(0);
   }
   await expect(
     page.getByText("Credit works only inside Montaku. It can't be exchanged for money."),
@@ -124,12 +128,12 @@ test("T-NF-08 T-ST-06 anonymous visitors never see Credit, only the footer line"
 
 test("T-CR-04 the wallet needs the owner", async ({ page }) => {
   await page.goto("/en/me/credits");
-  await expect(page.locator(".tem")).toHaveCount(0);
+  await expect(page.locator(".tem, [data-credit]")).toHaveCount(0);
   await expect(page.getByText("Available")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /sign in/i }).first()).toBeVisible();
 });
 
-test("T-DT-01 a missing ticket answers 404", async ({ page }) => {
+test("T-DT-01 a missing prompt answers 404", async ({ page }) => {
   const res = await page.goto("/en/p/does-not-exist");
   expect(res?.status()).toBe(404);
 });
@@ -152,10 +156,10 @@ test("T-PF-01 a public profile shows stats but never Credit", async ({ page }) =
   await page.goto("/en/u/minhthu");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Minh Thư");
   await expect(page.getByText("valid likes")).toBeVisible();
-  await expect(page.locator(".tem")).toHaveCount(0);
+  await expect(page.locator(".tem, [data-credit]")).toHaveCount(0);
 });
 
-test("T-NF-02 keyboard reaches a ticket and the focus ring is the tem colour", async ({
+test("T-NF-02 keyboard reaches a card and the focus ring is the tem colour", async ({
   page,
   isMobile,
 }) => {
@@ -175,10 +179,7 @@ test("T-NF-02 keyboard reaches a ticket and the focus ring is the tem colour", a
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("T-NF-03 reduced motion prints tickets straight and still on hover", async ({
-  page,
-  isMobile,
-}) => {
+test("T-NF-03 reduced motion keeps cards still on hover", async ({ page, isMobile }) => {
   test.skip(isMobile, "hover is desktop");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");

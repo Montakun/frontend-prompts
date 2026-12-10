@@ -3,8 +3,8 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { FeedControls, parseFilters } from "@/components/feed-controls";
 import { FeedGrid } from "@/components/feed-grid";
 import { Hero } from "@/components/hero";
-import { SerialBand } from "@/components/serial-band";
-import { queryString } from "@/lib/query";
+import { PromptTicker } from "@/components/prompt-ticker";
+import { FEED_PAGE_SIZE, queryString } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
 import { vnWeek } from "@/lib/week";
 import { backend, getViewer } from "@/server/backend";
@@ -33,9 +33,11 @@ export default async function HomePage({
   const viewer = await getViewer();
   const f = parseFilters(await searchParams, Boolean(viewer));
   const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
+  const first = f.tab === "new" && !f.q && !f.kind && !f.model && !f.lang;
 
-  const [page, models, latestSerial, t, format] = await Promise.all([
-    backend.feed(query).catch((): FeedPage | null => null),
+  const [page, trending, models, latestSerial, t, format] = await Promise.all([
+    backend.feed({ ...query, limit: FEED_PAGE_SIZE }).catch((): FeedPage | null => null),
+    first ? backend.feed({ tab: "top-week", limit: 12 }).catch((): FeedPage | null => null) : null,
     backend.models(),
     backend.latestSerial(),
     getTranslations("feed"),
@@ -48,7 +50,6 @@ export default async function HomePage({
     day: "numeric",
     timeZone: "UTC",
   });
-  const first = f.tab === "new" && !f.q && !f.kind && !f.model && !f.lang;
   const items = page?.items ?? [];
   const stack = items.filter((p) => p.media.kind !== "video" || p.media.poster);
   const filtered = Boolean(f.kind || f.model || f.lang);
@@ -58,7 +59,7 @@ export default async function HomePage({
       {first ? (
         <>
           <Hero week={week} stack={stack.slice(0, 2)} />
-          <SerialBand items={items} />
+          <PromptTicker items={trending?.items.length ? trending.items : items} />
         </>
       ) : null}
       <section className="wrap" aria-labelledby="feed-title">
@@ -77,7 +78,7 @@ export default async function HomePage({
         <FeedGrid
           key={queryString(query)}
           initial={page}
-          endpoint={`/prompts${queryString(query)}`}
+          endpoint={`/prompts${queryString({ ...query, limit: FEED_PAGE_SIZE })}`}
           signedIn={Boolean(viewer)}
           latestSerial={latestSerial}
           emptyText={

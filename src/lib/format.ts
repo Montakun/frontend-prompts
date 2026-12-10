@@ -1,5 +1,14 @@
 /** Small formatters that do not depend on next-intl (numbers/dates go through Intl in the UI). */
 
+/**
+ * Public number of a prompt: "#482". Plain and short (PO, 05/12/2026: "Nº 000482" read as
+ * jargon). Never locale-formatted, so "#1234" stays the same in EN and VI.
+ */
+export function promptNumber(serial: number): string {
+  if (!Number.isInteger(serial) || serial < 0) throw new RangeError(`Invalid serial: ${serial}`);
+  return `#${serial}`;
+}
+
 /** "4.2 MB" / "820 KB" in the given locale. */
 export function formatBytes(bytes: number, locale = "en"): string {
   const nf = (n: number, d: number) =>

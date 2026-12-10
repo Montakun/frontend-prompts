@@ -63,6 +63,8 @@ export interface Card {
   /** Wide tickets take 6 of 12 columns on the feed. */
   wide: boolean;
   media: Media;
+  /** Every result, cover first (max 6), only when there is more than one. Hover carousel. */
+  gallery?: Media[];
   publishedAt: string;
 }
 

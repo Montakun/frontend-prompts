@@ -1,7 +1,7 @@
-import { formatSerial } from "@montaku/core";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { Detail } from "@/server/api-types";
 import { licenseKey } from "./format";
+import { promptNumber } from "@/lib/format";
 
 /** Receipt-style table with dotted leaders. "Credit earned" row only for the owner. */
 export async function InvoiceTable({
@@ -22,7 +22,7 @@ export async function InvoiceTable({
     .map(([k, v]) => `${k} ${v}`)
     .join(" · ");
   const rows: [string, string][] = [
-    [t("serial"), formatSerial(p.serial)],
+    [t("serial"), promptNumber(p.serial)],
     [t("kind"), tk(p.kind)],
     [t("model"), p.model],
     ...(params ? ([[t("params"), params]] as [string, string][]) : []),
