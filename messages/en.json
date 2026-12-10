@@ -237,7 +237,7 @@
     "statusRevoked": "Revoked",
     "type_reward": "Milestone reward",
     "type_purchase": "Purchase",
-    "type_spend": "Spent in Montaku",
+    "type_spend": "Try-run",
     "type_clawback": "Taken back",
     "type_expire": "Expired",
     "more": "Older entries",
