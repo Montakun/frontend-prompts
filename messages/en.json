@@ -34,7 +34,10 @@
     "settings": "Settings",
     "wallet": "Your Credit",
     "admin": "Moderation",
-    "latest": "latest {serial}"
+    "latest": "latest {serial}",
+    "accountMenu": "Account menu: profile, Credit, settings",
+    "credit": "Your Credit",
+    "creditLink": "Your Credit: {count}"
   },
   "hero": {
     "title": "Every prompt, <em>with the result</em> it made.",

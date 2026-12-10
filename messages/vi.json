@@ -34,7 +34,10 @@
     "settings": "Cài đặt",
     "wallet": "Credit của bạn",
     "admin": "Kiểm duyệt",
-    "latest": "mới nhất {serial}"
+    "latest": "mới nhất {serial}",
+    "accountMenu": "Menu tài khoản: trang cá nhân, Credit, cài đặt",
+    "credit": "Credit của bạn",
+    "creditLink": "Credit của bạn: {count}"
   },
   "hero": {
     "title": "Prompt có kết quả <em>thật.</em>",

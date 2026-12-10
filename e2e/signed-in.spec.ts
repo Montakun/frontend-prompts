@@ -9,14 +9,14 @@ test.skip(({ isMobile }) => isMobile, "mutating journeys run on the desktop proj
 const DETAIL = "/en/p/hoi-an-lantern-seller-at-blue-hour-481";
 const stamp = () => Date.now().toString(36);
 
-test("T-AU-01 dev sign-in shows the header Credit stamp to the owner only", async ({ page }) => {
+test("T-AU-01 dev sign-in shows the header Credit count to the owner only", async ({ page }) => {
   await page.goto("/en/sign-in");
   await page.getByRole("button", { name: /Minh Thư/ }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toBeVisible();
+  await expect(page.locator("header [data-credit]")).toBeVisible();
   // Someone else's profile never shows Credit, even signed in.
   await page.goto("/en/u/quanghuy");
-  await expect(page.locator("main .tem")).toHaveCount(0);
+  await expect(page.locator("main .tem, main [data-credit]")).toHaveCount(0);
 });
 
 test("T-SO-01 T-SO-02 like and save a ticket, then find it under Saved", async ({ page }) => {
@@ -250,7 +250,7 @@ test("T-AU-04 sign out returns to the feed as a visitor", async ({ page }) => {
   await page.goto("/en/u/minhthu");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toHaveCount(0);
+  await expect(page.locator("header .tem, header [data-credit]")).toHaveCount(0);
 });
 
 test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
@@ -318,7 +318,7 @@ test("T-AU-03 delete account needs the exact handle, then the account is gone", 
   await del.click();
 
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.locator("header .tem")).toHaveCount(0);
+  await expect(page.locator("header .tem, header [data-credit]")).toHaveCount(0);
   // Session is cleared and the profile is gone.
   const me = await page.request.get("/api/me");
   expect(((await me.json()) as { viewer: unknown }).viewer).toBeNull();
