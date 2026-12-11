@@ -12,7 +12,25 @@ export const envSchema = z.object({
   BACKEND_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:4000"),
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  /**
+   * Sign-in methods shown on /sign-in, comma separated: google, github, email. Production shows
+   * Google only; each extra method must also be enabled in Supabase (email needs real SMTP).
+   */
+  SIGN_IN_PROVIDERS: z
+    .string()
+    .default("google")
+    .transform((v) => [
+      ...new Set(
+        v
+          .split(",")
+          .map((p) => p.trim().toLowerCase())
+          .filter((p): p is SignInProvider => (SIGN_IN_METHODS as readonly string[]).includes(p)),
+      ),
+    ]),
 });
+
+export const SIGN_IN_METHODS = ["google", "github", "email"] as const;
+export type SignInProvider = (typeof SIGN_IN_METHODS)[number];
 
 export type Env = z.infer<typeof envSchema>;
 
