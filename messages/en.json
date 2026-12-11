@@ -599,5 +599,36 @@
     "notFoundBody": "It may have been removed, or the link has a typo.",
     "home": "Back to all prompts",
     "signInNeeded": "Sign in first."
+  },
+  "tryRun": {
+    "title": "Try this prompt",
+    "hintImage": "Generate one image with this prompt on Montaku's model. Costs 1 Credit; refunded if it fails.",
+    "hintVideo": "Generate a short clip with this prompt on Montaku's model. Costs 1 Credit; refunded if it fails.",
+    "cta": "Try it · 1 Credit",
+    "again": "Try again · 1 Credit",
+    "running": "Generating…",
+    "progress": "Generating… {progress}%",
+    "resultAlt": "Result of this prompt on Montaku's model",
+    "caption": "Made with {model}. Results differ from the author's model.",
+    "errors": {
+      "noCredit": "You are out of Credit. Share a prompt that passes the check to earn more.",
+      "busy": "Try-it is busy today. Please come back tomorrow.",
+      "failed": "The model could not finish this run. Your Credit was returned.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "verify": {
+    "title": "Prompt check",
+    "hint": "Montaku's model checks that your prompt is a real, reusable prompt. Only you see this.",
+    "check": "Check my prompt",
+    "recheck": "Check again",
+    "checking": "Checking…",
+    "none": "Not checked yet.",
+    "failed": "The check could not run. Please try again later.",
+    "verdict": {
+      "valid": "Valid prompt",
+      "invalid": "Needs changes",
+      "error": "Could not check"
+    }
   }
 }

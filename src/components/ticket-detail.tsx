@@ -10,6 +10,8 @@ import { MediaCarousel } from "./media-carousel";
 import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
+import { TryRun } from "./try-run";
+import { VerifyPanel } from "./verify-panel";
 import { Masonry } from "./masonry";
 import { PromptCard } from "./prompt-card";
 import { promptNumber } from "@/lib/format";
@@ -95,6 +97,9 @@ export async function TicketDetail({
               </>
             }
           />
+          {p.kind === "image" || p.kind === "video" ? (
+            <TryRun promptId={p.id} kind={p.kind} signedIn={signedIn} />
+          ) : null}
           <InvoiceTable prompt={p} creditEarned={earned} />
           {isOwner ? (
             <div className="border-tem text-tem mt-6 flex items-center gap-4 border border-dashed p-3.5 text-sm">
@@ -102,6 +107,7 @@ export async function TicketDetail({
               <span>{t("ownerNote")}</span>
             </div>
           ) : null}
+          {isOwner ? <VerifyPanel promptId={p.id} autoCheck={p.status === "published"} /> : null}
           {p.skills?.length ? (
             <div className="mt-7">
               <h2 className="mb-2 text-sm font-semibold">{t("skills")}</h2>
