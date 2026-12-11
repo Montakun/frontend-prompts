@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DevSignIn } from "@/components/dev-sign-in";
 import { SignInForm } from "@/components/sign-in-form";
 import { redirect } from "@/i18n/navigation";
-import { supabaseConfigured } from "@/lib/env";
+import { env, supabaseConfigured } from "@/lib/env";
 import { one } from "@/lib/query";
 import { getHealth, getViewer } from "@/server/backend";
 
@@ -49,7 +49,7 @@ export default async function SignInPage({
         </p>
       ) : null}
       {dev ? <DevSignIn next={one(sp.next)} /> : null}
-      {supa || !dev ? <SignInForm /> : null}
+      {supa || !dev ? <SignInForm providers={env().SIGN_IN_PROVIDERS} /> : null}
     </section>
   );
 }

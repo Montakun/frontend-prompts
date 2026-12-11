@@ -17,4 +17,10 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ BACKEND_URL: "not a url" })).toThrow();
     expect(() => parseEnv({ BACKEND_URL: "backend:4000" })).toThrow();
   });
+  it("shows Google only unless more sign-in methods are listed", () => {
+    expect(parseEnv({}).SIGN_IN_PROVIDERS).toEqual(["google"]);
+    expect(
+      parseEnv({ SIGN_IN_PROVIDERS: " Google, email ,bogus,google" }).SIGN_IN_PROVIDERS,
+    ).toEqual(["google", "email"]);
+  });
 });
