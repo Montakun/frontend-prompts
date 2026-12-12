@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@montaku/config": "workspace:*",
-    "eslint": "^9.39.0",
+    "eslint": "^10.16.0",
     "vitest": "^5.1.2"
   }
 }
