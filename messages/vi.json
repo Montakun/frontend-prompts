@@ -17,6 +17,7 @@
     "terms": "Điều khoản sử dụng"
   },
   "nav": {
+    "loadingPage": "Đang tải trang…",
     "home": "Montaku Prompts, về trang chủ",
     "main": "Chính",
     "explore": "Khám phá",
@@ -242,6 +243,7 @@
     "statusPending": "Đang chờ",
     "statusAvailable": "Khả dụng",
     "statusRevoked": "Đã thu hồi",
+    "type_grant": "Tặng khi đăng ký",
     "type_reward": "Thưởng theo mốc",
     "type_purchase": "Mua",
     "type_spend": "Chạy thử",

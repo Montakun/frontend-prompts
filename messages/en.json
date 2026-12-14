@@ -17,6 +17,7 @@
     "terms": "Terms of Use"
   },
   "nav": {
+    "loadingPage": "Loading page…",
     "home": "Montaku Prompts, home",
     "main": "Main",
     "explore": "Explore",
@@ -242,6 +243,7 @@
     "statusPending": "Pending",
     "statusAvailable": "Available",
     "statusRevoked": "Revoked",
+    "type_grant": "Sign-up gift",
     "type_reward": "Milestone reward",
     "type_purchase": "Purchase",
     "type_spend": "Try-run",

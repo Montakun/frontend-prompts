@@ -39,11 +39,17 @@ export class BackendError extends Error {
  * forward the visitor's cookies, so the backend sees the same session.
  * The browser reaches the backend through the /api rewrite in next.config.ts.
  */
-async function get<T>(path: string, { anonymous = false } = {}): Promise<T | null> {
-  const cookie = anonymous ? "" : (await cookies()).toString();
+async function get<T>(
+  path: string,
+  { anonymous = false, revalidate }: { anonymous?: boolean; revalidate?: number } = {},
+): Promise<T | null> {
+  // Shared data (same answer for every visitor) is sent without cookies and kept in Next's data
+  // cache for `revalidate` seconds, so most page views skip that round trip to the backend.
+  const shared = revalidate !== undefined;
+  const cookie = anonymous || shared ? "" : (await cookies()).toString();
   const res = await fetch(`${env().BACKEND_URL}/api${path}`, {
     headers: cookie ? { cookie } : {},
-    cache: "no-store",
+    ...(shared ? { next: { revalidate } } : { cache: "no-store" as const }),
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new BackendError(res.status, path);
@@ -74,7 +80,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
 export const getHealth = cache(async (): Promise<Health | null> => {
   try {
-    return await get<Health>("/health", { anonymous: true });
+    return await get<Health>("/health", { revalidate: 300 });
   } catch {
     return null;
   }
@@ -93,7 +99,9 @@ export const backend = {
   }),
   models: cache(async () => {
     try {
-      return (await get<{ items: ModelCount[] }>("/prompts/models"))?.items ?? [];
+      return (
+        (await get<{ items: ModelCount[] }>("/prompts/models", { revalidate: 300 }))?.items ?? []
+      );
     } catch {
       return [];
     }

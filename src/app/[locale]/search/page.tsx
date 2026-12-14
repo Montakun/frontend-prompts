@@ -1,7 +1,7 @@
 import { buttonClass, SearchIcon } from "@montaku/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { FeedControls, parseFilters } from "@/components/feed-controls";
+import { FeedControls, filtersFor } from "@/components/feed-controls";
 import { FeedGrid } from "@/components/feed-grid";
 import { queryString } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
@@ -27,16 +27,17 @@ export default async function SearchPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const viewer = await getViewer();
-  const f = parseFilters(await searchParams, Boolean(viewer));
+  const viewerP = getViewer();
+  const f = await filtersFor(await searchParams, viewerP);
   const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
-  const [t, tn, tf, models] = await Promise.all([
+  const [viewer, t, tn, tf, models, page] = await Promise.all([
+    viewerP,
     getTranslations("search"),
     getTranslations("nav"),
     getTranslations("feed"),
     backend.models(),
+    f.q ? backend.feed(query).catch((): FeedPage | null => null) : null,
   ]);
-  const page = f.q ? await backend.feed(query).catch((): FeedPage | null => null) : null;
 
   return (
     <section className="wrap pt-8 pb-16">
