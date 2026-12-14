@@ -58,6 +58,7 @@ export function DevSignIn({ next }: { next?: string }) {
               <button
                 type="button"
                 disabled={Boolean(busy)}
+                aria-busy={busy === u.handle || undefined}
                 onClick={() => void signIn(u.handle)}
                 aria-label={t("devAs", { name: `${u.displayName} (@${u.handle})` })}
                 className="btn btn-vien w-full justify-start gap-3 px-3"

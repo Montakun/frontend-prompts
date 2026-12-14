@@ -11,6 +11,7 @@ import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { LocaleNudge } from "@/components/locale-nudge";
 import { MobileTabs } from "@/components/mobile-tabs";
+import { NavProgress } from "@/components/nav-progress";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
@@ -104,6 +105,9 @@ export default async function LocaleLayout({
           >
             {t("skip")}
           </a>
+          <Suspense>
+            <NavProgress />
+          </Suspense>
           <SiteHeader viewer={viewer} latestSerial={latestSerial} />
           <Suspense>
             <LocaleNudge />

@@ -139,6 +139,76 @@
     background: var(--color-paper-deep);
   }
 
+  /* Busy / disabled. A button that is working shows it at once: a spinner before its label,
+     progress cursor, and no second click (Button `pending`, or aria-busy on a link). */
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .btn[aria-busy="true"],
+  .chip[aria-busy="true"],
+  a[aria-busy="true"] {
+    cursor: progress;
+    opacity: 1;
+  }
+  .btn[aria-busy="true"]::before,
+  .chip[aria-busy="true"]::before {
+    content: "";
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: phieu-spin 0.7s linear infinite;
+  }
+  a[aria-busy="true"]:not(.btn, .chip) {
+    opacity: 0.6;
+  }
+  @keyframes phieu-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn[aria-busy="true"]::before,
+    .chip[aria-busy="true"]::before {
+      animation-duration: 2.4s;
+    }
+  }
+
+  /* Thin bar under the top edge while the next page loads (NavProgress). */
+  .nav-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    pointer-events: none;
+    background: var(--color-son);
+    transform-origin: left;
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  .nav-progress[data-state="loading"] {
+    opacity: 1;
+    animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  }
+  .nav-progress[data-state="done"] {
+    transform: scaleX(1);
+    opacity: 0;
+    transition:
+      transform 120ms ease-out,
+      opacity 250ms ease-out 120ms;
+  }
+  @keyframes nav-progress {
+    0% {
+      transform: scaleX(0.08);
+    }
+    100% {
+      transform: scaleX(0.9);
+    }
+  }
+
   /* ---------- filter chip ---------- */
   .chip {
     display: inline-flex;

@@ -66,6 +66,7 @@ export function VerifyPanel({ promptId, autoCheck }: { promptId: string; autoChe
           type="button"
           onClick={check}
           disabled={busy}
+          aria-busy={busy || undefined}
           className="btn btn-vien px-3.5 text-sm"
         >
           {busy ? t("checking") : v ? t("recheck") : t("check")}

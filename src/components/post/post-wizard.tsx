@@ -1102,7 +1102,7 @@ export function PostWizard({
             {t("next")}
           </Button>
         ) : (
-          <Button variant="son" onClick={() => void publish()} disabled={publishing}>
+          <Button variant="son" onClick={() => void publish()} pending={publishing}>
             {publishing ? t("publishing") : t("publish")}
           </Button>
         )}

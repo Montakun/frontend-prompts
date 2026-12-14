@@ -102,7 +102,7 @@ export function ReportButton({
               </p>
             ) : null}
             <div className="flex gap-2.5">
-              <Button type="submit" variant="muc" disabled={!reason || state === "sending"}>
+              <Button type="submit" variant="muc" pending={state === "sending"} disabled={!reason}>
                 {t("send")}
               </Button>
               <Button variant="vien" onClick={() => setOpen(false)}>
