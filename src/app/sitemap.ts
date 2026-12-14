@@ -12,5 +12,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified,
     alternates: { languages: { en: `${base}/en${path}`, vi: `${base}/vi${path}` } },
   });
-  return [entry(""), ...items.map((p) => entry(`/p/${p.slug}`, p.publishedAt))];
+  return [
+    entry(""),
+    entry("/privacy"),
+    entry("/terms"),
+    ...items.map((p) => entry(`/p/${p.slug}`, p.publishedAt)),
+  ];
 }

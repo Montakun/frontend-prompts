@@ -12,7 +12,9 @@
     "admin": "Kiểm duyệt",
     "signIn": "Đăng nhập",
     "profile": "{name} (@{handle})",
-    "profileDescription": "{count} prompt đã chia sẻ trên Montaku Prompts."
+    "profileDescription": "{count} prompt đã chia sẻ trên Montaku Prompts.",
+    "privacy": "Chính sách quyền riêng tư",
+    "terms": "Điều khoản sử dụng"
   },
   "nav": {
     "home": "Montaku Prompts, về trang chủ",
@@ -201,7 +203,10 @@
   },
   "footer": {
     "ledger": "MONTAKU PROMPTS · PROMPT AI KÈM KẾT QUẢ THẬT",
-    "credit": "Credit chỉ dùng trong Montaku, không quy đổi thành tiền."
+    "credit": "Credit chỉ dùng trong Montaku, không quy đổi thành tiền.",
+    "privacy": "Quyền riêng tư",
+    "terms": "Điều khoản",
+    "legalNav": "Pháp lý"
   },
   "tabs": {
     "label": "Thanh tab",
@@ -630,5 +635,138 @@
       "invalid": "Cần sửa lại",
       "error": "Chưa kiểm tra được"
     }
+  },
+  "legal": {
+    "updated": "Cập nhật lần cuối: {date}",
+    "updatedDate": "14/12/2026",
+    "contactTitle": "Liên hệ",
+    "contactEmail": "Nếu có câu hỏi, hoặc muốn xem, sửa hay xoá hẳn dữ liệu của bạn, hãy gửi email tới <email></email>. Chúng tôi trả lời trong vòng 30 ngày.",
+    "contactSettings": "Để xoá tài khoản, vào Cài đặt → Xoá tài khoản. Với các yêu cầu khác về dữ liệu, hãy liên hệ đội Montaku qua trang hồ sơ của quản trị viên trên trang này. Chúng tôi trả lời trong vòng 30 ngày."
+  },
+  "privacy": {
+    "title": "Chính sách quyền riêng tư",
+    "intro": "Montaku Prompts là trang web để mọi người chia sẻ prompt AI kèm kết quả thật. Trang này giải thích chúng tôi thu thập gì, để làm gì, ai giúp chúng tôi vận hành dịch vụ và bạn có thể làm gì với dữ liệu của mình. Chính sách áp dụng cho montaku-prompts.vercel.app và API của nó.",
+    "sections": [
+      {
+        "title": "Chúng tôi thu thập gì",
+        "body": [
+          "Đăng nhập Google: khi bạn đăng nhập bằng Google, chúng tôi nhận email, họ tên và ảnh đại diện. Chúng tôi chỉ dùng các thông tin cơ bản này (quyền email và profile của Google). Chúng tôi không nhận mật khẩu Google, danh bạ, Drive hay dữ liệu nào khác trong tài khoản Google của bạn.",
+          "Hồ sơ của bạn: tên người dùng công khai (tạo từ họ tên, bạn đổi được), tên hiển thị, giới thiệu, liên kết, ảnh đại diện, ảnh bìa và ngôn ngữ bạn chọn.",
+          "Nội dung bạn đăng: prompt, ảnh và video kết quả bạn tải lên, model và thông số, skill, bình luận, lượt thích, theo dõi và báo cáo.",
+          "Credit và chạy thử: lịch sử mỗi lần bạn nhận hoặc dùng Credit, các lần chạy thử bạn bấm và kết quả.",
+          "Dữ liệu kỹ thuật: cookie phiên để giữ đăng nhập, cookie ngôn ngữ, địa chỉ IP và thông tin trình duyệt mà các nhà cung cấp hosting xử lý để trả trang, chống lạm dụng và giữ an toàn cho dịch vụ."
+        ]
+      },
+      {
+        "title": "Chúng tôi dùng dữ liệu để làm gì",
+        "body": [
+          "Để đăng nhập và giữ tài khoản, hiển thị hồ sơ và bài đăng, vận hành lượt thích, bình luận, theo dõi và thông báo, giữ số dư Credit, chạy thử và kiểm tra prompt, kiểm duyệt nội dung và chặn spam, lạm dụng.",
+          "Chúng tôi không bán dữ liệu, không hiển thị quảng cáo và không dùng cookie quảng cáo hay theo dõi xuyên trang."
+        ]
+      },
+      {
+        "title": "Thông tin nào là công khai",
+        "body": [
+          "Tên người dùng, tên hiển thị, ảnh đại diện, giới thiệu, liên kết, prompt đã đăng, kết quả tải lên và bình luận là công khai, ai cũng xem được, kể cả công cụ tìm kiếm. File tải lên được phục vụ qua đường link công khai. Email và số dư Credit của bạn không bao giờ hiện cho người khác."
+        ]
+      },
+      {
+        "title": "Tính năng AI",
+        "body": [
+          "Khi bạn kiểm tra prompt hoặc bấm chạy thử, nội dung prompt và thông số được gửi tới Cloudflare Workers AI để chạy model AI và trả kết quả. Ảnh chạy thử được lưu cùng tài khoản của bạn. Đừng đưa thông tin cá nhân hay bí mật vào prompt."
+        ]
+      },
+      {
+        "title": "Credit",
+        "body": [
+          "Credit là bộ đếm nội bộ của Montaku. Bạn nhận 3 Credit khi đăng ký và có thể nhận thêm khi prompt bạn chia sẻ được kiểm tra hợp lệ (có giới hạn mỗi ngày). Mỗi lần chạy thử dùng Credit, và Credit được trả lại nếu lần chạy lỗi. Credit không có giá trị tiền: không mua, bán, chuyển nhượng hay đổi ra tiền được."
+        ]
+      },
+      {
+        "title": "Ai giúp chúng tôi vận hành dịch vụ",
+        "body": [
+          "Supabase: cơ sở dữ liệu và đăng nhập (máy chủ ở Singapore). Cloudflare: lưu file tải lên (R2) và chạy model AI (Workers AI). Vercel: lưu trữ trang web. Fly.io: lưu trữ API (Singapore). Google: đăng nhập. Mỗi bên chỉ xử lý dữ liệu để cung cấp dịch vụ của họ cho chúng tôi. Dữ liệu của bạn có thể được xử lý ngoài Việt Nam, gồm Singapore và Hoa Kỳ."
+        ]
+      },
+      {
+        "title": "Chúng tôi giữ dữ liệu bao lâu",
+        "body": [
+          "Chúng tôi giữ dữ liệu khi tài khoản còn hoạt động. Khi bạn xoá tài khoản trong Cài đặt, hồ sơ biến mất, prompt bị ẩn và Credit đang chờ bị huỷ. Lịch sử Credit được giữ làm sổ ghi chép và không còn gắn với hồ sơ công khai. Nếu bạn muốn xoá hẳn cả email, họ tên và file đã tải lên, hãy liên hệ, chúng tôi sẽ xoá trong vòng 30 ngày, trừ phần phải giữ để xử lý lạm dụng hoặc theo quy định pháp luật."
+        ]
+      },
+      {
+        "title": "Quyền của bạn",
+        "body": [
+          "Bạn có thể xem và sửa hồ sơ trong Cài đặt bất cứ lúc nào, xoá tài khoản, và yêu cầu bản sao dữ liệu, sửa hoặc xoá hẳn dữ liệu. Bạn cũng có thể gỡ quyền truy cập của Montaku trong cài đặt tài khoản Google (Bảo mật → Kết nối với bên thứ ba)."
+        ]
+      },
+      {
+        "title": "Trẻ em",
+        "body": [
+          "Montaku Prompts không dành cho trẻ em. Bạn phải từ 13 tuổi trở lên, hoặc đủ độ tuổi tối thiểu để dùng dịch vụ trực tuyến ở nước bạn nếu cao hơn, mới được tạo tài khoản."
+        ]
+      },
+      {
+        "title": "Bảo mật",
+        "body": [
+          "Dữ liệu được truyền qua HTTPS, chỉ dịch vụ mới truy cập được cơ sở dữ liệu, và chúng tôi không lưu mật khẩu vì đăng nhập đi qua Google. Không hệ thống nào an toàn tuyệt đối; nếu xảy ra sự cố lộ dữ liệu ảnh hưởng tới bạn, chúng tôi sẽ thông báo."
+        ]
+      },
+      {
+        "title": "Thay đổi",
+        "body": [
+          "Khi chính sách thay đổi, chúng tôi cập nhật trang này và ngày ở đầu trang. Với thay đổi quan trọng, chúng tôi sẽ báo cho người dùng đã đăng nhập trên trang."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Điều khoản sử dụng",
+    "intro": "Khi dùng Montaku Prompts, bạn đồng ý với các điều khoản dưới đây. Hãy đọc thêm Chính sách quyền riêng tư.",
+    "sections": [
+      {
+        "title": "Tài khoản",
+        "body": [
+          "Bạn đăng nhập bằng Google và phải từ 13 tuổi trở lên. Bạn chịu trách nhiệm về mọi hoạt động trên tài khoản của mình. Mỗi người một tài khoản."
+        ]
+      },
+      {
+        "title": "Nội dung bạn chia sẻ",
+        "body": [
+          "Bạn giữ quyền với nội dung mình đăng. Nếu không chọn giấy phép khác cho bài đăng, prompt và kết quả bạn công khai được chia sẻ theo CC BY 4.0: người khác được sao chép, chỉnh sửa nếu ghi công bạn. Chỉ đăng nội dung bạn có quyền chia sẻ.",
+          "Không được đăng: nội dung tình dục hoặc khoả thân (NSFW), nội dung gây hại liên quan đến trẻ vị thành niên, thù ghét, quấy rối, đe doạ bạo lực, nội dung vi phạm pháp luật, thông tin riêng tư của người khác, mã độc, spam và nội dung xâm phạm quyền của người khác."
+        ]
+      },
+      {
+        "title": "Kiểm duyệt",
+        "body": [
+          "Chúng tôi có thể xem xét, ẩn hoặc gỡ nội dung và khoá tài khoản vi phạm điều khoản. Bạn có thể báo cáo bài đăng hoặc bình luận; chúng tôi xử lý báo cáo sớm nhất có thể."
+        ]
+      },
+      {
+        "title": "Credit",
+        "body": [
+          "Credit chỉ dùng trong Montaku. Credit không có giá trị tiền và không mua, bán, chuyển nhượng hay đổi ra tiền được. Chúng tôi có thể thay đổi cách nhận và dùng Credit, và có thể huỷ Credit có được do gian lận."
+        ]
+      },
+      {
+        "title": "Kết quả AI",
+        "body": [
+          "Chạy thử và kiểm tra prompt dùng model AI. Kết quả có thể sai hoặc không như mong đợi và được cung cấp nguyên trạng. Có giới hạn số lần mỗi ngày."
+        ]
+      },
+      {
+        "title": "Dịch vụ",
+        "body": [
+          "Montaku Prompts được cung cấp nguyên trạng, không kèm bảo đảm. Dịch vụ có thể thay đổi, tạm dừng hoặc ngừng. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm cho thiệt hại gián tiếp hay nội dung do người dùng đăng."
+        ]
+      },
+      {
+        "title": "Thay đổi",
+        "body": [
+          "Chúng tôi có thể cập nhật điều khoản. Ngày ở đầu trang là phiên bản mới nhất; tiếp tục dùng trang sau khi thay đổi nghĩa là bạn đồng ý."
+        ]
+      }
+    ]
   }
 }

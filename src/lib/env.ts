@@ -12,6 +12,8 @@ export const envSchema = z.object({
   BACKEND_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:4000"),
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  /** Shown on /privacy and /terms for data and account requests. Unset: those pages point to Settings. */
+  CONTACT_EMAIL: z.email().optional(),
   /**
    * Sign-in methods shown on /sign-in, comma separated: google, github, email. Production shows
    * Google only; each extra method must also be enabled in Supabase (email needs real SMTP).
