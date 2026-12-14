@@ -33,14 +33,15 @@ export default async function CreditsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const cursor = one((await searchParams).cursor);
-  const [t, tn, tf, format, viewer] = await Promise.all([
+  // Asked together with the viewer, not after it: signed out, the backend answers 401 → null.
+  const [t, tn, tf, format, viewer, wallet] = await Promise.all([
     getTranslations("credit"),
     getTranslations("nav"),
     getTranslations("footer"),
     getFormatter(),
     getViewer(),
+    backend.wallet(cursor),
   ]);
-  const wallet = viewer ? await backend.wallet(cursor) : null;
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
   const n = (x: number) => format.number(x);
 

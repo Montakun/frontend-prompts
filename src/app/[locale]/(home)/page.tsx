@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { FeedControls, parseFilters } from "@/components/feed-controls";
+import { FeedControls, filtersFor } from "@/components/feed-controls";
 import { FeedGrid } from "@/components/feed-grid";
 import { Hero } from "@/components/hero";
 import { PromptTicker } from "@/components/prompt-ticker";
@@ -30,12 +30,13 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const viewer = await getViewer();
-  const f = parseFilters(await searchParams, Boolean(viewer));
+  const viewerP = getViewer();
+  const f = await filtersFor(await searchParams, viewerP);
   const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
   const first = f.tab === "new" && !f.q && !f.kind && !f.model && !f.lang;
 
-  const [page, trending, models, latestSerial, t, format] = await Promise.all([
+  const [viewer, page, trending, models, latestSerial, t, format] = await Promise.all([
+    viewerP,
     backend.feed({ ...query, limit: FEED_PAGE_SIZE }).catch((): FeedPage | null => null),
     first ? backend.feed({ tab: "top-week", limit: 12 }).catch((): FeedPage | null => null) : null,
     backend.models(),

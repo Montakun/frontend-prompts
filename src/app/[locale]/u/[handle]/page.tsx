@@ -48,18 +48,16 @@ export default async function ProfilePage({
   const tabRaw = one((await searchParams).tab);
   const tab = tabRaw === "skills" ? "skills" : tabRaw === "saved" && isOwner ? "saved" : "prompts";
 
-  const [t, format, health, drafts, pending] = await Promise.all([
+  const [t, format, health, drafts, pending, prompts, skills] = await Promise.all([
     getTranslations("profile"),
     getFormatter(),
     isOwner ? getHealth() : null,
     isOwner ? backend.myPrompts("draft").catch(() => null) : null,
     isOwner ? backend.myPrompts("pending_review").catch(() => null) : null,
+    tab === "skills" ? null : backend.userPrompts(profile.handle, tab).catch(() => null),
+    tab === "skills" ? backend.userSkills(profile.handle).catch(() => null) : null,
   ]);
   const enc = encodeURIComponent(profile.handle);
-  const prompts =
-    tab === "skills" ? null : await backend.userPrompts(profile.handle, tab).catch(() => null);
-  const skills =
-    tab === "skills" ? await backend.userSkills(profile.handle).catch(() => null) : null;
 
   const stats = [
     { n: profile.following, label: t("following") },

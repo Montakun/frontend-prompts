@@ -148,6 +148,18 @@ export async function FeedControls({
 }
 
 /** Reads tab/kind/model/lang/q from search params (invalid values are ignored). */
+/**
+ * Filters for a feed page without waiting for the viewer: only `tab=following` depends on being
+ * signed in, so every other URL starts its feed request at once instead of after GET /me.
+ */
+export async function filtersFor(
+  sp: Record<string, string | string[] | undefined>,
+  viewer: Promise<unknown>,
+): Promise<FeedFilters> {
+  const f = parseFilters(sp, true);
+  return f.tab === "following" ? parseFilters(sp, Boolean(await viewer)) : f;
+}
+
 export function parseFilters(
   sp: Record<string, string | string[] | undefined>,
   signedIn: boolean,

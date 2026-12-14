@@ -30,13 +30,14 @@ export default async function NotificationsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const cursor = one((await searchParams).cursor);
-  const [t, tst, format, viewer] = await Promise.all([
+  // Asked together with the viewer, not after it: signed out, the backend answers 401 → null.
+  const [t, tst, format, viewer, page] = await Promise.all([
     getTranslations("notifications"),
     getTranslations("status"),
     getFormatter(),
     getViewer(),
+    backend.notifications(cursor),
   ]);
-  const page = viewer ? await backend.notifications(cursor) : null;
 
   const line = (n: Notification): ReactNode => {
     // report_result carries the desk's action; moderation carries the ticket's new status.
