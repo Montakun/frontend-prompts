@@ -114,7 +114,10 @@ export function SettingsForm({ viewer, profile }: { viewer: Viewer; profile: Pro
           <Avatar name={form.displayName || viewer.handle} src={form.avatarUrl} size={72} />
           <div className="flex flex-col gap-2">
             <span className="font-semibold">{t("avatar")}</span>
-            <label className="btn btn-vien min-h-10 cursor-pointer text-sm">
+            <label
+              className="btn btn-vien min-h-10 cursor-pointer text-sm"
+              aria-busy={uploading === "avatar" || undefined}
+            >
               {uploading === "avatar" ? t("uploading") : t("upload")}
               <input
                 type="file"
@@ -127,7 +130,10 @@ export function SettingsForm({ viewer, profile }: { viewer: Viewer; profile: Pro
           <div className="flex flex-col gap-2">
             <span className="font-semibold">{t("cover")}</span>
             <div className="flex gap-2">
-              <label className="btn btn-vien min-h-10 cursor-pointer text-sm">
+              <label
+                className="btn btn-vien min-h-10 cursor-pointer text-sm"
+                aria-busy={uploading === "cover" || undefined}
+              >
                 {uploading === "cover" ? t("uploading") : t("upload")}
                 <input
                   type="file"
@@ -266,7 +272,12 @@ export function SettingsForm({ viewer, profile }: { viewer: Viewer; profile: Pro
         </label>
 
         <div className="flex items-center gap-4">
-          <Button type="submit" variant="son" disabled={state === "saving" || Boolean(uploading)}>
+          <Button
+            type="submit"
+            variant="son"
+            pending={state === "saving"}
+            disabled={Boolean(uploading)}
+          >
             {state === "saving" ? t("saving") : t("save")}
           </Button>
           <p role="status" className="text-sm">
@@ -300,7 +311,8 @@ export function SettingsForm({ viewer, profile }: { viewer: Viewer; profile: Pro
           type="submit"
           variant="muc"
           className="self-start"
-          disabled={deleting || confirm !== viewer.handle}
+          pending={deleting}
+          disabled={confirm !== viewer.handle}
         >
           {deleting ? t("deleting") : t("deleteButton")}
         </Button>

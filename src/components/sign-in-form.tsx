@@ -14,25 +14,41 @@ export function SignInForm({ providers }: { providers: SignInProvider[] }) {
   const t = useTranslations("signIn");
   const locale = useLocale();
   const [status, setStatus] = useState<"idle" | "sent" | "error">("idle");
+  // Which button is waiting: the page leaves for the provider, which takes a moment.
+  const [busy, setBusy] = useState<"" | "google" | "github" | "email">("");
   const supabase = createSupabaseBrowserClient();
 
   if (!supabase) return <p className="text-ink-muted mt-6 max-w-[48ch]">{t("notConfigured")}</p>;
 
   const redirectTo = `${window.location.origin}/auth/callback?next=/${locale}`;
   const oauth = async (provider: "google" | "github") => {
+    setBusy(provider);
     const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo } });
-    if (error) setStatus("error");
+    if (error) {
+      setStatus("error");
+      setBusy("");
+    }
   };
 
   return (
     <div className="mt-8 flex max-w-sm flex-col gap-3">
       {providers.includes("google") ? (
-        <Button variant="muc" onClick={() => oauth("google")}>
+        <Button
+          variant="muc"
+          pending={busy === "google"}
+          disabled={Boolean(busy)}
+          onClick={() => oauth("google")}
+        >
           {t("google")}
         </Button>
       ) : null}
       {providers.includes("github") ? (
-        <Button variant="vien" onClick={() => oauth("github")}>
+        <Button
+          variant="vien"
+          pending={busy === "github"}
+          disabled={Boolean(busy)}
+          onClick={() => oauth("github")}
+        >
           {t("github")}
         </Button>
       ) : null}
@@ -42,11 +58,13 @@ export function SignInForm({ providers }: { providers: SignInProvider[] }) {
           onSubmit={async (e) => {
             e.preventDefault();
             const email = String(new FormData(e.currentTarget).get("email") ?? "");
+            setBusy("email");
             const { error } = await supabase.auth.signInWithOtp({
               email,
               options: { emailRedirectTo: redirectTo },
             });
             setStatus(error ? "error" : "sent");
+            setBusy("");
           }}
         >
           <label htmlFor="email" className="text-sm font-medium">
@@ -60,7 +78,7 @@ export function SignInForm({ providers }: { providers: SignInProvider[] }) {
             autoComplete="email"
             className="border-ink bg-paper-raised h-11 border px-3"
           />
-          <Button type="submit" variant="son">
+          <Button type="submit" variant="son" pending={busy === "email"}>
             {t("emailSend")}
           </Button>
         </form>

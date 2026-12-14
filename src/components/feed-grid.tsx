@@ -174,7 +174,7 @@ export function FeedGrid({ initial, endpoint, signedIn, emptyText, latestSerial,
           <Button
             variant="vien"
             onClick={() => void load()}
-            disabled={status === "loading"}
+            pending={status === "loading"}
             aria-describedby="feed-live"
           >
             {status === "loading" ? t("loading") : t("more")}

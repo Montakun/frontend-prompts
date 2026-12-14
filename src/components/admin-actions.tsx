@@ -3,6 +3,7 @@
 import { Button } from "@montaku/ui";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { inAction, useAction } from "@/lib/use-action";
 import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 
@@ -23,29 +24,32 @@ export function AdminActions({
   const router = useRouter();
   const id = useId();
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const action = useAction();
+  const busy = action.pending;
 
-  async function run(fn: () => Promise<string>) {
+  function run(key: string, fn: () => Promise<string>) {
     if (!note.trim()) {
       setMsg(t("noteRequired"));
       return;
     }
-    setBusy(true);
-    try {
-      setMsg(await fn());
-      router.refresh();
-    } catch {
-      setMsg(t("error"));
-    } finally {
-      setBusy(false);
-    }
+    action.run(key, async () => {
+      try {
+        const m = await fn();
+        inAction(() => {
+          setMsg(m);
+          router.refresh();
+        });
+      } catch {
+        setMsg(t("error"));
+      }
+    });
   }
 
-  const act = (action: Action) =>
-    run(async () => {
+  const act = (a: Action) =>
+    run(a, async () => {
       const r = await api<{ status: string }>(`/admin/prompts/${promptId}/action`, {
-        body: { action, note: note.trim() },
+        body: { action: a, note: note.trim() },
       });
       return t("done", { status: statusLabel(r.status) });
     });
@@ -69,30 +73,51 @@ export function AdminActions({
       />
       <div className="flex flex-wrap gap-2">
         {status !== "published" ? (
-          <Button variant="muc" disabled={busy} onClick={() => void act("approve")}>
+          <Button
+            variant="muc"
+            disabled={busy}
+            pending={action.busy("approve")}
+            onClick={() => act("approve")}
+          >
             {t("approve")}
           </Button>
         ) : null}
         {status !== "hidden" ? (
-          <Button variant="vien" disabled={busy} onClick={() => void act("hide")}>
+          <Button
+            variant="vien"
+            disabled={busy}
+            pending={action.busy("hide")}
+            onClick={() => act("hide")}
+          >
             {t("hide")}
           </Button>
         ) : null}
         {status !== "removed" ? (
-          <Button variant="vien" disabled={busy} onClick={() => void act("remove")}>
+          <Button
+            variant="vien"
+            disabled={busy}
+            pending={action.busy("remove")}
+            onClick={() => act("remove")}
+          >
             {t("remove")}
           </Button>
         ) : null}
         {status === "hidden" || status === "removed" ? (
-          <Button variant="vien" disabled={busy} onClick={() => void act("restore")}>
+          <Button
+            variant="vien"
+            disabled={busy}
+            pending={action.busy("restore")}
+            onClick={() => act("restore")}
+          >
             {t("restore")}
           </Button>
         ) : null}
         <Button
           variant="vien"
           disabled={busy}
+          pending={action.busy("ban")}
           onClick={() =>
-            void run(async () => {
+            run("ban", async () => {
               const r = await api<{ status: string }>(`/admin/users/${authorId}/action`, {
                 body: { action: "ban", note: note.trim() },
               });
@@ -105,8 +130,9 @@ export function AdminActions({
         <Button
           variant="vien"
           disabled={busy}
+          pending={action.busy("revoke")}
           onClick={() =>
-            void run(async () => {
+            run("revoke", async () => {
               const r = await api<{ revoked: number; clawedBack: number }>("/admin/credit/revoke", {
                 body: { promptId, note: note.trim() },
               });
@@ -168,7 +194,7 @@ export function AdminSettingsForm({ initial }: { initial: Record<string, unknown
         </label>
       ))}
       <div className="flex items-center gap-4">
-        <Button type="submit" variant="son" disabled={state === "saving"}>
+        <Button type="submit" variant="son" pending={state === "saving"}>
           {t("settingsSave")}
         </Button>
         <p role="status" className="text-sm">

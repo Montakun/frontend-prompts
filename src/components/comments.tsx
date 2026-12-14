@@ -142,7 +142,12 @@ export function Comments({ promptId, signedIn }: { promptId: string; signedIn: b
         ))}
       </ol>
       {cursor ? (
-        <Button variant="vien" className="mt-2" onClick={() => void fetchPage(cursor)}>
+        <Button
+          variant="vien"
+          className="mt-2"
+          pending={load === "loading"}
+          onClick={() => void fetchPage(cursor)}
+        >
           {t("more")}
         </Button>
       ) : null}
@@ -166,7 +171,7 @@ export function Comments({ promptId, signedIn }: { promptId: string; signedIn: b
             <span id={`${id}-left`} className="text-ink-muted text-[13px]">
               {t("remaining", { n: format.number(left) })}
             </span>
-            <Button type="submit" variant="muc" disabled={posting || !body.trim()}>
+            <Button type="submit" variant="muc" pending={posting} disabled={!body.trim()}>
               {posting ? t("posting") : t("post")}
             </Button>
           </div>

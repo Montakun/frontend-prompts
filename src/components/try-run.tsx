@@ -80,7 +80,13 @@ export function TryRun({
             {t(kind === "video" ? "hintVideo" : "hintImage")}
           </p>
         </div>
-        <button type="button" onClick={start} disabled={busy} className="btn btn-son px-4 text-sm">
+        <button
+          type="button"
+          onClick={start}
+          disabled={busy}
+          aria-busy={busy || undefined}
+          className="btn btn-son px-4 text-sm"
+        >
           {busy ? t("running") : run ? t("again") : t("cta")}
         </button>
       </div>
