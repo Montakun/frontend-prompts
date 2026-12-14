@@ -12,7 +12,9 @@
     "admin": "Moderation",
     "signIn": "Sign in",
     "profile": "{name} (@{handle})",
-    "profileDescription": "{count, plural, one {# prompt} other {# prompts}} shared on Montaku Prompts."
+    "profileDescription": "{count, plural, one {# prompt} other {# prompts}} shared on Montaku Prompts.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use"
   },
   "nav": {
     "home": "Montaku Prompts, home",
@@ -201,7 +203,10 @@
   },
   "footer": {
     "ledger": "MONTAKU PROMPTS · AI PROMPTS WITH THEIR REAL RESULTS",
-    "credit": "Credit works only inside Montaku. It can't be exchanged for money."
+    "credit": "Credit works only inside Montaku. It can't be exchanged for money.",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "legalNav": "Legal"
   },
   "tabs": {
     "label": "Tabs",
@@ -630,5 +635,138 @@
       "invalid": "Needs changes",
       "error": "Could not check"
     }
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "updatedDate": "14 December 2026",
+    "contactTitle": "Contact",
+    "contactEmail": "For questions, or to ask us to access, correct or fully erase your data, email <email></email>. We reply within 30 days.",
+    "contactSettings": "To delete your account, use Settings → Delete account. For anything else about your data, contact the Montaku team through the profile of an admin on this site. We reply within 30 days."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "Montaku Prompts is a website where people share AI prompts together with the results they made. This page explains what we collect, why, who helps us run the service, and what you can do about your data. It covers montaku-prompts.vercel.app and its API.",
+    "sections": [
+      {
+        "title": "What we collect",
+        "body": [
+          "Google sign-in: when you sign in with Google we receive your email address, your name and your profile picture. We use only these basic details (Google's email and profile scopes). We do not get your Google password, contacts, Drive or anything else in your Google account.",
+          "Your profile: a public handle (made from your name; you can change it), display name, bio, links, avatar and cover image, and your language choice.",
+          "What you post: prompts, the images and videos you upload as results, models and settings, skills, comments, likes, follows and reports.",
+          "Credit and try-runs: a record of every Credit you receive or spend, and the try-runs you start with their results.",
+          "Technical data: session cookies that keep you signed in, a cookie for your language, and your IP address and browser details, which our hosting providers process to deliver pages, limit abuse and keep the service secure."
+        ]
+      },
+      {
+        "title": "How we use it",
+        "body": [
+          "To sign you in and keep your account, show your profile and posts, run likes, comments, follows and notifications, keep your Credit balance, run try-runs and prompt checks, moderate content and stop spam or abuse.",
+          "We do not sell your data, we do not show ads, and we do not use advertising or cross-site tracking cookies."
+        ]
+      },
+      {
+        "title": "What is public",
+        "body": [
+          "Your handle, name, avatar, bio, links, published prompts, uploaded results and comments are public and anyone can see them, including search engines. Uploaded files are served from public links. Your email address and your Credit balance are never shown to other people."
+        ]
+      },
+      {
+        "title": "AI features",
+        "body": [
+          "When you check a prompt or start a try-run, the prompt text and its settings are sent to Cloudflare Workers AI, which runs the AI model and returns the result. Try-run images are stored with your account. Do not put personal or secret information in prompts."
+        ]
+      },
+      {
+        "title": "Credit",
+        "body": [
+          "Credit is a counter inside Montaku. You get 3 Credit when you sign up and can earn more when a prompt you share passes the check (up to a daily limit). One try-run uses Credit, which comes back if the run fails. Credit has no money value: it cannot be bought, sold, transferred or exchanged for cash."
+        ]
+      },
+      {
+        "title": "Who helps us run the service",
+        "body": [
+          "Supabase: database and sign-in (servers in Singapore). Cloudflare: storage of uploaded files (R2) and the AI models (Workers AI). Vercel: hosting of this website. Fly.io: hosting of our API (Singapore). Google: sign-in. Each of them processes data only to provide their service to us. Your data may be processed outside your country, including in Singapore and the United States."
+        ]
+      },
+      {
+        "title": "How long we keep it",
+        "body": [
+          "We keep your data while your account is active. When you delete your account in Settings, your profile disappears, your prompts are hidden and pending Credit is cancelled. The Credit record is kept as an accounting log and is no longer linked to a public profile. If you also want your email, name and uploaded files erased, contact us and we will do it within 30 days, except what we must keep to handle abuse or comply with the law."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "body": [
+          "You can see and edit your profile in Settings at any time, delete your account, and ask us for a copy of your data, a correction or full erasure. You can also remove Montaku's access in your Google account settings (Security → Third-party connections)."
+        ]
+      },
+      {
+        "title": "Children",
+        "body": [
+          "Montaku Prompts is not meant for children. You must be at least 13 years old, or the minimum age for online services in your country if that is higher, to create an account."
+        ]
+      },
+      {
+        "title": "Security",
+        "body": [
+          "Data is sent over HTTPS, access to the database is limited to the service, and passwords are never stored by us because sign-in goes through Google. No system is perfectly secure; if we learn of a breach that affects you, we will tell you."
+        ]
+      },
+      {
+        "title": "Changes",
+        "body": [
+          "If this policy changes, we update this page and the date at the top. For an important change we will tell signed-in users on the site."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "intro": "By using Montaku Prompts you agree to these terms. Please also read our Privacy Policy.",
+    "sections": [
+      {
+        "title": "Your account",
+        "body": [
+          "You sign in with Google and must be at least 13 years old. You are responsible for what happens under your account. One person, one account."
+        ]
+      },
+      {
+        "title": "What you share",
+        "body": [
+          "You keep the rights to what you post. Unless you pick another license on a post, prompts and results you publish are shared under CC BY 4.0, so others may copy and adapt them with credit to you. Post only what you have the right to share.",
+          "Not allowed: sexual or nude content (NSFW), content involving minors in any harmful way, hate, harassment, violence threats, illegal content, other people's private information, malware, spam, and content that infringes someone else's rights."
+        ]
+      },
+      {
+        "title": "Moderation",
+        "body": [
+          "We may review, hide or remove content and suspend accounts that break these terms. You can report a post or comment; we look at reports as soon as we can."
+        ]
+      },
+      {
+        "title": "Credit",
+        "body": [
+          "Credit works only inside Montaku. It has no money value and cannot be bought, sold, transferred or exchanged for cash. We may change how Credit is earned or used, and we may cancel Credit gained by abuse."
+        ]
+      },
+      {
+        "title": "AI results",
+        "body": [
+          "Try-runs and prompt checks use AI models. Results can be wrong or unexpected and are provided as they are. Daily limits apply."
+        ]
+      },
+      {
+        "title": "The service",
+        "body": [
+          "Montaku Prompts is provided as it is, without warranties. It may change, pause or stop. To the extent the law allows, we are not liable for indirect losses or for content posted by users."
+        ]
+      },
+      {
+        "title": "Changes",
+        "body": [
+          "We may update these terms. The date at the top shows the latest version; using the site after a change means you accept it."
+        ]
+      }
+    ]
   }
 }

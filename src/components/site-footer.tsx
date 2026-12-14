@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { Link } from "@/i18n/navigation";
 import { LanguageSwitch } from "./language-switch";
 
 export async function SiteFooter() {
@@ -11,6 +12,14 @@ export async function SiteFooter() {
         <LanguageSwitch className="flex items-center gap-1.5 font-sans text-sm tracking-normal md:hidden" />
       </Suspense>
       <span>{t("credit")}</span>
+      <nav aria-label={t("legalNav")} className="flex gap-4">
+        <Link href="/privacy" className="hover:text-ink underline-offset-2 hover:underline">
+          {t("privacy")}
+        </Link>
+        <Link href="/terms" className="hover:text-ink underline-offset-2 hover:underline">
+          {t("terms")}
+        </Link>
+      </nav>
     </footer>
   );
 }
