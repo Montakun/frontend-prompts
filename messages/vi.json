@@ -37,9 +37,11 @@
     "wallet": "Credit của bạn",
     "admin": "Kiểm duyệt",
     "latest": "mới nhất {serial}",
-    "accountMenu": "Menu tài khoản: trang cá nhân, Credit, cài đặt",
+    "accountMenu": "Menu tài khoản: trang cá nhân, Credit, cài đặt, ngôn ngữ",
     "credit": "Credit của bạn",
-    "creditLink": "Credit của bạn: {count}"
+    "creditLink": "Credit của bạn: {count}",
+    "menu": "Menu",
+    "closeSearch": "Đóng tìm kiếm"
   },
   "hero": {
     "title": "Prompt có kết quả <em>thật.</em>",

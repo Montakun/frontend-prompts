@@ -15,6 +15,12 @@ function collectConsoleErrors(page: Page) {
 
 const header = (page: Page) => page.locator("header");
 
+/** Signed in, the language switch lives in the account menu (avatar + chevron). */
+async function switchLanguage(page: Page, name: "English" | "Tiếng Việt") {
+  await header(page).locator("button[aria-haspopup]").click();
+  await header(page).getByRole("link", { name }).click();
+}
+
 // Regression: client navigation to the Leaderboard raised React's dev error "This library called
 // use() to suspend in a previous render but did not call use() when it finished". Root cause was
 // the @modal/[...rest] catch-all: the router's predicted tree disagreed with the server's, so
@@ -27,7 +33,7 @@ test("client navigation to the Leaderboard logs no console errors", async ({ pag
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   // Language switch (client navigation), then Explore → Leaderboard → period tabs → back to English.
-  await header(page).getByRole("link", { name: "Tiếng Việt" }).click();
+  await switchLanguage(page, "Tiếng Việt");
   await expect(page).toHaveURL(/\/vi\/post$/);
   await header(page).getByRole("navigation").getByRole("link", { name: "Khám phá" }).click();
   await expect(page).toHaveURL(/\/vi$/);
@@ -36,7 +42,7 @@ test("client navigation to the Leaderboard logs no console errors", async ({ pag
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bảng xếp hạng");
   await page.getByRole("navigation", { name: "Khoảng thời gian" }).getByText("Tháng này").click();
   await expect(page).toHaveURL(/period=month/);
-  await header(page).getByRole("link", { name: "English" }).click();
+  await switchLanguage(page, "English");
   await expect(page).toHaveURL(/\/en\/leaderboard\?period=month$/);
   await header(page).getByRole("link", { name: "Skills" }).click();
   await expect(page).toHaveURL(/\/en\/skills$/);
@@ -59,6 +65,34 @@ test("a ticket modal closes when you navigate away from it", async ({ page, isMo
   await expect(page.getByRole("dialog")).toBeHidden();
   await header(page).getByRole("link", { name: "Leaderboard" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Leaderboard");
+  await page.waitForTimeout(1_000);
+  expect(errors).toEqual([]);
+});
+
+test("the small-screen Menu opens the sections, account and language", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "desktop has the nav and account menu in the header itself");
+  const errors = collectConsoleErrors(page);
+  await signIn(page, USERS.creator);
+  await page.goto("/vi");
+  const menu = header(page).getByRole("button", { name: "Menu" });
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await header(page).getByRole("link", { name: "Bảng xếp hạng" }).click();
+  await expect(page).toHaveURL(/\/vi\/leaderboard$/);
+  // Closes on navigation.
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await menu.click();
+  await expect(header(page).getByRole("link", { name: "Cài đặt" })).toBeVisible();
+  await header(page).getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/leaderboard$/);
+  // Search drops a full-width field under the header.
+  await header(page).getByRole("button", { name: "Search prompts" }).click();
+  await page.getByRole("searchbox").fill("pho");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/en\/search\?q=pho$/);
   await page.waitForTimeout(1_000);
   expect(errors).toEqual([]);
 });

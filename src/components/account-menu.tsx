@@ -1,21 +1,23 @@
 "use client";
 
-import { Avatar, ChevronIcon, CreditIcon } from "@montaku/ui";
+import { Avatar, ChevronIcon } from "@montaku/ui";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useId } from "react";
+import { usePopover } from "@/lib/use-popover";
+import { AccountLinks } from "./account-links";
 import { LanguageSwitch } from "./language-switch";
 import { SignOutButton } from "./sign-out-button";
 
 /**
- * Account button (square avatar + chevron) that opens a menu: profile, Credit,
- * settings, language, sign out. Owner-only, so the Credit count may appear here.
+ * Account button (square avatar + chevron) that opens a menu: profile, Credit, settings,
+ * moderation (admins), language, sign out. Owner-only, so the Credit count may appear here.
  */
 export function AccountMenu({
   handle,
   displayName,
   avatarUrl,
   credit,
+  admin,
   authMode,
 }: {
   handle: string;
@@ -23,38 +25,12 @@ export function AccountMenu({
   avatarUrl?: string;
   /** Already locale-formatted. */
   credit: string;
+  admin?: boolean;
   authMode: "dev" | "supabase";
 }) {
   const t = useTranslations("nav");
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
-  const pathname = usePathname();
-
-  // Close on navigation.
-  useEffect(() => setOpen(false), [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        button.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const item = "hover:bg-paper-deep flex min-h-11 items-center gap-2.5 px-2.5 no-underline";
+  const { open, setOpen, root, button } = usePopover();
 
   return (
     <div ref={root} className="relative">
@@ -66,9 +42,9 @@ export function AccountMenu({
         aria-controls={menuId}
         aria-label={t("accountMenu")}
         onClick={() => setOpen((o) => !o)}
-        className="group border-rule bg-paper-raised hover:border-ink aria-expanded:border-ink flex h-[42px] items-center gap-1.5 border pr-2 pl-[5px]"
+        className="group border-rule bg-paper-raised hover:border-ink aria-expanded:border-ink flex h-10 items-center gap-1.5 border pr-2 pl-[4px]"
       >
-        <Avatar name={displayName} src={avatarUrl} size={32} />
+        <Avatar name={displayName} src={avatarUrl} size={30} />
         <ChevronIcon
           dir="down"
           size={16}
@@ -87,23 +63,18 @@ export function AccountMenu({
               <span className="text-ink-muted block truncate font-mono text-[13px]">@{handle}</span>
             </span>
           </div>
-          <nav aria-label={t("account")} className="flex flex-col text-[15px]">
-            <Link href={`/u/${handle}`} className={item}>
-              {t("profile")}
-            </Link>
-            <Link href="/me/credits" className={item}>
-              {t("credit")}
-              <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-sm font-bold">
-                <CreditIcon size={16} className="text-tem" />
-                {credit}
-              </span>
-            </Link>
-            <Link href="/me/settings" className={item}>
-              {t("settings")}
-            </Link>
-          </nav>
-          <LanguageSwitch className="flex min-h-11 items-center gap-1.5 px-2.5 text-sm whitespace-nowrap" />
-          <div className="border-rule mt-1 border-t px-1 pt-2 pb-1">
+          <div className="text-[15px]">
+            <AccountLinks
+              handle={handle}
+              credit={credit}
+              admin={admin}
+              itemClass="hover:bg-paper-deep flex min-h-11 items-center gap-2.5 px-2.5 no-underline"
+            />
+          </div>
+          <div className="border-rule mt-1 border-t">
+            <LanguageSwitch className="flex min-h-11 items-center gap-1.5 px-2.5 text-sm whitespace-nowrap" />
+          </div>
+          <div className="border-rule border-t px-1 pt-2 pb-1">
             <SignOutButton mode={authMode} />
           </div>
         </div>

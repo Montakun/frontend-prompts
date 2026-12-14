@@ -14,7 +14,7 @@ export function HeaderNav({
   const current = (href: string) =>
     href === "/" ? pathname === "/" || pathname.startsWith("/p/") : pathname.startsWith(href);
   return (
-    <nav aria-label={label} className="hidden gap-8 font-medium tracking-[0.015em] lg:flex">
+    <nav aria-label={label} className="hidden gap-7 font-medium tracking-[0.015em] lg:flex">
       {items.map((i) => (
         <Link
           key={i.href}
