@@ -94,6 +94,15 @@ export function CloseIcon({ size = 18, ...p }: IconProps) {
   );
 }
 
+/** Menu: three ruled lines, the last one short like the end of a ledger entry. */
+export function MenuIcon({ size = 20, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} strokeWidth={1.75} {...p}>
+      <path d="M4 7h16M4 12h16M4 17h9" />
+    </svg>
+  );
+}
+
 export function UploadIcon({ size = 22, ...p }: IconProps) {
   return (
     <svg {...base(size)} strokeWidth={1.75} {...p}>
