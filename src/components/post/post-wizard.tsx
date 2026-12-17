@@ -517,7 +517,6 @@ export function PostWizard({
                 multiple
                 accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"
                 className="peer sr-only"
-                aria-required
                 aria-invalid={err("media") ? true : undefined}
                 aria-describedby={describe("media", true)}
                 onChange={(e) => {

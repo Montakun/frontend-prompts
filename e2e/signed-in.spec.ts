@@ -124,12 +124,15 @@ test("T-PO-04 share form: required marks, help tips and model/skill suggestions"
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 
-  // Step 1: what to upload, the limits, and a clear required mark.
+  // Step 1: what to upload and the limits. Media is optional here (App and Agent prompts can be
+  // text only), so Next moves on without an upload.
   await expect(page.getByText("What did the prompt make?")).toBeVisible();
   await expect(page.getByText("PNG, JPG, WebP, GIF, AVIF · up to 20 MB each")).toBeVisible();
-  await expect(page.locator('input[type="file"]')).toHaveAttribute("aria-required", "true");
+  await expect(page.getByText("Optional for App and Agent prompts")).toBeVisible();
+  await expect(page.locator('input[type="file"]')).not.toHaveAttribute("aria-required", "true");
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByText("Add at least one result.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prompt & settings" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles({
     name: "form.png",
     mimeType: "image/png",
