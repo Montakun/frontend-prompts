@@ -1,4 +1,10 @@
-import { LIMITS, type PromptKind, type PromptLang, type PromptLicense } from "@montaku/core";
+import {
+  LIMITS,
+  mediaRequired,
+  type PromptKind,
+  type PromptLang,
+  type PromptLicense,
+} from "@montaku/core";
 import type { CreatePromptBody, NewSkill, SkillChip, UploadedMedia } from "@/server/api-types";
 
 /** Post wizard rules (UC-PR-02, SRS §2). Pure, so the stepper and the tests share them. */
@@ -98,6 +104,7 @@ export const emptyDraft = (): PostDraft => ({
 export type FieldError =
   | "mediaRequired"
   | "kindRequired"
+  | "mediaForKind"
   | "titleRequired"
   | "titleTooLong"
   | "promptRequired"
@@ -114,11 +121,11 @@ export function stepErrors(
   step: 1 | 2,
 ): Partial<Record<keyof PostDraft, FieldError>> {
   const e: Partial<Record<keyof PostDraft, FieldError>> = {};
-  if (step === 1) {
-    if (d.media.length === 0) e.media = "mediaRequired";
-    return e;
-  }
+  // Results are optional at step 1: app and agent prompts may be text only. Image and video
+  // prompts still need at least one file; that is checked once the kind is known (step 2).
+  if (step === 1) return e;
   if (!d.kind) e.kind = "kindRequired";
+  else if (d.media.length === 0 && mediaRequired(d.kind)) e.kind = "mediaForKind";
   if (!d.title.trim()) e.title = "titleRequired";
   else if (d.title.trim().length > TITLE_MAX) e.title = "titleTooLong";
   if (!d.promptText.trim()) e.promptText = "promptRequired";
@@ -132,7 +139,9 @@ export function stepErrors(
 /** First step that still has errors, or 3 when the ticket is ready to print. */
 export function firstOpenStep(d: PostDraft): 1 | 2 | 3 {
   if (Object.keys(stepErrors(d, 1)).length) return 1;
-  if (Object.keys(stepErrors(d, 2)).length) return 2;
+  const e2 = stepErrors(d, 2);
+  if (e2.kind === "mediaForKind") return 1; // an image / video prompt still missing its result
+  if (Object.keys(e2).length) return 2;
   return 3;
 }
 
