@@ -1,7 +1,7 @@
 import { Avatar, CreditStamp, Ticket } from "@montaku/ui";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { mediaRatio } from "@/lib/masonry";
+import { cardRatio } from "@/lib/masonry";
 import type { Detail, Viewer } from "@/server/api-types";
 import { Comments } from "./comments";
 import { localTitle } from "./format";
@@ -42,13 +42,23 @@ export async function TicketDetail({
   const title = localTitle(p, locale);
   const serial = promptNumber(p.serial);
   const media = p.mediaAll?.length ? p.mediaAll : [p.media];
+  const textOnly = !p.media.src && !p.mediaAll?.length;
 
   return (
     <>
-      <div className="grid items-start gap-7 md:grid-cols-[7fr_5fr] md:gap-12">
-        <Ticket kind={p.kind} kindLabel={tk(p.kind)} serial={serial} tilt={-0.6}>
-          <MediaCarousel media={media} title={title} />
-        </Ticket>
+      <div
+        className={
+          textOnly
+            ? "mx-auto grid max-w-[760px] items-start"
+            : "grid items-start gap-7 md:grid-cols-[7fr_5fr] md:gap-12"
+        }
+      >
+        {/* A text-only prompt (app / agent) has no result: the prompt itself is the page. */}
+        {textOnly ? null : (
+          <Ticket kind={p.kind} kindLabel={tk(p.kind)} serial={serial} tilt={-0.6}>
+            <MediaCarousel media={media} title={title} />
+          </Ticket>
+        )}
 
         <div className="min-w-0">
           <p className="text-ink-muted flex flex-wrap items-center gap-x-2 font-mono text-xs tracking-[0.12em]">
@@ -176,7 +186,7 @@ export async function TicketDetail({
           <Masonry
             items={p.related.slice(0, 6).map((c) => ({
               key: `${c.id}-rel`,
-              ratio: mediaRatio(c.media),
+              ratio: cardRatio(c),
               node: <PromptCard prompt={c} signedIn={signedIn} />,
             }))}
           />

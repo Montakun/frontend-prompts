@@ -23,6 +23,15 @@ export function mediaRatio(media?: { width?: number; height?: number } | null): 
   return Math.min(RATIO_MAX, Math.max(RATIO_MIN, h / w));
 }
 
+/** Text-only cards (app / agent prompts without media) show the prompt in a slightly wide box. */
+export const TEXT_RATIO = 0.9;
+
+/** Ratio of a card's top box: its first result, or TEXT_RATIO for a text-only card. */
+export const cardRatio = (c: {
+  media?: { src?: string; width?: number; height?: number } | null;
+  excerpt?: string;
+}) => (!c.media?.src && c.excerpt ? TEXT_RATIO : mediaRatio(c.media));
+
 /** CSS aspect-ratio for a media box with the given height/width ratio. */
 export const aspectFor = (ratio: number) => `1000 / ${Math.round(ratio * 1000)}`;
 

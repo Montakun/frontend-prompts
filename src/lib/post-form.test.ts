@@ -45,16 +45,24 @@ describe("file limits before upload (T-PO-01, T-UC-02)", () => {
 });
 
 describe("stepper validation", () => {
-  it("needs a result on step 1 and the required recipe on step 2", () => {
+  it("lets step 1 pass without files and checks the required recipe on step 2", () => {
     const d = emptyDraft();
-    expect(stepErrors(d, 1)).toEqual({ media: "mediaRequired" });
+    expect(stepErrors(d, 1)).toEqual({});
     expect(stepErrors(d, 2)).toMatchObject({
       kind: "kindRequired",
       title: "titleRequired",
       promptText: "promptRequired",
       model: "modelRequired",
     });
-    expect(firstOpenStep(d)).toBe(1);
+    expect(firstOpenStep(d)).toBe(2);
+  });
+  it("needs a result for image and video prompts, not for app and agent", () => {
+    const d = emptyDraft();
+    expect(stepErrors({ ...d, kind: "image" }, 2).kind).toBe("mediaForKind");
+    expect(stepErrors({ ...d, kind: "video" }, 2).kind).toBe("mediaForKind");
+    expect(stepErrors({ ...d, kind: "agent" }, 2).kind).toBeUndefined();
+    expect(stepErrors({ ...d, kind: "app" }, 2).kind).toBeUndefined();
+    expect(firstOpenStep({ ...d, kind: "image" })).toBe(1);
   });
   it("asks to confirm the detected prompt language and checks the seed", () => {
     const d = {

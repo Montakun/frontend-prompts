@@ -481,13 +481,9 @@ export function PostWizard({
       {step === 1 ? (
         <section className="mt-3 grid max-w-[980px] gap-6" aria-labelledby={`${id}-media-label`}>
           <div className="flex flex-col gap-2">
-            <FieldHead
-              labelId={`${id}-media-label`}
-              label={t("step1Title")}
-              required
-              help={help("media")}
-            />
+            <FieldHead labelId={`${id}-media-label`} label={t("step1Title")} help={help("media")} />
             <p className="text-ink-muted max-w-[62ch]">{t("step1Intro")}</p>
+            <p className="text-ink-muted max-w-[62ch] text-[13px]">{t("step1Optional")}</p>
           </div>
 
           <div
@@ -521,7 +517,6 @@ export function PostWizard({
                 multiple
                 accept="image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime"
                 className="peer sr-only"
-                aria-required
                 aria-invalid={err("media") ? true : undefined}
                 aria-describedby={describe("media", true)}
                 onChange={(e) => {

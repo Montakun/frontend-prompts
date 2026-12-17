@@ -15,10 +15,10 @@ import {
   type PreviewState,
 } from "@/lib/card-preview";
 import { promptNumber } from "@/lib/format";
-import { mediaRatio } from "@/lib/masonry";
+import { cardRatio } from "@/lib/masonry";
 import { useReducedMotion } from "@/lib/use-media-query";
 import type { Card } from "@/server/api-types";
-import { CardMedia } from "./card-media";
+import { CardMedia, CardText } from "./card-media";
 import { localTitle, specLine } from "./format";
 import { LikeButton } from "./like-button";
 
@@ -74,12 +74,20 @@ export function PromptCard({
     return () => window.clearInterval(id);
   }, [state.active, env.mode, total]);
 
-  const media = (
+  const textOnly = !p.media.src && Boolean(p.excerpt);
+  const media = textOnly ? (
+    <CardText
+      text={p.excerpt!}
+      lang={p.lang}
+      ratio={ratio ?? cardRatio(p)}
+      kindLabel={bare ? undefined : tk(p.kind)}
+    />
+  ) : (
     <CardMedia
       media={p.media}
       gallery={p.gallery}
       alt={title}
-      ratio={ratio ?? mediaRatio(p.media)}
+      ratio={ratio ?? cardRatio(p)}
       sizes={sizes}
       priority={priority}
       mode={env.mode}
@@ -94,7 +102,7 @@ export function PromptCard({
     <article
       className={cx("card", className)}
       data-kind={p.kind}
-      data-preview={env.mode}
+      data-preview={textOnly ? "none" : env.mode}
       data-active={state.active ? "" : undefined}
       onPointerEnter={(e) => dispatch({ type: "pointerenter", pointerType: e.pointerType })}
       onPointerLeave={() => dispatch({ type: "pointerleave" })}

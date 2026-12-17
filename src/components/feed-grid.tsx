@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { promptNumber } from "@/lib/format";
-import { aspectFor, mediaRatio } from "@/lib/masonry";
+import { aspectFor, cardRatio } from "@/lib/masonry";
 import type { Card, Page } from "@/server/api-types";
 import { Masonry, type MasonryItem } from "./masonry";
 import { PromptCard } from "./prompt-card";
@@ -102,7 +102,7 @@ export function FeedGrid({ initial, endpoint, signedIn, emptyText, latestSerial,
 
   const cells: MasonryItem[] = items.map((p, i) => ({
     key: p.id,
-    ratio: mediaRatio(p.media),
+    ratio: cardRatio(p),
     node: <PromptCard prompt={p} signedIn={signedIn} priority={i < 4} />,
   }));
   if (status === "loading")

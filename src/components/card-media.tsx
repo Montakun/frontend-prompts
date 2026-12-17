@@ -149,3 +149,30 @@ function CardVideo({ src, active }: { src: string; active: boolean }) {
     />
   );
 }
+
+/**
+ * A text-only prompt (app / agent) has no result to show: the card shows the start of the
+ * prompt instead, on the same paper, cut with a fade so the box keeps a steady height.
+ */
+export function CardText({
+  text,
+  lang,
+  ratio,
+  kindLabel,
+}: {
+  text: string;
+  lang: string;
+  ratio: number;
+  kindLabel?: string;
+}) {
+  return (
+    <div className="card-media card-text" style={{ aspectRatio: aspectFor(ratio) }}>
+      <p lang={lang}>{text}</p>
+      {kindLabel ? (
+        <span className="card-kind" aria-hidden>
+          {kindLabel}
+        </span>
+      ) : null}
+    </div>
+  );
+}
