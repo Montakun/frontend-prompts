@@ -685,7 +685,8 @@
       "valid": "Valid prompt",
       "invalid": "Needs changes",
       "error": "Could not check"
-    }
+    },
+    "held": "Your prompt is waiting for review and is not on the home page yet. Fix it as suggested below and save; it is checked again."
   },
   "legal": {
     "updated": "Last updated: {date}",

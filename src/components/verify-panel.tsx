@@ -17,7 +17,16 @@ interface Verification {
  * (GET /prompts/:id/verification, POST /prompts/:id/verify). A published prompt that was
  * never checked is checked on first view, right after sharing.
  */
-export function VerifyPanel({ promptId, autoCheck }: { promptId: string; autoCheck: boolean }) {
+export function VerifyPanel({
+  promptId,
+  autoCheck,
+  held = false,
+}: {
+  promptId: string;
+  autoCheck: boolean;
+  /** Waiting in the review queue: say so next to an "invalid" verdict. */
+  held?: boolean;
+}) {
   const t = useTranslations("verify");
   const [v, setV] = useState<Verification | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -75,6 +84,7 @@ export function VerifyPanel({ promptId, autoCheck }: { promptId: string; autoChe
       {v ? (
         <div className="mt-3 text-sm">
           <p className={`font-semibold ${tone}`}>{t(`verdict.${v.verdict}`)}</p>
+          {v.verdict === "invalid" && held ? <p className="mt-1">{t("held")}</p> : null}
           {v.summary ? <p className="mt-1">{v.summary}</p> : null}
           {v.reasons.length ? (
             <ul className="mt-2 list-disc pl-5">

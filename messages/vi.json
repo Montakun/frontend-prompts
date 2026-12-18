@@ -685,7 +685,8 @@
       "valid": "Prompt hợp lệ",
       "invalid": "Cần sửa lại",
       "error": "Chưa kiểm tra được"
-    }
+    },
+    "held": "Prompt đang chờ duyệt, chưa lên trang chủ. Sửa theo gợi ý bên dưới rồi lưu lại, hệ thống sẽ kiểm tra lại."
   },
   "legal": {
     "updated": "Cập nhật lần cuối: {date}",

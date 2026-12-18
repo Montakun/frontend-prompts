@@ -129,7 +129,13 @@ export async function TicketDetail({
               <span>{t("ownerNote")}</span>
             </div>
           ) : null}
-          {isOwner ? <VerifyPanel promptId={p.id} autoCheck={p.status === "published"} /> : null}
+          {isOwner ? (
+            <VerifyPanel
+              promptId={p.id}
+              autoCheck={p.status === "published"}
+              held={p.status === "pending_review"}
+            />
+          ) : null}
           {p.skills?.length ? (
             <div className="mt-7">
               <h2 className="mb-2 text-sm font-semibold">{t("skills")}</h2>
