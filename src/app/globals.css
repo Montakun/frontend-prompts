@@ -586,3 +586,22 @@
     box-shadow: inset 3px 0 0 var(--color-ink);
   }
 }
+
+/* Try-it chat window (concept A, 2026-12-18): a wide, fixed-height overlay; full screen on phones. */
+@layer components {
+  .phieu-dialog.try-chat-dialog {
+    max-width: min(1200px, calc(100vw - 32px));
+    height: min(812px, calc(100dvh - 48px));
+    overflow: hidden;
+    background: var(--color-paper-raised);
+    box-shadow: 10px 10px 0 rgb(27 26 23 / 0.35);
+  }
+  @media (max-width: 860px) {
+    .phieu-dialog.try-chat-dialog {
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      box-shadow: none;
+    }
+  }
+}

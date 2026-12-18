@@ -329,3 +329,34 @@ test("T-AU-03 delete account needs the exact handle, then the account is gone", 
   const again = await page.request.post("/api/dev/sign-in", { data: { handle } });
   expect(again.status()).toBe(404);
 });
+
+test("T-TR-01 try a prompt in the chat window: open, start for 1 Credit, send with a picture", async ({
+  page,
+}) => {
+  await signIn(page, USERS.poster);
+  await page.goto(DETAIL);
+  await page.getByRole("button", { name: "Open try-it" }).click();
+  const chat = page.getByRole("dialog", { name: /Hội An lantern/ });
+  await expect(chat).toBeVisible();
+  await chat.getByRole("button", { name: /^(Start|Open a new chat) · 1 Credit$/ }).click();
+
+  const box = chat.getByLabel("Message");
+  await expect(box).not.toHaveValue(""); // the author's prompt is ready to send
+  await chat.locator('input[type="file"]').setInputFiles({
+    name: "me.png",
+    mimeType: "image/png",
+    buffer: makePng([], 32, 24),
+  });
+  await expect(chat.getByRole("button", { name: "Remove me.png" })).toBeVisible();
+  await chat.getByRole("button", { name: "Send" }).click();
+
+  await expect(chat.getByText(/Mock reply to:/)).toBeVisible();
+  await expect(chat.getByRole("img", { name: /lantern/i }).last()).toBeVisible();
+  await expect(chat.getByText("9 messages left").first()).toBeVisible();
+
+  // Closing and reopening continues the same chat, without a new charge.
+  await chat.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Open try-it" }).click();
+  await expect(chat.getByText(/Mock reply to:/)).toBeVisible();
+  await expect(chat.getByRole("button", { name: /Start · 1 Credit/ })).toHaveCount(0);
+});
