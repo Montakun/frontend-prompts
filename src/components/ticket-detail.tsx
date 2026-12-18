@@ -10,7 +10,7 @@ import { MediaCarousel } from "./media-carousel";
 import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
-import { TryRun } from "./try-run";
+import { TryChat } from "./try-chat";
 import { VerifyPanel } from "./verify-panel";
 import { Masonry } from "./masonry";
 import { PromptCard } from "./prompt-card";
@@ -107,9 +107,21 @@ export async function TicketDetail({
               </>
             }
           />
-          {p.kind === "image" || p.kind === "video" ? (
-            <TryRun promptId={p.id} kind={p.kind} signedIn={signedIn} />
-          ) : null}
+          <TryChat
+            prompt={{
+              id: p.id,
+              kind: p.kind,
+              title,
+              model: p.model,
+              promptText: p.promptText,
+              author: p.author.handle,
+              cover: p.media.src
+                ? (p.media.poster ?? (p.media.kind === "video" ? undefined : p.media.src))
+                : undefined,
+            }}
+            signedIn={signedIn}
+            credit={viewer?.credit.available}
+          />
           <InvoiceTable prompt={p} creditEarned={earned} />
           {isOwner ? (
             <div className="border-tem text-tem mt-6 flex items-center gap-4 border border-dashed p-3.5 text-sm">
