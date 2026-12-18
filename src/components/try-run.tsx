@@ -35,15 +35,10 @@ export function TryRun({
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // null until known; false when the server has no real model for this kind yet.
-  const [available, setAvailable] = useState<boolean | null>(null);
+  // false once the server says it has no real model for this kind yet (503, no Credit taken).
+  const [available, setAvailable] = useState(true);
 
   useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => {
-    api<{ image: boolean; video: boolean }>("/try-runs/support")
-      .then((s) => setAvailable(s[kind]))
-      .catch(() => setAvailable(true));
-  }, [kind]);
 
   function poll(id: string) {
     timer.current = setTimeout(async () => {
@@ -103,7 +98,7 @@ export function TryRun({
         <button
           type="button"
           onClick={start}
-          disabled={busy || available === null}
+          disabled={busy}
           aria-busy={busy || undefined}
           className="btn btn-son px-4 text-sm"
         >
