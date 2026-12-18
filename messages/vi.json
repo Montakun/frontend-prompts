@@ -622,6 +622,7 @@
     "resultAlt": "Kết quả của prompt này trên model Montaku",
     "caption": "Tạo bằng {model}. Kết quả có thể khác model của tác giả.",
     "errors": {
+      "unavailable": "Chạy thử prompt video đang được chuẩn bị, chưa mở cho mọi người. Bạn chưa bị trừ Credit.",
       "noCredit": "Bạn đã hết Credit. Chia sẻ prompt được kiểm tra hợp lệ để nhận thêm.",
       "busy": "Hôm nay lượt chạy thử đã hết. Bạn quay lại vào ngày mai nhé.",
       "failed": "Model chưa chạy xong lượt này. Credit đã được hoàn lại.",

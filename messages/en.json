@@ -622,6 +622,7 @@
     "resultAlt": "Result of this prompt on Montaku's model",
     "caption": "Made with {model}. Results differ from the author's model.",
     "errors": {
+      "unavailable": "Trying video prompts is not open yet. No Credit was taken.",
       "noCredit": "You are out of Credit. Share a prompt that passes the check to earn more.",
       "busy": "Try-it is busy today. Please come back tomorrow.",
       "failed": "The model could not finish this run. Your Credit was returned.",
