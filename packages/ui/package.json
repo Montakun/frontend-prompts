@@ -23,7 +23,7 @@
   "devDependencies": {
     "@montaku/config": "workspace:*",
     "@types/node": "^24.10.0",
-    "@types/react": "^19.2.0",
+    "@types/react": "^19.3.4",
     "eslint": "^9.39.0",
     "react": "^19.3.1",
     "vitest": "^5.1.2"
