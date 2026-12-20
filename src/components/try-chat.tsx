@@ -57,10 +57,13 @@ export function TryChat({
   prompt,
   signedIn,
   credit,
+  variant = "panel",
 }: {
   prompt: TryChatPrompt;
   signedIn: boolean;
   credit?: number;
+  /** "button": a single button for the action row above the prompt (detail concept A). */
+  variant?: "panel" | "button";
 }) {
   const t = useTranslations("tryChat");
   const router = useRouter();
@@ -253,17 +256,28 @@ export function TryChat({
 
   return (
     <>
-      <section className="mt-6 border border-dashed p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold">{t("title")}</h2>
-            <p className="mt-1 text-xs opacity-70">{t(`hint.${kindHint}`, { cost, limit })}</p>
+      {variant === "button" ? (
+        <button
+          type="button"
+          onClick={load}
+          title={t(`hint.${kindHint}`, { cost, limit })}
+          className="btn btn-muc px-4 text-sm"
+        >
+          {t("button")}
+        </button>
+      ) : (
+        <section className="mt-6 border border-dashed p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold">{t("title")}</h2>
+              <p className="mt-1 text-xs opacity-70">{t(`hint.${kindHint}`, { cost, limit })}</p>
+            </div>
+            <button type="button" onClick={load} className="btn btn-son px-4 text-sm">
+              {t("open")}
+            </button>
           </div>
-          <button type="button" onClick={load} className="btn btn-son px-4 text-sm">
-            {t("open")}
-          </button>
-        </div>
-      </section>
+        </section>
+      )}
 
       <dialog
         ref={dialog}

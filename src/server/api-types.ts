@@ -239,7 +239,29 @@ export interface Skill {
   createdBy: Author;
   url?: string;
   fileUrl?: string;
+  /** Who made the skill: the GitHub owner for crawled skills, else whoever shared it. */
+  author?: SkillAuthor;
+  /** Where it lives, when it comes from a repository. */
+  source?: SkillSource;
 }
+
+export interface SkillAuthor {
+  name: string;
+  url?: string;
+  handle?: string;
+  avatarUrl?: string;
+}
+
+export interface SkillSource {
+  host: string;
+  repo?: string;
+  url: string;
+  stars?: number;
+  license?: string;
+}
+
+export const SKILL_SORTS = ["new", "popular", "stars"] as const;
+export type SkillSort = (typeof SKILL_SORTS)[number];
 
 export interface SkillPage {
   skill: Skill;

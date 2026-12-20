@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
 import { backend } from "@/server/backend";
-import { SKILL_TYPES, type SkillType } from "@/server/api-types";
+import { SKILL_SORTS, SKILL_TYPES, type SkillSort, type SkillType } from "@/server/api-types";
 
 export async function generateMetadata({
   params,
@@ -31,10 +31,12 @@ export default async function SkillsPage({
   const q = one(sp.q)?.trim().slice(0, 100) || undefined;
   const typeRaw = one(sp.type);
   const type = SKILL_TYPES.includes(typeRaw as SkillType) ? (typeRaw as SkillType) : undefined;
+  const sortRaw = one(sp.sort);
+  const sort = SKILL_SORTS.includes(sortRaw as SkillSort) ? (sortRaw as SkillSort) : undefined;
   const cursor = one(sp.cursor);
   const [t, page] = await Promise.all([
     getTranslations("skills"),
-    backend.skills({ q, type, cursor }).catch(() => ({ items: [], nextCursor: null })),
+    backend.skills({ q, type, sort, cursor }).catch(() => ({ items: [], nextCursor: null })),
   ]);
 
   return (
@@ -43,7 +45,7 @@ export default async function SkillsPage({
         {t("title")}
       </h1>
       <p className="text-ink-muted mt-2 max-w-[60ch]">{t("intro")}</p>
-      <form role="search" className="mt-6 flex max-w-[720px] flex-col gap-2 sm:flex-row">
+      <form role="search" className="mt-6 flex max-w-[900px] flex-col gap-2 sm:flex-row">
         <label className="border-ink bg-paper-raised flex h-11 flex-1 items-center gap-2 border px-3">
           <SearchIcon />
           <span className="sr-only">{t("search")}</span>
@@ -71,6 +73,21 @@ export default async function SkillsPage({
             </option>
           ))}
         </select>
+        <label className="sr-only" htmlFor="skill-sort">
+          {t("sort")}
+        </label>
+        <select
+          id="skill-sort"
+          name="sort"
+          defaultValue={sort ?? "new"}
+          className="field h-11 sm:w-44"
+        >
+          {SKILL_SORTS.map((s) => (
+            <option key={s} value={s}>
+              {t(`sort_${s}`)}
+            </option>
+          ))}
+        </select>
         <button className={buttonClass("muc")}>{t("search")}</button>
       </form>
       <div className="mt-8">
@@ -84,7 +101,12 @@ export default async function SkillsPage({
         <Link
           href={{
             pathname: "/skills",
-            query: { ...(q ? { q } : {}), ...(type ? { type } : {}), cursor: page.nextCursor },
+            query: {
+              ...(q ? { q } : {}),
+              ...(type ? { type } : {}),
+              ...(sort ? { sort } : {}),
+              cursor: page.nextCursor,
+            },
           }}
           className={buttonClass("vien", "mt-6")}
         >

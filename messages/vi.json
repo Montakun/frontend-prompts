@@ -148,7 +148,11 @@
     "mediaNext": "Kết quả sau",
     "mediaGoTo": "Xem kết quả {n} trên {total}",
     "mediaCount": "{n} / {total}",
-    "videoLabel": "Video kết quả: {title}"
+    "videoLabel": "Video kết quả: {title}",
+    "words": "{n} từ",
+    "promptBody": "Nội dung prompt",
+    "showAll": "Hiện toàn bộ",
+    "collapse": "Thu gọn"
   },
   "license": {
     "cc_by_4_0": "CC BY 4.0",
@@ -345,7 +349,20 @@
     "open": "Mở liên kết",
     "download": "Tải file",
     "prompts": "Prompt dùng skill này",
-    "promptsEmpty": "Chưa có prompt nào đã đăng dùng skill này."
+    "promptsEmpty": "Chưa có prompt nào đã đăng dùng skill này.",
+    "colSkill": "Skill",
+    "colAuthor": "Tác giả",
+    "colSource": "Nguồn",
+    "colPrompts": "Prompt",
+    "sort": "Sắp xếp",
+    "sort_new": "Mới nhất",
+    "sort_popular": "Dùng nhiều nhất",
+    "sort_stars": "Nhiều sao nhất",
+    "stars": "{count} sao",
+    "license": "Giấy phép: {name}",
+    "authorLink": "{name} trên {host}",
+    "sharedOn": "Chia sẻ trên Montaku",
+    "promptCount": "{count, plural, =0 {chưa có} other {# prompt}}"
   },
   "leaderboard": {
     "title": "Bảng xếp hạng",
@@ -671,7 +688,8 @@
       "failedRefunded": "Model chưa trả lời được nên Credit đã được hoàn lại. Bạn có thể mở lượt mới.",
       "imageFailed": "Lần này chưa vẽ được ảnh; câu trả lời bằng chữ ở trên.",
       "generic": "Có lỗi xảy ra, bạn thử lại nhé."
-    }
+    },
+    "button": "Chạy thử"
   },
   "verify": {
     "title": "Kiểm tra prompt",

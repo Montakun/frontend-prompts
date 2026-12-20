@@ -3,7 +3,7 @@
 import { Button, CopyIcon } from "@montaku/ui";
 import type { PromptLang } from "@montaku/core";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { LikeButton } from "./like-button";
 
 interface Props {
@@ -17,6 +17,8 @@ interface Props {
   negativePrompt?: string;
   /** Save / Report, printed in the same row as Like. */
   extraActions?: React.ReactNode;
+  /** Printed right after Copy, e.g. the Try-it button. */
+  primaryActions?: React.ReactNode;
 }
 
 /**
@@ -33,6 +35,7 @@ export function PromptPrint({
   signedIn,
   negativePrompt,
   extraActions,
+  primaryActions,
 }: Props) {
   const t = useTranslations("detail");
   const tl = useTranslations("lang");
@@ -43,6 +46,22 @@ export function PromptPrint({
   const printRef = useRef<HTMLPreElement>(null);
   const translationRef = useRef<HTMLPreElement>(null);
   const [videoNote, setVideoNote] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const bodyId = useId();
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+
+  // Long prompts scroll inside a box of fixed height; "Show all" opens it fully.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || expanded) return;
+    const measure = () => setOverflowing(el.scrollHeight > el.clientHeight + 4);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [expanded, showTr, text]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -72,67 +91,15 @@ export function PromptPrint({
 
   return (
     <>
-      <div className="print-box my-6" data-label={t("print")}>
-        <pre
-          ref={printRef}
-          lang={lang}
-          className="font-mono text-[15px] leading-[1.65] whitespace-pre-wrap"
-        >
-          {text}
-        </pre>
-        <div className="text-ink-muted mt-3 flex flex-wrap justify-between gap-3 text-[13.5px]">
-          <span>{t("writtenIn", { lang: tl(lang) })}</span>
-          {translation ? (
-            <button
-              type="button"
-              aria-expanded={showTr}
-              aria-controls="prompt-translation"
-              onClick={() => setShowTr((v) => !v)}
-              className="text-ink underline underline-offset-[3px]"
-            >
-              {showTr ? t("hideTranslation") : t("showTranslation", { lang: tl(translation.lang) })}
-            </button>
-          ) : null}
-        </div>
-        {negativePrompt ? (
-          <div className="border-rule mt-3 border-t border-dashed pt-3">
-            <p className="text-ink-muted font-mono text-[11px] tracking-[0.14em]">
-              {t("negative")}
-            </p>
-            <pre lang={lang} className="mt-1 font-mono text-sm leading-relaxed whitespace-pre-wrap">
-              {negativePrompt}
-            </pre>
-          </div>
-        ) : null}
-        {showTr && translation ? (
-          <div id="prompt-translation" className="border-rule mt-3 border-t border-dashed pt-3">
-            <pre
-              ref={translationRef}
-              lang={translation.lang}
-              className="text-ink-muted font-mono text-sm leading-relaxed whitespace-pre-wrap"
-            >
-              {translation.text}
-            </pre>
-            <small className="text-ink-muted mt-1.5 block text-[12.5px]">
-              {t("translationNote")}
-            </small>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="flex flex-wrap gap-2.5">
+      {/* One row of actions, right above the prompt it acts on, so nothing needs a scroll to reach
+          (phones already have the bottom tab bar, so the row is not pinned there). */}
+      <div className="prompt-actions mt-1 flex flex-wrap items-center gap-2">
         <Button variant="son" onClick={copy}>
           <CopyIcon />
           {showTr && translation ? t("copyTranslation") : t("copy")}
         </Button>
-        <Button
-          variant="muc"
-          aria-expanded={videoNote}
-          aria-controls="video-note"
-          onClick={() => setVideoNote((v) => !v)}
-        >
-          {t("openInVideo")}
-        </Button>
+        {primaryActions}
+        <span className="min-w-0 flex-1 max-sm:hidden" aria-hidden />
         <LikeButton
           promptId={promptId}
           initialCount={likeCount}
@@ -142,12 +109,107 @@ export function PromptPrint({
         />
         {extraActions}
       </div>
+
+      <div className="print-box mt-5 !px-0 !pt-0 !pb-0" data-label={t("print")}>
+        <div className="border-rule text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 pt-4 pb-2.5 font-mono text-xs">
+          <span>{t("writtenIn", { lang: tl(lang) })}</span>
+          <span aria-hidden>·</span>
+          <span>{t("words", { n: words })}</span>
+          {translation ? (
+            <button
+              type="button"
+              aria-expanded={showTr}
+              aria-controls="prompt-translation"
+              onClick={() => setShowTr((v) => !v)}
+              className="text-ink ml-auto underline underline-offset-[3px]"
+            >
+              {showTr ? t("hideTranslation") : t("showTranslation", { lang: tl(translation.lang) })}
+            </button>
+          ) : null}
+        </div>
+        <div className="relative">
+          <div
+            ref={scrollRef}
+            id={bodyId}
+            role="region"
+            aria-label={t("promptBody")}
+            tabIndex={overflowing && !expanded ? 0 : undefined}
+            className={
+              expanded
+                ? "px-4 pt-3.5 pb-4"
+                : "prompt-scroll max-h-[260px] overflow-y-auto overscroll-contain px-4 pt-3.5 pb-8 md:max-h-[340px]"
+            }
+          >
+            <pre
+              ref={printRef}
+              lang={lang}
+              className="font-mono text-[14px] leading-[1.7] whitespace-pre-wrap md:text-[15px]"
+            >
+              {text}
+            </pre>
+            {negativePrompt ? (
+              <div className="border-rule mt-3 border-t border-dashed pt-3">
+                <p className="text-ink-muted font-mono text-[11px] tracking-[0.14em]">
+                  {t("negative")}
+                </p>
+                <pre
+                  lang={lang}
+                  className="mt-1 font-mono text-sm leading-relaxed whitespace-pre-wrap"
+                >
+                  {negativePrompt}
+                </pre>
+              </div>
+            ) : null}
+            {showTr && translation ? (
+              <div id="prompt-translation" className="border-rule mt-3 border-t border-dashed pt-3">
+                <pre
+                  ref={translationRef}
+                  lang={translation.lang}
+                  className="text-ink-muted font-mono text-sm leading-relaxed whitespace-pre-wrap"
+                >
+                  {translation.text}
+                </pre>
+                <small className="text-ink-muted mt-1.5 block text-[12.5px]">
+                  {t("translationNote")}
+                </small>
+              </div>
+            ) : null}
+          </div>
+          {overflowing && !expanded ? (
+            <div
+              aria-hidden
+              className="from-paper-raised/0 to-paper-raised pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b"
+            />
+          ) : null}
+        </div>
+        <div className="border-rule flex flex-wrap items-center justify-between gap-2 border-t border-dashed px-4 py-2.5 text-[13px]">
+          <button
+            type="button"
+            aria-expanded={videoNote}
+            aria-controls="video-note"
+            onClick={() => setVideoNote((v) => !v)}
+            className="text-ink-muted hover:text-ink underline underline-offset-[3px]"
+          >
+            {t("openInVideo")}
+          </button>
+          {overflowing || expanded ? (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={bodyId}
+              onClick={() => setExpanded((v) => !v)}
+              className="underline underline-offset-[3px]"
+            >
+              {expanded ? t("collapse") : t("showAll")}
+            </button>
+          ) : null}
+        </div>
+      </div>
       {videoNote ? (
         <p id="video-note" role="status" className="text-ink-muted mt-3 text-sm">
           {t("openInVideoSoon")}
         </p>
       ) : null}
-
       <div className="stamp-copied" data-state={stamp ? "on" : "off"} key={stamp} aria-hidden>
         <span>
           <small>MONTAKU</small>

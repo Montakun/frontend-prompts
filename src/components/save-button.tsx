@@ -11,10 +11,13 @@ export function SaveButton({
   promptId,
   initialSaved,
   signedIn,
+  compact = false,
 }: {
   promptId: string;
   initialSaved: boolean;
   signedIn: boolean;
+  /** Icon only (the label stays as aria-label and title). */
+  compact?: boolean;
 }) {
   const t = useTranslations("detail");
   const router = useRouter();
@@ -43,10 +46,11 @@ export function SaveButton({
       disabled={pending}
       aria-pressed={saved}
       aria-label={saved ? t("unsaveLabel") : t("saveLabel")}
-      className="btn btn-vien px-3.5 text-sm"
+      title={compact ? (saved ? t("saved") : t("save")) : undefined}
+      className={compact ? "btn btn-vien px-3 text-sm" : "btn btn-vien px-3.5 text-sm"}
     >
       <BookmarkIcon filled={saved} />
-      {saved ? t("saved") : t("save")}
+      {compact ? null : saved ? t("saved") : t("save")}
     </button>
   );
 }

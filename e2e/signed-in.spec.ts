@@ -335,7 +335,7 @@ test("T-TR-01 try a prompt in the chat window: open, start for 1 Credit, send wi
 }) => {
   await signIn(page, USERS.poster);
   await page.goto(DETAIL);
-  await page.getByRole("button", { name: "Open try-it" }).click();
+  await page.getByRole("button", { name: "Try it", exact: true }).click();
   const chat = page.getByRole("dialog", { name: /Hội An lantern/ });
   await expect(chat).toBeVisible();
   await chat.getByRole("button", { name: /^(Start|Open a new chat) · 1 Credit$/ }).click();
@@ -356,7 +356,7 @@ test("T-TR-01 try a prompt in the chat window: open, start for 1 Credit, send wi
 
   // Closing and reopening continues the same chat, without a new charge.
   await chat.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "Open try-it" }).click();
+  await page.getByRole("button", { name: "Try it", exact: true }).click();
   await expect(chat.getByText(/Mock reply to:/)).toBeVisible();
   await expect(chat.getByRole("button", { name: /Start · 1 Credit/ })).toHaveCount(0);
 });

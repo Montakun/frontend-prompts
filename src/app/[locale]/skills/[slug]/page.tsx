@@ -54,6 +54,25 @@ export default async function SkillPage({ params }: { params: Params }) {
           <p className="mt-4 max-w-[62ch] text-[17px] whitespace-pre-line">{skill.description}</p>
         </div>
         <aside className="border-ink flex flex-col gap-3 self-start border-y py-4">
+          {skill.author?.url ? (
+            <p className="text-sm">
+              {t("colAuthor")}:{" "}
+              <a
+                href={skill.author.url}
+                rel="nofollow noopener noreferrer"
+                className="font-medium hover:underline"
+              >
+                {skill.author.name}
+              </a>
+            </p>
+          ) : null}
+          {skill.source ? (
+            <p className="text-ink-muted font-mono text-xs">
+              {skill.source.repo ?? skill.source.host}
+              {skill.source.stars != null ? ` · ★ ${skill.source.stars}` : ""}
+              {skill.source.license ? ` · ${skill.source.license}` : ""}
+            </p>
+          ) : null}
           <p className="text-sm">
             <Link href={`/u/${skill.createdBy.handle}`} className="hover:underline">
               {t("by", { name: skill.createdBy.displayName })}
