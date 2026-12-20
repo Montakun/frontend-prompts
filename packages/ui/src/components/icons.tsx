@@ -159,3 +159,14 @@ export function CreditIcon({ size = 18, mono, ...p }: IconProps & { mono?: boole
     </svg>
   );
 }
+
+/** Speech bubble with a question: the assistant ("Ask"). */
+export function AskIcon({ size = 18, ...p }: IconProps) {
+  return (
+    <svg {...base(size)} {...p}>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4" />
+      <path d="M12 14.2v.01" />
+    </svg>
+  );
+}
