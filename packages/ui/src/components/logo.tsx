@@ -52,13 +52,13 @@ export function Lockup({
 }: {
   product: string;
   serial?: string;
-  /** Hide the product/serial line on phones, where the header has no room for it. */
+  /** Hide the product/serial line on phones, and the wordmark too below 360px, where the header has no room for them. */
   compact?: boolean;
 }) {
   return (
     <span className="flex items-center gap-2.5">
       <SealMark />
-      <span>
+      <span className={compact ? "max-[359px]:sr-only" : undefined}>
         <b className="font-display block text-[22px] leading-none font-extrabold tracking-tight">
           montaku
         </b>
