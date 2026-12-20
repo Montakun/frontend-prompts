@@ -49,7 +49,7 @@ export function HeaderSearch() {
     <>
       <SearchForm
         id={`${id}-inline`}
-        className="relative hidden w-[clamp(220px,22vw,320px)] xl:block"
+        className="relative hidden w-[clamp(200px,18vw,320px)] xl:block"
       />
       <div ref={root} className="xl:hidden">
         <button

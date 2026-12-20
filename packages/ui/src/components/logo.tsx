@@ -45,7 +45,16 @@ export function SealMark({ size = 38, ...p }: SVGProps<SVGSVGElement> & { size?:
 }
 
 /** Lockup "montaku / PROMPTS · Nº 000482". */
-export function Lockup({ product, serial }: { product: string; serial?: string }) {
+export function Lockup({
+  product,
+  serial,
+  compact = false,
+}: {
+  product: string;
+  serial?: string;
+  /** Hide the product/serial line on phones, where the header has no room for it. */
+  compact?: boolean;
+}) {
   return (
     <span className="flex items-center gap-2.5">
       <SealMark />
@@ -53,7 +62,9 @@ export function Lockup({ product, serial }: { product: string; serial?: string }
         <b className="font-display block text-[22px] leading-none font-extrabold tracking-tight">
           montaku
         </b>
-        <small className="text-ink-muted mt-[3px] block font-mono text-[10px] leading-none tracking-[0.12em]">
+        <small
+          className={`text-ink-muted mt-[3px] block font-mono text-[10px] leading-none tracking-[0.12em]${compact ? "max-sm:hidden" : ""}`}
+        >
           {product}
           {serial ? ` · ${serial}` : ""}
         </small>
