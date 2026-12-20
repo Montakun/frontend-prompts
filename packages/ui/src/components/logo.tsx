@@ -45,6 +45,9 @@ export function SealMark({ size = 38, ...p }: SVGProps<SVGSVGElement> & { size?:
 }
 
 /** Lockup "montaku / PROMPTS · Nº 000482". */
+const SERIAL_LINE =
+  "text-ink-muted mt-[3px] block font-mono text-[10px] leading-none tracking-[0.12em]";
+
 export function Lockup({
   product,
   serial,
@@ -63,7 +66,10 @@ export function Lockup({
           montaku
         </b>
         <small
-          className={`text-ink-muted mt-[3px] block font-mono text-[10px] leading-none tracking-[0.12em]${compact ? "max-sm:hidden" : ""}`}
+          // Two whole class strings: prettier-plugin-tailwindcss trims the space before a
+          // class joined into a template literal, which once glued max-sm:hidden onto the
+          // tracking class so neither applied.
+          className={compact ? `${SERIAL_LINE} max-sm:hidden` : SERIAL_LINE}
         >
           {product}
           {serial ? ` · ${serial}` : ""}
