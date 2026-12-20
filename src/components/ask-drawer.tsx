@@ -40,13 +40,13 @@ export function AskButton({ signedIn }: { signedIn: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hover:bg-paper-deep border-ink inline-flex h-10 items-center gap-1.5 border px-2.5 text-sm font-medium whitespace-nowrap max-sm:w-9 max-sm:justify-center max-sm:border-0 max-sm:px-0"
+        title={t("buttonLong")}
+        className="hover:bg-paper-deep border-ink inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 border text-sm font-medium whitespace-nowrap max-sm:w-9 max-sm:min-w-9 max-sm:border-0 2xl:px-2.5"
         aria-haspopup="dialog"
         aria-label={t("buttonLong")}
       >
         <AskIcon />
-        <span className="hidden xl:inline">{t("buttonLong")}</span>
-        <span className="hidden sm:inline xl:hidden">{t("button")}</span>
+        <span className="hidden 2xl:inline">{t("buttonLong")}</span>
       </button>
       <AskDrawer open={open} onClose={() => setOpen(false)} signedIn={signedIn} />
     </>

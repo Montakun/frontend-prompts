@@ -43,7 +43,11 @@ export async function SiteHeader({
     <header className="border-rule sticky top-0 z-20 border-b bg-[color-mix(in_srgb,var(--color-paper)_94%,transparent)]">
       <div className="wrap flex h-[60px] items-center gap-2 md:h-[72px] lg:gap-7">
         <Link href="/" aria-label={t("home")} className="shrink-0 no-underline">
-          <Lockup product="PROMPTS" serial={t("latest", { serial: promptNumber(latestSerial) })} />
+          <Lockup
+            product="PROMPTS"
+            serial={t("latest", { serial: promptNumber(latestSerial) })}
+            compact
+          />
         </Link>
         <HeaderNav label={t("main")} items={items} />
         <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:gap-3">
@@ -91,11 +95,11 @@ export async function SiteHeader({
           ) : (
             <>
               <Suspense>
-                <LanguageSwitch className="hidden items-center gap-1.5 text-sm whitespace-nowrap lg:flex" />
+                <LanguageSwitch className="hidden items-center gap-1.5 text-sm whitespace-nowrap xl:flex" />
               </Suspense>
               <Link
                 href="/sign-in"
-                className="px-1 text-sm font-medium whitespace-nowrap underline-offset-4 hover:underline sm:px-2"
+                className="hidden px-2 text-sm font-medium whitespace-nowrap underline-offset-4 hover:underline sm:inline"
               >
                 {t("signIn")}
               </Link>
@@ -103,11 +107,11 @@ export async function SiteHeader({
           )}
           <Link
             href="/post"
-            className={buttonClass("son", "hidden shrink-0 px-3 md:inline-flex lg:px-[18px]")}
+            className={buttonClass("son", "hidden shrink-0 px-3 md:inline-flex xl:px-[18px]")}
             aria-label={t("post")}
           >
             <PlusIcon />
-            <span className="hidden lg:inline">{t("post")}</span>
+            <span className="hidden xl:inline">{t("post")}</span>
           </Link>
           <SiteMenu
             items={items}
