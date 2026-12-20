@@ -110,7 +110,7 @@ export const backend = {
     getPrivate<Page<Card & { status: PromptStatus }>>(
       `/me/prompts${queryString({ status, cursor })}`,
     ),
-  skills: async (q: { q?: string; type?: string; cursor?: string }) =>
+  skills: async (q: { q?: string; type?: string; sort?: string; cursor?: string }) =>
     (await get<Page<Skill>>(`/skills${queryString(q)}`)) ?? empty<Skill>(),
   skill: cache((slug: string) => get<SkillPage>(`/skills/${enc(slug)}`)),
   user: cache((handle: string) => get<Profile>(`/users/${enc(handle)}`)),

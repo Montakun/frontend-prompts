@@ -13,10 +13,13 @@ export function ReportButton({
   promptId,
   serial,
   signedIn,
+  compact = false,
 }: {
   promptId: string;
   serial: string;
   signedIn: boolean;
+  /** Icon only (the label stays as aria-label and title). */
+  compact?: boolean;
 }) {
   const t = useTranslations("report");
   const td = useTranslations("detail");
@@ -46,12 +49,13 @@ export function ReportButton({
     <>
       <button
         type="button"
-        className="btn btn-vien px-3.5 text-sm"
+        className={compact ? "btn btn-vien px-3 text-sm" : "btn btn-vien px-3.5 text-sm"}
         onClick={() => (signedIn ? setOpen(true) : router.push("/sign-in"))}
         aria-label={signedIn ? t("open") : t("signIn")}
+        title={compact ? td("report") : undefined}
       >
         <FlagIcon />
-        {td("report")}
+        {compact ? null : td("report")}
       </button>
       <Dialog
         open={open}

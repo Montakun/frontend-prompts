@@ -148,7 +148,11 @@
     "mediaNext": "Next result",
     "mediaGoTo": "Show result {n} of {total}",
     "mediaCount": "{n} / {total}",
-    "videoLabel": "Video result: {title}"
+    "videoLabel": "Video result: {title}",
+    "words": "{n} words",
+    "promptBody": "Prompt text",
+    "showAll": "Show all",
+    "collapse": "Collapse"
   },
   "license": {
     "cc_by_4_0": "CC BY 4.0",
@@ -345,7 +349,20 @@
     "open": "Open link",
     "download": "Download file",
     "prompts": "Prompts using this skill",
-    "promptsEmpty": "No published prompts use this skill yet."
+    "promptsEmpty": "No published prompts use this skill yet.",
+    "colSkill": "Skill",
+    "colAuthor": "Author",
+    "colSource": "Source",
+    "colPrompts": "Prompts",
+    "sort": "Sort",
+    "sort_new": "Newest",
+    "sort_popular": "Most used",
+    "sort_stars": "Most stars",
+    "stars": "{count} stars",
+    "license": "Licence: {name}",
+    "authorLink": "{name} on {host}",
+    "sharedOn": "Shared on Montaku",
+    "promptCount": "{count, plural, =0 {none yet} one {# prompt} other {# prompts}}"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -671,7 +688,8 @@
       "failedRefunded": "The model did not answer, so your Credit was given back. You can open a new chat.",
       "imageFailed": "The picture could not be drawn this time; the text answer is above.",
       "generic": "Something went wrong, please try again."
-    }
+    },
+    "button": "Try it"
   },
   "verify": {
     "title": "Prompt check",
