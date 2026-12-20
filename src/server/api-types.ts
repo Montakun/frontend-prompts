@@ -339,3 +339,27 @@ export interface Health {
   storage: "local" | "r2";
   version: string;
 }
+
+/** GET /api/ask/usage: free assistant answers left today and the price of one more. */
+export interface AskUsage {
+  signedIn: boolean;
+  freeDaily: number;
+  usedToday: number;
+  remainingFree: number;
+  cost: number;
+  available?: number;
+}
+
+/** POST /api/ask: suggested prompts and skills, with an AI answer when one was written. */
+export interface AskResult {
+  id: string;
+  mode: "answer" | "search";
+  reason?: "guest" | "busy" | "model_failed" | "nothing_found";
+  answer: string | null;
+  prompts: Card[];
+  skills: Skill[];
+  usage: AskUsage;
+  charged: number;
+  cached?: boolean;
+  refunded?: boolean;
+}

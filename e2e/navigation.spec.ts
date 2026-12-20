@@ -17,7 +17,7 @@ const header = (page: Page) => page.locator("header");
 
 /** Signed in, the language switch lives in the account menu (avatar + chevron). */
 async function switchLanguage(page: Page, name: "English" | "Tiếng Việt") {
-  await header(page).locator("button[aria-haspopup]").click();
+  await header(page).locator(`button[aria-haspopup="true"]`).click();
   await header(page).getByRole("link", { name }).click();
 }
 

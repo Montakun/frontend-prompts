@@ -837,5 +837,41 @@
         ]
       }
     ]
+  },
+  "ask": {
+    "button": "Ask",
+    "buttonLong": "Ask for prompts",
+    "title": "What do you want to make?",
+    "intro": "Describe it in a sentence. The assistant looks through the prompts and skills shared on Montaku and tells you where to start.",
+    "placeholder": "e.g. a 10-second TikTok video selling handmade coffee, warm and cozy",
+    "examples": "Try",
+    "example1": "Drone video over rice terraces at sunrise",
+    "example2": "Poster for a music festival, minimal",
+    "example3": "An agent that reviews my pull requests",
+    "send": "Ask",
+    "sending": "Looking through prompts…",
+    "close": "Close",
+    "free": "{left, plural, =0 {No free answers left today} one {# free answer left today} other {# free answers left today}}",
+    "freeOf": "of {total}",
+    "prompts": "Prompts",
+    "skills": "Skills",
+    "noResults": "Nothing on Montaku matches yet. Try other words, or describe the result rather than the tool.",
+    "guest": "Sign in to get an answer written for you. You can still open the matches below.",
+    "busy": "The assistant is busy today, so here are the closest matches without an answer.",
+    "modelFailed": "The assistant did not answer this time. Here are the closest matches.",
+    "refunded": "Your Credit was given back.",
+    "charged": "{count} Credit used for this answer.",
+    "cached": "Same question asked today: this answer was reused and did not count.",
+    "signIn": "Sign in",
+    "newQuestion": "New question",
+    "error": "Something went wrong. Please try again.",
+    "usedBy": "{count, plural, =0 {not used yet} one {used by # prompt} other {used by # prompts}}",
+    "confirmTitle": "Your free answers for today are used up",
+    "confirmBody": "You get {free} free answers a day. One more answer costs {cost} Credit. You have {available}.",
+    "confirmYes": "Use {cost} Credit",
+    "confirmNo": "Not now",
+    "confirmRemember": "Don't ask again today",
+    "noCredit": "You don't have enough Credit for another answer today. The matches below are free.",
+    "label": "Assistant"
   }
 }
