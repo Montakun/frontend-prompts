@@ -41,7 +41,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
   const effectsOff = useEffectsOff();
   const router = useRouter();
   const [tour, setTour] = useState<"off" | "waiting" | "on">("off");
-  const festive = pathname === "/" && !effectsOff ? today : null;
+  const festive = effectsOff ? null : today;
   const hop = useHop(!open && !hover && !still && tour !== "on");
 
   useEffect(() => {
@@ -83,7 +83,11 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
         hidden={open}
       >
         {seen ? null : (
-          <span className={cx("ask-invite", festive && "is-festive")} aria-hidden>
+          // On phones the greeting shows on the home page only: elsewhere it would cover the text.
+          <span
+            className={cx("ask-invite", festive && pathname === "/" && "is-festive")}
+            aria-hidden
+          >
             {festive ? tf(`greeting_${festive}`) : t("invite")}
           </span>
         )}

@@ -11,6 +11,9 @@ import {
 } from "@/lib/festive/store";
 import { useReducedMotion } from "@/lib/use-media-query";
 
+/** Pages people come to with something to type or decide. */
+const FORM_PAGES = /^\/(post|sign-in|admin|feedback|me\/settings)(\/|$)/;
+
 /** Run when the browser has nothing better to do; Safari has no requestIdleCallback. */
 function whenIdle(fn: () => void) {
   if (typeof window.requestIdleCallback === "function") {
@@ -22,21 +25,27 @@ function whenIdle(fn: () => void) {
 }
 
 /**
- * Festive effects of the home page (Phúc, 2026-12-22): the paper takes the colour of the season,
- * and a canvas plays a short opening once a day, then light snow. A click, a scroll or Escape
- * ends the opening. With prefers-reduced-motion only the paper changes. The canvas code loads
- * after the page and only on a day that has an effect.
+ * Festive effects on every page (Phúc, 2026-12-22): the paper takes the colour of the season,
+ * and a canvas plays a short opening once a day, then light snow. It lives in the layout, so the
+ * snow keeps falling from one page to the next. A click, a scroll or Escape ends the opening.
+ * With prefers-reduced-motion only the paper changes. The canvas code loads after the page and
+ * only on a day that has an effect.
  */
 export function FestiveEffects() {
   const t = useTranslations("festive");
-  const home = usePathname() === "/";
+  const pathname = usePathname();
+  const path = useRef(pathname);
   const today = useFestiveToday();
   const off = useEffectsOff();
   const still = useReducedMotion();
-  const id = home && !off ? today : null;
+  const id = off ? null : today;
   const canvas = useRef<HTMLCanvasElement>(null);
   const skip = useRef<(() => void) | null>(null);
   const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    path.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     if (!id) return;
@@ -55,8 +64,9 @@ export function FestiveEffects() {
       void import("@/lib/festive/stage")
         .then(({ startNoel }) => {
           if (cancelled || !canvas.current) return;
-          // Someone who is already reading further down gets the snow only.
-          const play = window.scrollY < 120 && takeOpening(id);
+          // Someone who is already reading further down, or came to fill in a form, gets the snow
+          // only; the opening then waits for their next visit that day.
+          const play = window.scrollY < 120 && !FORM_PAGES.test(path.current) && takeOpening(id);
           stage = startNoel(canvas.current, {
             opening: play,
             onOpeningEnd: () => setOpening(false),

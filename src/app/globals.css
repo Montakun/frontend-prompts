@@ -726,7 +726,7 @@
     transition: opacity 180ms;
   }
 
-  /* ---------- festive effects (home page) ---------- */
+  /* ---------- festive effects (every page) ---------- */
   .festive-canvas {
     position: fixed;
     inset: 0;
@@ -853,7 +853,7 @@
   }
 }
 
-/* Festive days tint the paper of the home page; the colour fades in with the first snow. */
+/* Festive days tint the paper of every page; the colour fades in with the first snow. */
 @media not (prefers-reduced-motion: reduce) {
   html,
   body,
