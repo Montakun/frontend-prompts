@@ -21,6 +21,15 @@ export function rememberTour() {
   }
 }
 
+/**
+ * The first match that is laid out. A page that streams in is in the document, hidden, before it
+ * is shown: being there is not enough.
+ */
+export const findShown = (selector: string): HTMLElement | null =>
+  [...document.querySelectorAll<HTMLElement>(selector)].find(
+    (el) => el.getClientRects().length > 0,
+  ) ?? null;
+
 let ahead: boolean | null = null;
 const listeners = new Set<() => void>();
 /** Set by the widget that runs the tour: due or running (true), over or not possible (false). */

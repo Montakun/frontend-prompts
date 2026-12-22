@@ -4,7 +4,7 @@ import { cx } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import type { FestiveId } from "@/lib/festive/calendar";
-import { flightPath, placeTour, type Box, type Place } from "@/lib/tour";
+import { findShown, flightPath, placeTour, type Box, type Place } from "@/lib/tour";
 import { useReducedMotion } from "@/lib/use-media-query";
 import { Moc, type MocPose } from "../ask/moc";
 
@@ -25,13 +25,8 @@ type Step = { key: (typeof STEPS)[number]["key"]; at?: string; scroll?: boolean 
 const TOP = 104;
 const RING = 7;
 
-const find = (selector: string) =>
-  [...document.querySelectorAll<HTMLElement>(selector)].find(
-    (el) => el.getClientRects().length > 0,
-  ) ?? null;
-
 /** Steps whose target is on this page at this screen size (Skills is in the menu below lg). */
-const stepsHere = (): Step[] => STEPS.filter((s: Step) => !s.at || find(s.at));
+const stepsHere = (): Step[] => STEPS.filter((s: Step) => !s.at || findShown(s.at));
 
 /** Outline around the target, cut to the window: a row of chips can be wider than a phone. */
 function ringAround(el: Element): Box {
@@ -51,14 +46,20 @@ function ringAround(el: Element): Box {
 }
 
 async function scrollPage(by: number, still: boolean) {
-  if (Math.abs(by) < 8) return;
-  const done = new Promise<void>((resolve) => {
-    window.addEventListener("scrollend", () => resolve(), { once: true });
-    // Safari before 26 has no scrollend, and nothing scrolls at the end of the page.
-    setTimeout(resolve, still ? 60 : 800);
-  });
-  window.scrollBy({ top: by, behavior: still ? "instant" : "smooth" });
-  await done;
+  const most = document.documentElement.scrollHeight - window.innerHeight;
+  const top = Math.max(0, Math.min(window.scrollY + by, most));
+  if (Math.abs(top - window.scrollY) < 8) return;
+  if (!still) {
+    const done = new Promise<void>((resolve) => {
+      window.addEventListener("scrollend", () => resolve(), { once: true });
+      // Safari before 26 has no scrollend.
+      setTimeout(resolve, 1_000);
+    });
+    window.scrollTo({ top, behavior: "smooth" });
+    await done;
+  }
+  // Also when a slow device is not there yet: Mộc must not fly to where the target was.
+  if (Math.abs(top - window.scrollY) > 2) window.scrollTo({ top, behavior: "instant" });
 }
 
 /**
@@ -104,7 +105,7 @@ export default function Tour({
     const view = { w: document.documentElement.clientWidth, h: window.innerHeight };
     const mocSize = { w: m.offsetWidth, h: m.offsetHeight };
     const bubbleSize = { w: b.offsetWidth, h: b.offsetHeight };
-    const el = step.at ? find(step.at) : null;
+    const el = step.at ? findShown(step.at) : null;
     const target = el ? ringAround(el) : null;
     const corner = step.key === "home" ? home()?.getBoundingClientRect() : null;
     const p = corner
@@ -153,7 +154,7 @@ export default function Tour({
     if (leaving) return;
     let cancelled = false;
     void (async () => {
-      const el = step.at ? find(step.at) : null;
+      const el = step.at ? findShown(step.at) : null;
       if (el && step.scroll) await scrollPage(el.getBoundingClientRect().top - TOP, still);
       if (cancelled) return;
       const to = layOut();

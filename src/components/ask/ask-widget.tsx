@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useEffectsOff, useFestiveToday } from "@/lib/festive/store";
-import { rememberTour, setTourAhead, tourSeen } from "@/lib/tour";
+import { findShown, rememberTour, setTourAhead, tourSeen } from "@/lib/tour";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { AskWindow } from "./ask-window";
 import { Moc } from "./moc";
@@ -20,7 +20,7 @@ const readyForTour = () =>
   !document.hidden &&
   !document.querySelector("dialog[open]") &&
   !document.activeElement?.matches("input, textarea, select") &&
-  document.querySelector(".feed article") !== null;
+  findShown(".feed article") !== null;
 
 /**
  * The assistant on every page: Mộc stands in the bottom right corner (above the tab bar on
@@ -55,7 +55,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
       const waited = Date.now() - since;
       if (waited < 1_200) return;
       if (readyForTour()) setTour("on");
-      else if (waited > 8_000 && !document.querySelector(".feed article")) {
+      else if (waited > 8_000 && !findShown(".feed article")) {
         // No feed to show (the backend is down): next visit then, and nothing waits for it.
         setTour("off");
         setTourAhead(false);
