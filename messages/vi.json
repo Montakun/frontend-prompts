@@ -182,6 +182,7 @@
     "tooLong": "Viết ngắn hơn {max} ký tự nhé.",
     "remaining": "Còn {n} ký tự",
     "error": "Bình luận chưa gửi được. Thử lại nhé.",
+    "slowDown": "Bạn đang bình luận quá nhanh. Đợi một chút rồi thử lại nhé.",
     "loadError": "Chưa tải được bình luận.",
     "you": "bạn"
   },
@@ -202,6 +203,7 @@
     "sent": "Cảm ơn bạn. Người kiểm duyệt sẽ xem và báo lại kết quả.",
     "already": "Bạn đã báo cáo prompt này rồi.",
     "error": "Báo cáo chưa gửi được. Thử lại nhé.",
+    "slowDown": "Bạn vừa gửi nhiều báo cáo. Đợi một lúc rồi thử lại nhé.",
     "signIn": "Đăng nhập để báo cáo"
   },
   "nudge": {

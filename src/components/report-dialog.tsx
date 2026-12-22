@@ -28,7 +28,9 @@ export function ReportButton({
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | "">("");
   const [note, setNote] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "already" | "error">("idle");
+  const [state, setState] = useState<
+    "idle" | "sending" | "sent" | "already" | "slowDown" | "error"
+  >("idle");
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -41,7 +43,8 @@ export function ReportButton({
       setState("sent");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return router.push("/sign-in");
-      setState(err instanceof ApiError && err.status === 409 ? "already" : "error");
+      const status = err instanceof ApiError ? err.status : 0;
+      setState(status === 409 ? "already" : status === 429 ? "slowDown" : "error");
     }
   }
 
@@ -100,9 +103,9 @@ export function ReportButton({
                 onChange={(e) => setNote(e.target.value)}
               />
             </label>
-            {state === "error" ? (
+            {state === "error" || state === "slowDown" ? (
               <p role="alert" className="text-sm">
-                {t("error")}
+                {t(state)}
               </p>
             ) : null}
             <div className="flex gap-2.5">

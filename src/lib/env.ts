@@ -12,6 +12,8 @@ export const envSchema = z.object({
   BACKEND_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:4000"),
   /** Standby backend, used while BACKEND_URL does not answer (src/lib/backend-pool.ts). */
   BACKEND_FALLBACK_URL: z.url({ protocol: /^https?$/ }).optional(),
+  /** Same value as the backend's EDGE_SECRET (src/lib/edge.ts). Set it here first, then there. */
+  EDGE_SECRET: z.string().min(32).optional(),
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
   /** Shown on /privacy and /terms for data and account requests. Unset: those pages point to Settings. */

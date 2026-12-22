@@ -182,6 +182,7 @@
     "tooLong": "Keep it under {max} characters.",
     "remaining": "{n} characters left",
     "error": "The comment didn't post. Try again.",
+    "slowDown": "You're commenting very fast. Wait a moment, then try again.",
     "loadError": "We couldn't load the comments.",
     "you": "you"
   },
@@ -202,6 +203,7 @@
     "sent": "Thanks. A moderator will look at it and tell you what happened.",
     "already": "You already reported this prompt.",
     "error": "The report didn't send. Try again.",
+    "slowDown": "You've sent many reports. Wait a while, then try again.",
     "signIn": "Sign in to report"
   },
   "nudge": {
