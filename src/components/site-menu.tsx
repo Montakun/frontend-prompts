@@ -6,6 +6,7 @@ import { useEffect, useId } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { usePopover } from "@/lib/use-popover";
 import { AccountLinks } from "./account-links";
+import { FestiveToggle } from "./festive/festive-toggle";
 import { LanguageSwitch } from "./language-switch";
 import { SignOutButton } from "./sign-out-button";
 
@@ -117,6 +118,7 @@ export function SiteMenu({
                 </div>
               ) : null}
               <LanguageSwitch className="flex min-h-12 items-center gap-1.5 px-1 text-[15px] whitespace-nowrap" />
+              <FestiveToggle className="hover:bg-paper-deep flex min-h-12 cursor-pointer items-center px-1 text-left text-[15px]" />
               <div className="mt-2 flex flex-wrap gap-3">
                 {viewer ? (
                   <SignOutButton mode={authMode} />

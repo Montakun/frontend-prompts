@@ -925,5 +925,11 @@
     "invite": "Bạn muốn làm gì? Hỏi mình nhé.",
     "name": "Mộc",
     "resets": "Câu miễn phí có lại lúc 0:00."
+  },
+  "festive": {
+    "skip": "Bỏ qua",
+    "turnOff": "Tắt hiệu ứng",
+    "turnOn": "Bật hiệu ứng",
+    "greeting_noel": "Giáng sinh an lành nhé!"
   }
 }
