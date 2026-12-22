@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.stubEnv("BACKEND_FALLBACK_URL", FALLBACK);
   vi.stubGlobal("fetch", async (url: string) => {
     calls.push(url);
-    return url.startsWith(PRIMARY) ? primary() : new Response("standby");
+    return new URL(url).origin === PRIMARY ? primary() : new Response("standby");
   });
 });
 afterEach(() => {
