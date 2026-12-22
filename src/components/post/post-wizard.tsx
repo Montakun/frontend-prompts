@@ -18,7 +18,6 @@ import {
   type FileProblem,
   guessKind,
   MAX_FILES,
-  normalizeTags,
   type PostDraft,
   recordToParams,
   stepErrors,
@@ -32,6 +31,7 @@ import { PromptCard } from "../prompt-card";
 import { FieldHead } from "./field-head";
 import { ModelPicker } from "./model-picker";
 import { SkillPicker } from "./skill-picker";
+import { TagInput } from "./tag-input";
 import { promptNumber } from "@/lib/format";
 
 const LOCAL_KEY = "mtk-post-draft";
@@ -126,7 +126,6 @@ export function PostWizard({
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [tagInput, setTagInput] = useState("");
   const dirty = useRef(false);
   const saving = useRef(false);
   const prefilled = useRef(false);
@@ -354,12 +353,6 @@ export function PostWizard({
     setSaved(null);
     prefilled.current = false;
     dirty.current = false;
-  }
-
-  function addTag(raw: string) {
-    const tags = normalizeTags([...d.tags, ...raw.split(",")]);
-    update({ tags });
-    setTagInput("");
   }
 
   const nextSerial = promptNumber(latestSerial + 1);
@@ -945,40 +938,12 @@ export function PostWizard({
 
             <div className="flex flex-col gap-1.5">
               <FieldHead htmlFor={`${id}-tags`} label={t("tags")} optional help={help("tags")} />
-              <div className="field flex flex-wrap items-center gap-1.5 !py-1.5">
-                {d.tags.map((tag) => (
-                  <span key={tag} className="tag">
-                    #{tag}
-                    <button
-                      type="button"
-                      aria-label={t("tagRemove", { tag })}
-                      onClick={() => update({ tags: d.tags.filter((x) => x !== tag) })}
-                      className="grid h-6 w-6 place-items-center"
-                    >
-                      <CloseIcon size={12} />
-                    </button>
-                  </span>
-                ))}
-                <input
-                  id={`${id}-tags`}
-                  className="min-w-32 flex-1 bg-transparent py-1.5 outline-none"
-                  value={tagInput}
-                  aria-describedby={`${id}-tags-hint`}
-                  onChange={(e) => {
-                    if (e.target.value.includes(",")) addTag(e.target.value);
-                    else setTagInput(e.target.value);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && tagInput.trim()) {
-                      e.preventDefault();
-                      addTag(tagInput);
-                    } else if (e.key === "Backspace" && !tagInput && d.tags.length) {
-                      update({ tags: d.tags.slice(0, -1) });
-                    }
-                  }}
-                  onBlur={() => tagInput.trim() && addTag(tagInput)}
-                />
-              </div>
+              <TagInput
+                id={`${id}-tags`}
+                describedBy={`${id}-tags-hint`}
+                tags={d.tags}
+                onChange={(tags) => update({ tags })}
+              />
               <p id={`${id}-tags-hint`} className="text-ink-muted text-[13px]">
                 {t("tagsHint")}
               </p>

@@ -8,19 +8,21 @@ import { api, ApiError } from "@/lib/api";
 import { REPORT_REASONS, type ReportReason } from "@/server/api-types";
 import { Dialog } from "./dialog";
 
-/** Report a ticket with a reason (UC-PR-05). One report per person per ticket (409). */
+/** Report a prompt or a blog post with a reason (UC-PR-05). One report per person each (409). */
 export function ReportButton({
   promptId,
-  serial,
+  serial = "",
+  articleId,
   signedIn,
   compact = false,
 }: {
-  promptId: string;
-  serial: string;
   signedIn: boolean;
   /** Icon only (the label stays as aria-label and title). */
   compact?: boolean;
-}) {
+} & (
+  | { promptId: string; serial: string; articleId?: undefined }
+  | { articleId: string; promptId?: undefined; serial?: undefined }
+)) {
   const t = useTranslations("report");
   const td = useTranslations("detail");
   const router = useRouter();
@@ -37,7 +39,7 @@ export function ReportButton({
     if (!reason) return;
     setState("sending");
     try {
-      await api(`/prompts/${promptId}/report`, {
+      await api(articleId ? `/articles/${articleId}/report` : `/prompts/${promptId}/report`, {
         body: { reason, ...(note.trim() ? { note: note.trim() } : {}) },
       });
       setState("sent");
@@ -54,7 +56,7 @@ export function ReportButton({
         type="button"
         className={compact ? "btn btn-vien px-3 text-sm" : "btn btn-vien px-3.5 text-sm"}
         onClick={() => (signedIn ? setOpen(true) : router.push("/sign-in"))}
-        aria-label={signedIn ? t("open") : t("signIn")}
+        aria-label={signedIn ? t(articleId ? "openArticle" : "open") : t("signIn")}
         title={compact ? td("report") : undefined}
       >
         <FlagIcon />
@@ -68,15 +70,15 @@ export function ReportButton({
         small
       >
         <h2 id={`${id}-title`} className="font-display pr-12 text-[26px] font-extrabold">
-          {t("title", { serial })}
+          {articleId ? t("titleArticle") : t("title", { serial })}
         </h2>
         {state === "sent" || state === "already" ? (
           <p role="status" className="mt-4">
-            {state === "sent" ? t("sent") : t("already")}
+            {state === "sent" ? t("sent") : t(articleId ? "alreadyArticle" : "already")}
           </p>
         ) : (
           <form onSubmit={send} className="mt-3 flex flex-col gap-4">
-            <p className="text-ink-muted text-sm">{t("intro")}</p>
+            <p className="text-ink-muted text-sm">{t(articleId ? "introArticle" : "intro")}</p>
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1.5 font-semibold">{t("reason")}</legend>
               {REPORT_REASONS.map((r) => (

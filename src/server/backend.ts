@@ -6,9 +6,13 @@ import { fetchBackend } from "@/lib/backend-pool";
 import { edgeHeaders, visitorIp } from "@/lib/edge";
 import { queryString } from "@/lib/query";
 import type {
+  AdminArticle,
   AdminOverview,
   AdminQueueItem,
   AdminQueueType,
+  Article,
+  ArticleDetail,
+  ArticleQueue,
   AuditRow,
   Card,
   Detail,
@@ -26,6 +30,7 @@ import type {
   Skill,
   SkillPage,
   Viewer,
+  WaitingArticle,
   Wallet,
 } from "./api-types";
 
@@ -131,6 +136,13 @@ export const backend = {
     getPrivate<Page<Skill>>(
       `/users/${enc(handle)}/prompts${queryString({ tab: "skills", cursor })}`,
     ),
+  articles: async (
+    q: { author?: string; tag?: string; cursor?: string; limit?: number },
+    opts?: { anonymous?: boolean },
+  ) => (await get<Page<Article>>(`/articles${queryString(q)}`, opts)) ?? empty<Article>(),
+  article: cache((slug: string) => get<ArticleDetail>(`/articles/${enc(slug)}`)),
+  /** The viewer's own blog posts that are not public. */
+  waitingArticles: () => getPrivate<{ items: WaitingArticle[] }>("/articles/waiting"),
   leaderboard: async (period: "week" | "month") =>
     (await get<{ items: LeaderboardRow[] }>(`/leaderboard${queryString({ period })}`))?.items ?? [],
   notifications: (cursor?: string) =>
@@ -143,5 +155,7 @@ export const backend = {
     getPrivate<Page<AuditRow>>(`/admin/audit${queryString({ format: "json", cursor })}`),
   adminFeedback: (status: FeedbackStatus, cursor?: string) =>
     getPrivate<Page<FeedbackItem>>(`/admin/feedback${queryString({ status, cursor })}`),
+  adminArticles: (queue: ArticleQueue, cursor?: string) =>
+    getPrivate<Page<AdminArticle>>(`/admin/articles${queryString({ queue, cursor })}`),
   adminSettings: () => getPrivate<Record<string, unknown>>("/admin/settings"),
 };

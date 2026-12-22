@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type ComponentProps, Suspense } from "react";
 import { RowsSkeleton } from "@/components/page-skeleton";
 import { SkillResults } from "@/components/skill-results";
+import { Link } from "@/i18n/navigation";
 import { one, queryString } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
 import { backend } from "@/server/backend";
@@ -40,10 +41,22 @@ export default async function SkillsPage({
 
   return (
     <section className="wrap py-10 md:py-16">
-      <h1 className="font-display text-[40px] font-extrabold tracking-tight md:text-[44px]">
-        {t("title")}
-      </h1>
-      <p className="text-ink-muted mt-2 max-w-[60ch]">{t("intro")}</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h1 className="font-display text-[40px] font-extrabold tracking-tight md:text-[44px]">
+            {t("title")}
+          </h1>
+          <p className="text-ink-muted mt-2 max-w-[60ch]">{t("intro")}</p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/post/skill" className={buttonClass("vien")}>
+            {t("share")}
+          </Link>
+          <Link href="/post/workflow" className={buttonClass("vien")}>
+            {t("shareWorkflow")}
+          </Link>
+        </div>
+      </div>
       <form role="search" className="mt-6 flex max-w-[900px] flex-col gap-2 sm:flex-row">
         <label className="border-ink bg-paper-raised flex h-11 flex-1 items-center gap-2 border px-3">
           <SearchIcon />

@@ -15,7 +15,12 @@
     "profileDescription": "{count, plural, one {# prompt} other {# prompts}} shared on Montakun Prompts.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "postSkill": "Share a skill",
+    "postWorkflow": "Share a workflow",
+    "postBlog": "Write a post",
+    "blog": "Blog",
+    "blogDescription": "People on Montakun write about working with AI: what they tried, what worked, what didn't."
   },
   "nav": {
     "loadingPage": "Loading page…",
@@ -43,7 +48,8 @@
     "credit": "Your Credit",
     "creditLink": "Your Credit: {count}",
     "menu": "Menu",
-    "closeSearch": "Close search"
+    "closeSearch": "Close search",
+    "blog": "Blog"
   },
   "hero": {
     "title": "Every prompt, <em>with the result</em> it made.",
@@ -212,7 +218,11 @@
     "already": "You already reported this prompt.",
     "error": "The report didn't send. Try again.",
     "slowDown": "You've sent many reports. Wait a while, then try again.",
-    "signIn": "Sign in to report"
+    "signIn": "Sign in to report",
+    "openArticle": "Report this post",
+    "titleArticle": "Report this post",
+    "introArticle": "Tell the moderators what is wrong. Three reports from different people hide a post until someone reviews it.",
+    "alreadyArticle": "You already reported this post."
   },
   "nudge": {
     "question": "Xem bằng Tiếng Việt?",
@@ -305,7 +315,9 @@
     "draftsCount": "{count, plural, one {# draft} other {# drafts}} waiting",
     "pendingReview": "{count, plural, one {# prompt} other {# prompts}} waiting for review",
     "links": "Links",
-    "avatarOf": "Avatar of {name}"
+    "avatarOf": "Avatar of {name}",
+    "tabBlog": "Blog",
+    "blogEmpty": "No blog posts yet."
   },
   "settings": {
     "title": "Settings",
@@ -353,7 +365,7 @@
     "searchPlaceholder": "ComfyUI, LoRA, agent…",
     "type": "Type",
     "anyType": "Any type",
-    "type_comfyui_workflow": "ComfyUI workflow",
+    "type_comfyui_workflow": "Workflow",
     "type_skill_md": "SKILL.md",
     "type_lora": "LoRA",
     "type_tool": "Tool / extension",
@@ -382,7 +394,9 @@
     "license": "Licence: {name}",
     "authorLink": "{name} on {host}",
     "sharedOn": "Shared on Montakun",
-    "promptCount": "{count, plural, =0 {none yet} one {# prompt} other {# prompts}}"
+    "promptCount": "{count, plural, =0 {none yet} one {# prompt} other {# prompts}}",
+    "share": "Share a skill",
+    "shareWorkflow": "Share a workflow"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -411,7 +425,8 @@
     "someone": "Someone",
     "aTicket": "a prompt",
     "signIn": "Sign in to see your notifications",
-    "noChange": "no change"
+    "noChange": "no change",
+    "report_result_article": "A moderator reviewed a blog post you reported: {result}."
   },
   "post": {
     "title": "Share your prompt",
@@ -584,6 +599,169 @@
       }
     }
   },
+  "share": {
+    "tabs": "What to share",
+    "tab_prompt": "Prompt",
+    "tab_skill": "Skill",
+    "tab_workflow": "Workflow",
+    "tab_blog": "Blog post",
+    "title_skill": "Share a skill",
+    "title_workflow": "Share a workflow",
+    "intro_skill": "A skill is a SKILL.md: instructions that teach an AI agent to do one job well. Share one you use.",
+    "intro_workflow": "A chain of steps that gets a job done, in n8n, ComfyUI, Make or by hand. Explain it so someone else can run it.",
+    "signIn": "Sign in to share",
+    "name": "Name",
+    "description": "What it does",
+    "descriptionHint": "One or two sentences. People read this in the list of skills.",
+    "app_skill": "Made for",
+    "app_workflow": "Runs in",
+    "appHint_skill": "Pick one or type your own, e.g. claude code",
+    "appHint_workflow": "Pick one or type your own, e.g. n8n",
+    "apps": "Apps",
+    "text_skill": "SKILL.md",
+    "text_workflow": "How it works",
+    "textHint_skill": "The whole file, front matter included. It is shown word for word.",
+    "textHint_workflow": "Say what starts it, what each step does and what to set up first.",
+    "file_skill": "Start from a file",
+    "file_workflow": "Workflow file",
+    "choose_skill": "Choose a SKILL.md",
+    "choose_workflow": "Choose a .json file",
+    "fileHint_skill": "We copy the text into the form below. The file itself isn't uploaded.",
+    "fileHint_workflow": "The .json your app exports, up to 2 MB. Remove passwords and API keys first.",
+    "fileRead": "Filled in from {name}. Check it before you share.",
+    "fileFailed": "{name} didn't upload. Try again.",
+    "url": "Link",
+    "err_name": "Give it a name of at least 2 characters.",
+    "err_description": "Say what it does in at least 10 characters.",
+    "err_app": "Say which app it is for.",
+    "err_text_skill": "Paste the SKILL.md. It needs at least 30 characters.",
+    "err_text_workflow": "Describe the steps in at least 30 characters.",
+    "err_textTooLong": "The text stops at 20,000 characters.",
+    "err_url": "Use a full link that starts with https://.",
+    "refused_file_unknown": "The file didn't arrive. Choose it again.",
+    "refused_file_type": "Choose a .json file.",
+    "refused_file_size": "The file is over 2 MB.",
+    "refused_file_json": "This file isn't valid JSON. Export it from the app again.",
+    "refused_secret": "This contains a password or API key. Remove it, then share again.",
+    "tagsHelp": "Keywords that help people find it. Press Enter or comma after each one.",
+    "tagsExample_skill": "writing, pdf, code-review",
+    "tagsExample_workflow": "email, n8n, automation",
+    "checkNote": "When you share, Montakun's model reads it first. If something is off, a moderator takes a look before it goes public.",
+    "send_skill": "Share skill",
+    "send_workflow": "Share workflow",
+    "checking": "Checking it. This can take half a minute.",
+    "error": "It wasn't shared. Your text is still here; try again.",
+    "help_skill": {
+      "name": {
+        "text": "A short name for the skill. We use the name in the SKILL.md if it has one.",
+        "example": "release-notes-writer"
+      },
+      "description": {
+        "text": "The job it does and when to use it.",
+        "example": "Turns merged pull requests into release notes, grouped by feature."
+      },
+      "app": {
+        "text": "The agent or app you use the skill with.",
+        "example": "claude code, cursor, codex"
+      },
+      "text": {
+        "text": "The instructions the agent reads. Leave out private names, addresses and keys.",
+        "example": "--- name: release-notes-writer … --- # Steps 1. List the merged pull requests …"
+      },
+      "file": {
+        "text": "Choose the SKILL.md on your computer to fill in the form.",
+        "example": "~/.claude/skills/release-notes/SKILL.md"
+      },
+      "url": {
+        "text": "Where the skill lives, if it is public somewhere.",
+        "example": "https://github.com/you/skills"
+      }
+    },
+    "help_workflow": {
+      "name": {
+        "text": "A short name that says what comes out of it.",
+        "example": "Daily sales report by email"
+      },
+      "description": {
+        "text": "What goes in and what comes out.",
+        "example": "Reads yesterday's orders from a sheet and emails a summary at 8 AM."
+      },
+      "app": {
+        "text": "The app the workflow runs in. Type “by hand” if there is none.",
+        "example": "n8n, comfyui, make.com"
+      },
+      "text": {
+        "text": "The steps in order, with the prompts you use, so someone else can build it again.",
+        "example": "1. Schedule: every day at 8. 2. Google Sheets: read yesterday's rows. 3. Claude: “Summarize these orders…”"
+      },
+      "file": {
+        "text": "Export the workflow from its app so people can import it.",
+        "example": "n8n: Download · ComfyUI: Export · Make: Export Blueprint"
+      },
+      "url": {
+        "text": "A page, repository or video about it.",
+        "example": "https://github.com/you/workflows"
+      }
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "intro": "What people here think about AI, what they tried and what they learned.",
+    "write_post": "Write a post",
+    "empty": "No posts yet. Write the first one.",
+    "emptyTag": "No posts with this tag.",
+    "tagged": "Posts tagged #{tag}.",
+    "allPosts": "See all posts",
+    "more": "Older posts",
+    "moreError": "Older posts didn't load. Check your connection, then try again.",
+    "loaded": "{count, plural, one {# more post} other {# more posts}} loaded",
+    "readMinutes": "{n} min read",
+    "tags": "Tags",
+    "writeTitle": "Write a post",
+    "editTitle": "Edit your post",
+    "writeIntro": "Share what you think about AI or what you learned from using it: a test you ran, a habit that helped, something that went wrong.",
+    "signIn": "Sign in to write",
+    "titleHelp": "Say what the reader will learn or what you argue.",
+    "titleExample": "Three weeks with an AI code reviewer: what I kept and what I turned off",
+    "body": "Your post",
+    "bodyHelp": "Write from your own experience: what you did, what happened, what you would do next time.",
+    "bodyExample": "I asked it to review 40 pull requests. It caught 6 real bugs, and 19 comments were noise …",
+    "bodyHint": "Markdown works: ## heading, **bold**, - list, > quote, `code`. Pictures aren't supported yet.",
+    "viewSwitch": "Write or preview",
+    "write": "Write",
+    "preview": "Preview",
+    "previewEmpty": "Nothing to preview yet.",
+    "placeholder": "What did you try, and what happened?",
+    "tagsHelp": "Topics that help people find your post. Press Enter or comma after each one.",
+    "tagsExample": "claude, coding, opinion",
+    "tagsHint": "Press Enter or comma after each tag. Up to {max}.",
+    "checkNote": "When you publish, Montakun's model reads it first. It holds back ads, spam and posts that aren't about AI. It doesn't judge your opinion.",
+    "publish": "Publish",
+    "save": "Save and publish",
+    "checking": "Reading your post. This can take half a minute.",
+    "err_title": "Write a title of at least {min} characters.",
+    "err_body": "Write at least {min} characters.",
+    "err_bodyLong": "Posts stop at {max} characters.",
+    "error": "Your post wasn't published. Your text is still here; try again.",
+    "tooMany": "You've sent many posts. Wait a while, then try again.",
+    "heldTitle": "Your post isn't public yet",
+    "heldNext": "Change it and publish again, or leave it: a moderator will read it.",
+    "keepEditing": "Edit the post",
+    "viewMine": "See the post",
+    "unchecked": "We couldn't check it just now. We'll try again within the hour, and it goes public if all is well.",
+    "heldByModerator": "A moderator will read it before it goes public.",
+    "takenDown": "A moderator took this post down.",
+    "notPublic": "Not public",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete this post?",
+    "deleteText": "It disappears from the blog and from your profile. You can't undo this.",
+    "deleteFailed": "It wasn't deleted. Try again.",
+    "queue_pending": "Waiting for review",
+    "queue_reported": "Reported",
+    "queue_hidden": "Taken down"
+  },
   "admin": {
     "title": "Admin",
     "queues": "Queues",
@@ -621,7 +799,8 @@
     "more": "More",
     "overview": "Overview",
     "systemActor": "System",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "articles": "Blog"
   },
   "adminOverview": {
     "users": "Members",
@@ -657,7 +836,8 @@
     "server": "Backend in use",
     "skillsListed": "Skills in the library",
     "banned": "Banned accounts",
-    "updated": "Updated at"
+    "updated": "Updated at",
+    "openArticles": "{count, plural, one {# blog post} other {# blog posts}} awaiting review"
   },
   "soon": {
     "title": "Coming soon.",
@@ -781,7 +961,7 @@
         "body": [
           "Google sign-in: when you sign in with Google we receive your email address, your name and your profile picture. We use only these basic details (Google's email and profile scopes). We do not get your Google password, contacts, Drive or anything else in your Google account.",
           "Your profile: a public handle (made from your name; you can change it), display name, bio, links, avatar and cover image, and your language choice.",
-          "What you post: prompts, the images and videos you upload as results, models and settings, skills, comments, likes, follows, reports and feedback you send us.",
+          "What you post: prompts, the images and videos you upload as results, models and settings, skills and workflows, blog posts, comments, likes, follows, reports and feedback you send us.",
           "Credit and try-runs: a record of every Credit you receive or spend, and the try-runs you start with their results.",
           "Technical data: session cookies that keep you signed in, a cookie for your language, and your IP address and browser details, which our hosting providers process to deliver pages, limit abuse and keep the service secure."
         ]
