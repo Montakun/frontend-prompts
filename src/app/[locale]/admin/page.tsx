@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminActions, AdminSettingsForm } from "@/components/admin-actions";
+import { AdminFeedback } from "@/components/admin-feedback";
 import { AdminOverview } from "@/components/admin-overview";
 import { PromptCard } from "@/components/prompt-card";
 import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
-import type { AdminQueueType } from "@/server/api-types";
+import { FEEDBACK_STATUSES, type AdminQueueType } from "@/server/api-types";
 import { promptNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export async function generateMetadata({
 }
 
 const QUEUES: AdminQueueType[] = ["reports", "flagged", "milestone"];
-type View = AdminQueueType | "overview" | "audit" | "settings";
+type View = AdminQueueType | "overview" | "feedback" | "audit" | "settings";
 
 /** Site overview and moderation desk (SRS screen 7, T-MO-03). Anyone but an admin gets a plain 404. */
 export default async function AdminPage({
@@ -41,7 +42,10 @@ export default async function AdminPage({
   const sp = await searchParams;
   const raw = one(sp.view);
   const view: View =
-    raw === "audit" || raw === "settings" || QUEUES.includes(raw as AdminQueueType)
+    raw === "feedback" ||
+    raw === "audit" ||
+    raw === "settings" ||
+    QUEUES.includes(raw as AdminQueueType)
       ? (raw as View)
       : "overview";
   const cursor = one(sp.cursor);
@@ -51,16 +55,19 @@ export default async function AdminPage({
     getTranslations("status"),
     getFormatter(),
   ]);
-  const queue =
-    view !== "overview" && view !== "audit" && view !== "settings"
-      ? await backend.adminQueue(view, cursor)
-      : null;
+  const queue = QUEUES.includes(view as AdminQueueType)
+    ? await backend.adminQueue(view as AdminQueueType, cursor)
+    : null;
+  const status = FEEDBACK_STATUSES.find((s) => s === one(sp.status)) ?? "new";
+  const feedback = view === "feedback" ? await backend.adminFeedback(status, cursor) : null;
   const overview = view === "overview" ? await backend.adminOverview() : null;
   const audit = view === "audit" ? await backend.adminAudit(cursor) : null;
   const settings = view === "settings" ? await backend.adminSettings() : null;
+  const nextCursor = (queue ?? feedback ?? audit)?.nextCursor;
   const tabs: { key: View; label: string }[] = [
     { key: "overview", label: t("overview") },
     ...QUEUES.map((q) => ({ key: q, label: t(q) })),
+    { key: "feedback", label: t("feedback") },
     { key: "audit", label: t("audit") },
     { key: "settings", label: t("settings") },
   ];
@@ -125,6 +132,8 @@ export default async function AdminPage({
           </ol>
         )
       ) : null}
+
+      {feedback ? <AdminFeedback data={feedback} status={status} /> : null}
 
       {audit ? (
         <div className="mt-6">
@@ -191,11 +200,11 @@ export default async function AdminPage({
         </div>
       ) : null}
 
-      {(queue?.nextCursor ?? audit?.nextCursor) ? (
+      {nextCursor ? (
         <Link
           href={{
             pathname: "/admin",
-            query: { view, cursor: queue?.nextCursor ?? audit?.nextCursor },
+            query: { view, ...(feedback ? { status } : {}), cursor: nextCursor },
           }}
           className={buttonClass("vien", "mt-6")}
         >
