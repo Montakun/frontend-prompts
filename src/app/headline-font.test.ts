@@ -8,6 +8,6 @@ it("the headline font has every letter of the headline", () => {
   const has = new Set(
     [...css.matchAll(/U\+([0-9A-F]{4})/g)].map((m) => String.fromCodePoint(parseInt(m[1]!, 16))),
   );
-  const letters = [...(en.hero.title + vi.hero.title).replace(/<[^>]+>/g, "")];
+  const letters = (en.hero.title + vi.hero.title).split(/<\/?em>/).flatMap((part) => [...part]);
   expect(letters.filter((c) => !has.has(c))).toEqual([]);
 });
