@@ -4,6 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { type ComponentProps, Suspense } from "react";
 import { FeedControls, filtersFor } from "@/components/feed-controls";
 import { FeedGrid } from "@/components/feed-grid";
+import { SearchTips } from "@/components/search-tips";
+import { promptNumber } from "@/lib/format";
+import { numberIn } from "@/lib/search-number";
 import { FeedSkeleton } from "@/components/page-skeleton";
 import { queryString } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
@@ -34,11 +37,13 @@ export default async function SearchPage({
   const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
   const page = f.q ? backend.feed(query).catch((): FeedPage | null => null) : null;
   const models = backend.models();
-  const [viewer, t, tn, tf] = await Promise.all([
+  const number = numberIn(f.q ?? "");
+  const [viewer, t, tn, tf, latestSerial] = await Promise.all([
     viewerP,
     getTranslations("search"),
     getTranslations("nav"),
     getTranslations("feed"),
+    backend.latestSerial(),
   ]);
 
   return (
@@ -65,7 +70,10 @@ export default async function SearchPage({
         </label>
         <button className={buttonClass("muc")}>{t("submit")}</button>
       </form>
-      <p className="text-ink-muted mt-3 text-sm">{t("prompt")}</p>
+      <p className="text-ink-muted mt-3 max-w-[720px] text-sm">
+        {t("prompt", { number: promptNumber(latestSerial || 1) })}
+      </p>
+      {f.q ? null : <SearchTips latestSerial={latestSerial} className="mt-6 max-w-[480px]" />}
       {f.q ? (
         <>
           <div className="border-ink mt-8 border-b pb-6">
@@ -82,7 +90,11 @@ export default async function SearchPage({
               page={page}
               endpoint={`/prompts${queryString(query)}`}
               signedIn={Boolean(viewer)}
-              emptyText={tf("none", { q: f.q })}
+              emptyText={
+                number === null
+                  ? tf("none", { q: f.q })
+                  : tf("noneNumber", { number: promptNumber(number) })
+              }
               endText={null}
             />
           </Suspense>

@@ -826,7 +826,7 @@
     pointer-events: none;
   }
   /* The menus and the search of the header open inside it: the effect goes behind the header. */
-  body:has([data-ledge="header"] [aria-expanded="true"]) .festive-canvas {
+  body:has([data-ledge="header"] :is([aria-expanded="true"], [data-open])) .festive-canvas {
     z-index: 19;
   }
   .festive-skip {

@@ -30,7 +30,7 @@
     "leaderboard": "Leaderboard",
     "skills": "Skills",
     "search": "Search prompts",
-    "searchPlaceholder": "Search by subject, model or author",
+    "searchPlaceholder": "Words or #600",
     "post": "Share your prompt",
     "language": "Language",
     "signIn": "Sign in",
@@ -87,6 +87,7 @@
     "nextSerial": "It will be prompt {serial}.",
     "end": "You've seen every prompt this week. New picks arrive on Monday.",
     "none": "No prompts match “{q}”. Try fewer words or another model.",
+    "noneNumber": "There is no public prompt {number}. Check the number, or search by a word.",
     "noneFiltered": "No prompts with these filters yet. Try another kind or model.",
     "followingEmpty": "Nobody you follow has shared a prompt yet. Follow creators from their profile.",
     "more": "Load more prompts",
@@ -355,8 +356,16 @@
   "search": {
     "title": "Search prompts",
     "submit": "Search",
-    "prompt": "Search titles, prompts, tags and authors, or type a number such as #476. Accents are optional: “pho” finds “phở”.",
+    "prompt": "Search titles, prompts, tags and authors. Every prompt has a number: type {number} to find that one. Accents are optional: “pho” finds “phở”.",
     "results": "{count, plural, one {# prompt} other {# prompts}} for “{q}”"
+  },
+  "searchTips": {
+    "label": "What you can search for",
+    "number": "A prompt number finds that one",
+    "subjectExample": "portrait",
+    "subject": "A subject, with or without accents",
+    "model": "A model or an author",
+    "open": "Find prompt {number}"
   },
   "skills": {
     "title": "Skills",
@@ -1170,7 +1179,7 @@
     "filters_title": "Pick what you want to make",
     "filters_text": "Images, videos, apps or agents. Choose one and the page shows only that kind.",
     "search_title": "Know what you're after?",
-    "search_text": "Search by subject, model or author. A plain word like \"portrait\" works well.",
+    "search_text": "Search by subject, model or author. Every prompt also has a number, so typing #600 takes you to prompt 600.",
     "skills_title": "Skills do more than one prompt",
     "skills_text": "A skill teaches your AI a whole way of working. Browse them here and see which prompts use each one.",
     "menu_title": "The rest is in this menu",
