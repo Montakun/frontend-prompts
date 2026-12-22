@@ -61,6 +61,7 @@ describe("festiveOn", () => {
 describe("yearOf", () => {
   it("names the year being welcomed", () => {
     expect(yearOf("2027-02-06")).toEqual({ year: "2027", lunarYear: "Đinh Mùi", animal: "Goat" });
+    expect(yearOf("2027-02-06", "en").lunarYear).toBe("Goat");
     expect(yearOf("2026-12-31").year).toBe("2027");
     expect(yearOf("2028-01-26")).toMatchObject({ lunarYear: "Mậu Thân", animal: "Monkey" });
   });

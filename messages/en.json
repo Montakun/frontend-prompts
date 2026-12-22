@@ -969,7 +969,7 @@
     "greeting_noel": "Merry Christmas!",
     "greeting_nammoi": "Happy New Year {year}!",
     "greeting_tao": "The Kitchen God is off to heaven!",
-    "greeting_tet": "Happy Lunar New Year of the {animal}!",
+    "greeting_tet": "Happy Lunar New Year of the {lunarYear}!",
     "greeting_xuan": "Spring is here!",
     "greeting_phunu": "Happy Women’s Day!",
     "greeting_gioto": "Remembering the Hùng Kings today.",

@@ -118,9 +118,13 @@ const BRANCHES = [
   ["Mùi", "Goat"],
 ] as const;
 
-/** Values for the greetings: the year being welcomed, its Vietnamese name and its animal. */
-export function yearOf(day: string) {
+/** The year being welcomed: its number, its animal, and its name for the greeting of Tết. */
+export function yearOf(day: string, locale = "vi") {
   const year = Number(day.slice(0, 4)) + (day.slice(5) >= "12-31" ? 1 : 0);
   const [branch, animal] = BRANCHES[year % 12] ?? BRANCHES[0];
-  return { year: String(year), lunarYear: `${STEMS[year % 10] ?? ""} ${branch}`, animal };
+  return {
+    year: String(year),
+    lunarYear: locale === "vi" ? `${STEMS[year % 10] ?? ""} ${branch}` : animal,
+    animal,
+  };
 }

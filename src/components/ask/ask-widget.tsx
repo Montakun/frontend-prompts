@@ -1,7 +1,7 @@
 "use client";
 
 import { cx } from "@montakun/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
 import { yearOf } from "@/lib/festive/calendar";
@@ -19,6 +19,7 @@ import { useHop } from "./use-hop";
 export function AskWidget({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("ask");
   const tf = useTranslations("festive");
+  const locale = useLocale();
   const pathname = usePathname();
   const launcher = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -42,7 +43,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
       <div className={cx("ask-launcher", pathname === "/me/credits" && "is-raised")} hidden={open}>
         {seen ? null : (
           <span className={cx("ask-invite", festive && "is-festive")} aria-hidden>
-            {festive ? tf(`greeting_${festive}`, yearOf(festiveDay(festive))) : t("invite")}
+            {festive ? tf(`greeting_${festive}`, yearOf(festiveDay(festive), locale)) : t("invite")}
           </span>
         )}
         <button
