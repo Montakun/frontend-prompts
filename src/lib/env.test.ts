@@ -13,6 +13,10 @@ describe("parseEnv", () => {
     expect(env.NEXT_PUBLIC_SUPABASE_URL).toBeUndefined();
     expect(env.BACKEND_URL).toBe("http://localhost:4000");
   });
+  it("treats the placeholder `vercel pull` writes for a sensitive value as unset", () => {
+    expect(parseEnv({ EDGE_SECRET: "[SENSITIVE]" }).EDGE_SECRET).toBeUndefined();
+    expect(() => parseEnv({ EDGE_SECRET: "too short" })).toThrow();
+  });
   it("still rejects a malformed or non-http(s) backend URL", () => {
     expect(() => parseEnv({ BACKEND_URL: "not a url" })).toThrow();
     expect(() => parseEnv({ BACKEND_URL: "backend:4000" })).toThrow();

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Christmas on the home page (2026-12-22). The clock is fixed, so this passes all year.
+// Christmas on every page (2026-12-22). The clock is fixed, so this passes all year.
 const CHRISTMAS_EVE = new Date("2026-12-24T05:00:00Z");
 const canvas = "festive-canvas";
 
@@ -21,16 +21,17 @@ test("T-FE-01 the opening plays once a day and a click skips it", async ({ page 
   await expect(skip).toBeHidden();
 });
 
-test("T-FE-02 effects stay off once turned off, and other pages have none", async ({ page }) => {
+test("T-FE-02 effects stay off once turned off, on every page", async ({ page }) => {
   await page.clock.setFixedTime(CHRISTMAS_EVE);
-  await page.goto("/en/leaderboard");
-  await expect(page.locator("html")).not.toHaveAttribute("data-festive");
   await page.goto("/en");
   await expect(page.getByTestId(canvas)).toBeVisible();
   // The button moves with the feed that loads under it: press it, do not aim at it.
   await page.getByRole("contentinfo").getByText("Turn effects off").dispatchEvent("click");
   await expect(page.getByTestId(canvas)).toBeHidden();
   await page.reload();
+  await expect(page.getByRole("contentinfo").getByText("Turn effects on")).toBeAttached();
+  await expect(page.getByTestId(canvas)).toBeHidden();
+  await page.goto("/en/leaderboard");
   await expect(page.getByRole("contentinfo").getByText("Turn effects on")).toBeAttached();
   await expect(page.getByTestId(canvas)).toBeHidden();
 });
@@ -74,4 +75,19 @@ test("T-FE-05 an open header menu lies above the effect", async ({ page }) => {
   await page.locator(`${header} [aria-expanded="false"]:visible`).last().click();
   await expect(page.locator(`${header} [aria-expanded="true"]`)).toBeVisible();
   expect(await layer(".festive-canvas")).toBeLessThan(await layer(header));
+});
+
+test("T-FE-06 other pages have the effect too, and forms open without the opening", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(CHRISTMAS_EVE);
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  await page.goto("/en/feedback");
+  await expect(page.locator("html")).toHaveAttribute("data-festive", "noel");
+  await expect(page.getByTestId(canvas)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(skip).toBeHidden();
+
+  await page.goto("/en/leaderboard");
+  await expect(skip).toBeVisible();
 });

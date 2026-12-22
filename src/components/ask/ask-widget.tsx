@@ -28,7 +28,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
   const still = useMediaQuery("(prefers-reduced-motion: reduce)");
   const today = useFestiveToday();
   const effectsOff = useEffectsOff();
-  const festive = pathname === "/" && !effectsOff ? today : null;
+  const festive = effectsOff ? null : today;
   const hop = useHop(!open && !hover && !still);
 
   // The button is hidden while the window is open, so it can take the focus back only now.
@@ -42,7 +42,11 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
     <>
       <div className={cx("ask-launcher", pathname === "/me/credits" && "is-raised")} hidden={open}>
         {seen ? null : (
-          <span className={cx("ask-invite", festive && "is-festive")} aria-hidden>
+          // On phones the greeting shows on the home page only: elsewhere it would cover the text.
+          <span
+            className={cx("ask-invite", festive && pathname === "/" && "is-festive")}
+            aria-hidden
+          >
             {festive ? tf(`greeting_${festive}`, yearOf(festiveDay(festive), locale)) : t("invite")}
           </span>
         )}

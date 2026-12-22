@@ -60,7 +60,7 @@ export function startScene(
     s = clamp(Math.min(w / 1000, h / 640) * (phone ? 1.55 : 1), 0.5, 1.15);
   };
 
-  /** The header, the ticker and the pictures in view. Read once a second: the feed grows. */
+  /** The header, the ticker, the pictures in view and the line above the footer. Read once a second: the feed grows. */
   const findLedges = () => {
     const visible = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
