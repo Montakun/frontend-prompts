@@ -1,9 +1,8 @@
 import { buttonClass, SearchIcon } from "@montaku/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { SkillList } from "@/components/skill-list";
-import { Link } from "@/i18n/navigation";
-import { one } from "@/lib/query";
+import { SkillResults } from "@/components/skill-results";
+import { one, queryString } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
 import { backend } from "@/server/backend";
 import { SKILL_SORTS, SKILL_TYPES, type SkillSort, type SkillType } from "@/server/api-types";
@@ -33,10 +32,10 @@ export default async function SkillsPage({
   const type = SKILL_TYPES.includes(typeRaw as SkillType) ? (typeRaw as SkillType) : undefined;
   const sortRaw = one(sp.sort);
   const sort = SKILL_SORTS.includes(sortRaw as SkillSort) ? (sortRaw as SkillSort) : undefined;
-  const cursor = one(sp.cursor);
+  const endpoint = `/skills${queryString({ q, type, sort })}`;
   const [t, page] = await Promise.all([
     getTranslations("skills"),
-    backend.skills({ q, type, sort, cursor }).catch(() => ({ items: [], nextCursor: null })),
+    backend.skills({ q, type, sort }).catch(() => ({ items: [], nextCursor: null })),
   ]);
 
   return (
@@ -92,27 +91,11 @@ export default async function SkillsPage({
       </form>
       <div className="mt-8">
         {page.items.length ? (
-          <SkillList items={page.items} />
+          <SkillResults key={endpoint} initial={page} endpoint={endpoint} />
         ) : (
           <p className="brush text-ink-muted py-10 text-[28px]">{t("empty")}</p>
         )}
       </div>
-      {page.nextCursor ? (
-        <Link
-          href={{
-            pathname: "/skills",
-            query: {
-              ...(q ? { q } : {}),
-              ...(type ? { type } : {}),
-              ...(sort ? { sort } : {}),
-              cursor: page.nextCursor,
-            },
-          }}
-          className={buttonClass("vien", "mt-6")}
-        >
-          {t("more")}
-        </Link>
-      ) : null}
     </section>
   );
 }
