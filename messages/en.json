@@ -925,5 +925,11 @@
     "invite": "What do you want to make? Ask me.",
     "name": "Mộc",
     "resets": "Free answers come back at midnight, Vietnam time."
+  },
+  "festive": {
+    "skip": "Skip",
+    "turnOff": "Turn effects off",
+    "turnOn": "Turn effects on",
+    "greeting_noel": "Merry Christmas!"
   }
 }

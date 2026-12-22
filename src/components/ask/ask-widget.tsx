@@ -4,6 +4,7 @@ import { cx } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
+import { useEffectsOff, useFestiveToday } from "@/lib/festive/store";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { AskWindow } from "./ask-window";
 import { Moc } from "./moc";
@@ -16,12 +17,16 @@ import { useHop } from "./use-hop";
  */
 export function AskWidget({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("ask");
+  const tf = useTranslations("festive");
   const pathname = usePathname();
   const launcher = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   const [hover, setHover] = useState(false);
   const still = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const today = useFestiveToday();
+  const effectsOff = useEffectsOff();
+  const festive = pathname === "/" && !effectsOff ? today : null;
   const hop = useHop(!open && !hover && !still);
 
   // The button is hidden while the window is open, so it can take the focus back only now.
@@ -35,8 +40,8 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
     <>
       <div className={cx("ask-launcher", pathname === "/me/credits" && "is-raised")} hidden={open}>
         {seen ? null : (
-          <span className="ask-invite" aria-hidden>
-            {t("invite")}
+          <span className={cx("ask-invite", festive && "is-festive")} aria-hidden>
+            {festive ? tf(`greeting_${festive}`) : t("invite")}
           </span>
         )}
         <button
@@ -52,7 +57,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
           onPointerEnter={(e) => setHover(e.pointerType === "mouse")}
           onPointerLeave={() => setHover(false)}
         >
-          <Moc pose={hover ? "wave" : hop} />
+          <Moc pose={hover ? "wave" : hop} costume={festive} />
         </button>
       </div>
       <AskWindow open={open} onClose={() => setOpen(false)} signedIn={signedIn} />

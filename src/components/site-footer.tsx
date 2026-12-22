@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
+import { FestiveToggle } from "./festive/festive-toggle";
 import { LanguageSwitch } from "./language-switch";
 
 export async function SiteFooter() {
@@ -19,6 +20,7 @@ export async function SiteFooter() {
         <Link href="/terms" className="hover:text-ink underline-offset-2 hover:underline">
           {t("terms")}
         </Link>
+        <FestiveToggle className="hover:text-ink cursor-pointer tracking-[inherit] underline-offset-2 hover:underline" />
       </nav>
     </footer>
   );

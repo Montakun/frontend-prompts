@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { FestiveId } from "@/lib/festive/calendar";
 
 /**
  * Mộc, the assistant (approved 2026-12-20): the red seal of the logo with a conical hat.
@@ -111,7 +112,48 @@ const POSES: Record<MocPose, Pose> = {
   sit: { arms: "sit", legs: "sit", eyes: "open", mouth: "smile", shadow: 0 },
 };
 
-export function Moc({ pose = "idle", className }: { pose?: MocPose; className?: string }) {
+const CONICAL_HAT = (
+  <>
+    <path
+      d="M60 12Q63 12 65 15L105 50Q109 55 102 56Q60 64 18 56Q11 55 15 50L55 15Q57 12 60 12Z"
+      fill="var(--color-paper-deep)"
+      stroke={INK}
+      strokeWidth="3"
+    />
+    <path
+      d="M45 25.5Q60 30 75 25.5M32 38Q60 46 88 38"
+      stroke={INK}
+      strokeOpacity=".45"
+      strokeWidth="1.6"
+    />
+  </>
+);
+/** What replaces the conical hat on festive days. */
+const COSTUMES: Record<FestiveId, ReactNode> = {
+  noel: (
+    <g stroke={INK} strokeWidth="3">
+      <path
+        d="M24 50C24 22 48 2 74 8C92 12 108 22 112 40C100 28 94 34 96 50Z"
+        fill="var(--color-son)"
+      />
+      <path
+        d="M20 44C40 36 80 36 100 44C106 50 104 58 98 58C76 52 44 52 22 58C16 56 16 48 20 44Z"
+        fill={LIGHT}
+      />
+      <circle cx="112" cy="43" r="9" fill={LIGHT} />
+    </g>
+  ),
+};
+
+export function Moc({
+  pose = "idle",
+  costume,
+  className,
+}: {
+  pose?: MocPose;
+  costume?: FestiveId | null;
+  className?: string;
+}) {
   const p = POSES[pose];
   const limb = { stroke: INK, strokeWidth: 5 };
   const rightArm = <path d={ARMS[p.arms][1]} {...limb} />;
@@ -148,18 +190,7 @@ export function Moc({ pose = "idle", className }: { pose?: MocPose; className?: 
           {EYES[p.eyes]}
           {MOUTHS[p.mouth]}
           {p.arms === "think" ? rightArm : null}
-          <path
-            d="M60 12Q63 12 65 15L105 50Q109 55 102 56Q60 64 18 56Q11 55 15 50L55 15Q57 12 60 12Z"
-            fill="var(--color-paper-deep)"
-            stroke={INK}
-            strokeWidth="3"
-          />
-          <path
-            d="M45 25.5Q60 30 75 25.5M32 38Q60 46 88 38"
-            stroke={INK}
-            strokeOpacity=".45"
-            strokeWidth="1.6"
-          />
+          {costume ? COSTUMES[costume] : CONICAL_HAT}
         </g>
       </g>
     </svg>

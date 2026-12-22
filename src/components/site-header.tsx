@@ -39,7 +39,10 @@ export async function SiteHeader({
   const credit = viewer ? format.number(viewer.credit.available) : "";
   const authMode = health?.auth ?? "supabase";
   return (
-    <header className="border-rule sticky top-0 z-20 border-b bg-[color-mix(in_srgb,var(--color-paper)_94%,transparent)]">
+    <header
+      data-ledge="header"
+      className="border-rule sticky top-0 z-20 border-b bg-[color-mix(in_srgb,var(--color-paper)_94%,transparent)]"
+    >
       <div className="wrap flex h-[60px] items-center gap-2 md:h-[72px] lg:gap-7">
         <Link href="/" aria-label={t("home")} className="shrink-0 no-underline">
           <Lockup
