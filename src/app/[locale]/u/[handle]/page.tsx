@@ -4,6 +4,8 @@ import Image from "next/image";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ArticleResults } from "@/components/article-results";
+import { CheckReasons } from "@/components/check-reasons";
 import { FeedGrid } from "@/components/feed-grid";
 import { FollowButton } from "@/components/follow-button";
 import { optimizable } from "@/components/format";
@@ -46,17 +48,30 @@ export default async function ProfilePage({
   if (!profile) notFound();
   const isOwner = viewer?.id === profile.id;
   const tabRaw = one((await searchParams).tab);
-  const tab = tabRaw === "skills" ? "skills" : tabRaw === "saved" && isOwner ? "saved" : "prompts";
+  const tab =
+    tabRaw === "skills" || tabRaw === "blog"
+      ? tabRaw
+      : tabRaw === "saved" && isOwner
+        ? "saved"
+        : "prompts";
+  const articlesEndpoint = `/articles?author=${encodeURIComponent(profile.handle)}`;
 
-  const [t, format, health, drafts, pending, prompts, skills] = await Promise.all([
-    getTranslations("profile"),
-    getFormatter(),
-    isOwner ? getHealth() : null,
-    isOwner ? backend.myPrompts("draft").catch(() => null) : null,
-    isOwner ? backend.myPrompts("pending_review").catch(() => null) : null,
-    tab === "skills" ? null : backend.userPrompts(profile.handle, tab).catch(() => null),
-    tab === "skills" ? backend.userSkills(profile.handle).catch(() => null) : null,
-  ]);
+  const [t, tb, ts, format, health, drafts, pending, prompts, skills, articles, waiting] =
+    await Promise.all([
+      getTranslations("profile"),
+      getTranslations("blog"),
+      getTranslations("status"),
+      getFormatter(),
+      isOwner ? getHealth() : null,
+      isOwner ? backend.myPrompts("draft").catch(() => null) : null,
+      isOwner ? backend.myPrompts("pending_review").catch(() => null) : null,
+      tab === "skills" || tab === "blog"
+        ? null
+        : backend.userPrompts(profile.handle, tab).catch(() => null),
+      tab === "skills" ? backend.userSkills(profile.handle).catch(() => null) : null,
+      tab === "blog" ? backend.articles({ author: profile.handle }).catch(() => null) : null,
+      tab === "blog" && isOwner ? backend.waitingArticles().catch(() => null) : null,
+    ]);
   const enc = encodeURIComponent(profile.handle);
 
   const stats = [
@@ -68,6 +83,7 @@ export default async function ProfilePage({
     { key: "prompts", label: t("tabPrompts") },
     ...(isOwner ? [{ key: "saved", label: t("tabSaved") }] : []),
     { key: "skills", label: t("tabSkills") },
+    { key: "blog", label: t("tabBlog") },
   ];
 
   return (
@@ -247,6 +263,46 @@ export default async function ProfilePage({
           ) : (
             <p className="text-ink-muted py-12">{t("skillsEmpty")}</p>
           )
+        ) : tab === "blog" ? (
+          <div className="mt-6">
+            {waiting?.items.length ? (
+              <section className="mb-10 max-w-[760px]">
+                <h2 className="font-semibold">{tb("notPublic")}</h2>
+                <ul className="mt-2">
+                  {waiting.items.map((a) => (
+                    <li key={a.id} className="border-rule border-t py-4">
+                      <p>
+                        <Link
+                          href={`/blog/${a.slug}`}
+                          className="font-semibold underline underline-offset-4"
+                        >
+                          {a.title}
+                        </Link>{" "}
+                        <span className="text-ink-muted text-sm">{ts(a.status)}</span>
+                      </p>
+                      <div className="mt-1 text-sm">
+                        {a.status === "pending_review" ? (
+                          <CheckReasons check={a.check} />
+                        ) : (
+                          <p>{tb("takenDown")}</p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {articles?.items.length ? (
+              <ArticleResults initial={articles} endpoint={articlesEndpoint} byline={false} />
+            ) : (
+              <p className="text-ink-muted py-6">{t("blogEmpty")}</p>
+            )}
+            {isOwner ? (
+              <Link href="/post/blog" className={buttonClass("vien", "mt-6")}>
+                {tb("write_post")}
+              </Link>
+            ) : null}
+          </div>
         ) : prompts && prompts.items.length === 0 && tab === "prompts" ? (
           <p className="brush max-w-[26ch] py-14 text-[30px]">
             {isOwner ? t("empty") : t("emptyOther", { name: profile.displayName })}

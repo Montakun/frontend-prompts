@@ -15,7 +15,12 @@
     "profileDescription": "{count} prompt đã chia sẻ trên Montakun Prompts.",
     "privacy": "Chính sách quyền riêng tư",
     "terms": "Điều khoản sử dụng",
-    "feedback": "Góp ý"
+    "feedback": "Góp ý",
+    "postSkill": "Chia sẻ skill",
+    "postWorkflow": "Chia sẻ workflow",
+    "postBlog": "Viết bài",
+    "blog": "Blog",
+    "blogDescription": "Mọi người trên Montakun viết về việc dùng AI: đã thử gì, điều gì hiệu quả, điều gì không."
   },
   "nav": {
     "loadingPage": "Đang tải trang…",
@@ -43,7 +48,8 @@
     "credit": "Credit của bạn",
     "creditLink": "Credit của bạn: {count}",
     "menu": "Menu",
-    "closeSearch": "Đóng tìm kiếm"
+    "closeSearch": "Đóng tìm kiếm",
+    "blog": "Blog"
   },
   "hero": {
     "title": "Prompt có kết quả <em>thật.</em>",
@@ -205,7 +211,11 @@
     "already": "Bạn đã báo cáo prompt này rồi.",
     "error": "Báo cáo chưa gửi được. Thử lại nhé.",
     "slowDown": "Bạn vừa gửi nhiều báo cáo. Đợi một lúc rồi thử lại nhé.",
-    "signIn": "Đăng nhập để báo cáo"
+    "signIn": "Đăng nhập để báo cáo",
+    "openArticle": "Báo cáo bài viết này",
+    "titleArticle": "Báo cáo bài viết",
+    "introArticle": "Cho người kiểm duyệt biết có gì không ổn. Ba báo cáo từ ba người khác nhau sẽ tạm ẩn bài cho tới khi có người xem.",
+    "alreadyArticle": "Bạn đã báo cáo bài viết này rồi."
   },
   "nudge": {
     "question": "Xem bằng Tiếng Việt?",
@@ -298,7 +308,9 @@
     "draftsCount": "{count} bản nháp đang chờ",
     "pendingReview": "{count} prompt đang chờ duyệt",
     "links": "Liên kết",
-    "avatarOf": "Ảnh đại diện của {name}"
+    "avatarOf": "Ảnh đại diện của {name}",
+    "tabBlog": "Blog",
+    "blogEmpty": "Chưa có bài viết nào."
   },
   "settings": {
     "title": "Cài đặt",
@@ -346,7 +358,7 @@
     "searchPlaceholder": "ComfyUI, LoRA, agent…",
     "type": "Loại",
     "anyType": "Mọi loại",
-    "type_comfyui_workflow": "Workflow ComfyUI",
+    "type_comfyui_workflow": "Workflow",
     "type_skill_md": "SKILL.md",
     "type_lora": "LoRA",
     "type_tool": "Công cụ / tiện ích",
@@ -375,7 +387,9 @@
     "license": "Giấy phép: {name}",
     "authorLink": "{name} trên {host}",
     "sharedOn": "Chia sẻ trên Montakun",
-    "promptCount": "{count, plural, =0 {chưa có} other {# prompt}}"
+    "promptCount": "{count, plural, =0 {chưa có} other {# prompt}}",
+    "share": "Chia sẻ skill",
+    "shareWorkflow": "Chia sẻ workflow"
   },
   "leaderboard": {
     "title": "Bảng xếp hạng",
@@ -404,7 +418,8 @@
     "someone": "Một người",
     "aTicket": "một prompt",
     "signIn": "Đăng nhập để xem thông báo",
-    "noChange": "không thay đổi"
+    "noChange": "không thay đổi",
+    "report_result_article": "Người kiểm duyệt đã xem bài viết bạn báo cáo: {result}."
   },
   "post": {
     "title": "Chia sẻ prompt",
@@ -577,6 +592,169 @@
       }
     }
   },
+  "share": {
+    "tabs": "Bạn muốn chia sẻ gì",
+    "tab_prompt": "Prompt",
+    "tab_skill": "Skill",
+    "tab_workflow": "Workflow",
+    "tab_blog": "Bài viết",
+    "title_skill": "Chia sẻ skill",
+    "title_workflow": "Chia sẻ workflow",
+    "intro_skill": "Skill là một file SKILL.md: bản hướng dẫn dạy AI agent làm tốt một việc. Chia sẻ skill bạn đang dùng nhé.",
+    "intro_workflow": "Chuỗi bước để xong một việc, chạy trong n8n, ComfyUI, Make hoặc làm tay. Giải thích sao cho người khác làm lại được.",
+    "signIn": "Đăng nhập để chia sẻ",
+    "name": "Tên",
+    "description": "Dùng để làm gì",
+    "descriptionHint": "Một hai câu. Mọi người đọc đoạn này trong danh sách skill.",
+    "app_skill": "Dùng với",
+    "app_workflow": "Chạy trong",
+    "appHint_skill": "Chọn gợi ý hoặc tự gõ, ví dụ claude code",
+    "appHint_workflow": "Chọn gợi ý hoặc tự gõ, ví dụ n8n",
+    "apps": "Ứng dụng",
+    "text_skill": "SKILL.md",
+    "text_workflow": "Cách hoạt động",
+    "textHint_skill": "Dán cả file, gồm cả phần đầu giữa hai dòng ---. Nội dung được hiển thị nguyên văn.",
+    "textHint_workflow": "Ghi rõ điều gì khởi động nó, từng bước làm gì và cần chuẩn bị gì trước.",
+    "file_skill": "Lấy từ file có sẵn",
+    "file_workflow": "File workflow",
+    "choose_skill": "Chọn file SKILL.md",
+    "choose_workflow": "Chọn file .json",
+    "fileHint_skill": "Nội dung được chép vào các ô bên dưới. File của bạn không bị tải lên.",
+    "fileHint_workflow": "File .json xuất từ ứng dụng, tối đa 2 MB. Nhớ xoá mật khẩu và API key trước.",
+    "fileRead": "Đã điền sẵn từ {name}. Bạn kiểm tra lại trước khi chia sẻ nhé.",
+    "fileFailed": "{name} chưa tải lên được. Thử lại nhé.",
+    "url": "Liên kết",
+    "err_name": "Đặt tên dài ít nhất 2 ký tự.",
+    "err_description": "Mô tả công dụng, ít nhất 10 ký tự.",
+    "err_app": "Ghi ứng dụng dùng với nó.",
+    "err_text_skill": "Dán nội dung SKILL.md, ít nhất 30 ký tự.",
+    "err_text_workflow": "Mô tả các bước, ít nhất 30 ký tự.",
+    "err_textTooLong": "Nội dung tối đa 20.000 ký tự.",
+    "err_url": "Dùng liên kết đầy đủ, bắt đầu bằng https://.",
+    "refused_file_unknown": "File chưa tới nơi. Bạn chọn lại nhé.",
+    "refused_file_type": "Chọn file .json.",
+    "refused_file_size": "File lớn hơn 2 MB.",
+    "refused_file_json": "File này không phải JSON hợp lệ. Bạn xuất lại từ ứng dụng nhé.",
+    "refused_secret": "Nội dung có mật khẩu hoặc API key. Bạn xoá đi rồi chia sẻ lại nhé.",
+    "tagsHelp": "Từ khoá giúp người khác tìm thấy. Nhấn Enter hoặc dấu phẩy sau mỗi thẻ.",
+    "tagsExample_skill": "viết lách, pdf, review code",
+    "tagsExample_workflow": "email, n8n, tự động hoá",
+    "checkNote": "Khi bạn chia sẻ, model của Montakun đọc trước. Nếu có gì chưa ổn, người kiểm duyệt sẽ xem rồi mới cho hiển thị.",
+    "send_skill": "Chia sẻ skill",
+    "send_workflow": "Chia sẻ workflow",
+    "checking": "Đang kiểm tra, có thể mất nửa phút.",
+    "error": "Chưa chia sẻ được. Nội dung vẫn còn đây, bạn thử lại nhé.",
+    "help_skill": {
+      "name": {
+        "text": "Tên ngắn của skill. Nếu SKILL.md có sẵn tên thì tên đó được điền vào.",
+        "example": "release-notes-writer"
+      },
+      "description": {
+        "text": "Skill làm việc gì và nên dùng khi nào.",
+        "example": "Gom các pull request đã merge thành ghi chú phát hành, chia theo tính năng."
+      },
+      "app": {
+        "text": "Agent hoặc ứng dụng bạn dùng cùng skill này.",
+        "example": "claude code, cursor, codex"
+      },
+      "text": {
+        "text": "Phần hướng dẫn mà agent sẽ đọc. Bỏ tên riêng, địa chỉ và key ra trước nhé.",
+        "example": "--- name: release-notes-writer … --- # Các bước 1. Liệt kê pull request đã merge …"
+      },
+      "file": {
+        "text": "Chọn file SKILL.md trên máy để điền sẵn các ô.",
+        "example": "~/.claude/skills/release-notes/SKILL.md"
+      },
+      "url": {
+        "text": "Nơi đang đăng skill, nếu đã công khai ở đâu đó.",
+        "example": "https://github.com/ban/skills"
+      }
+    },
+    "help_workflow": {
+      "name": {
+        "text": "Tên ngắn cho biết kết quả là gì.",
+        "example": "Báo cáo doanh số gửi email mỗi sáng"
+      },
+      "description": {
+        "text": "Đưa gì vào và nhận được gì.",
+        "example": "Đọc đơn hàng hôm qua trong bảng tính rồi gửi bản tóm tắt lúc 8 giờ sáng."
+      },
+      "app": {
+        "text": "Ứng dụng chạy workflow. Nếu không có thì gõ “làm tay”.",
+        "example": "n8n, comfyui, make.com"
+      },
+      "text": {
+        "text": "Các bước theo thứ tự, kèm prompt bạn dùng, để người khác dựng lại được.",
+        "example": "1. Hẹn giờ: 8 giờ mỗi ngày. 2. Google Sheets: đọc các dòng hôm qua. 3. Claude: “Tóm tắt các đơn hàng này…”"
+      },
+      "file": {
+        "text": "Xuất workflow từ ứng dụng để người khác nhập vào dùng ngay.",
+        "example": "n8n: Download · ComfyUI: Export · Make: Export Blueprint"
+      },
+      "url": {
+        "text": "Trang web, kho mã hoặc video nói về nó.",
+        "example": "https://github.com/ban/workflows"
+      }
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "intro": "Mọi người nghĩ gì về AI, đã thử những gì và rút ra điều gì.",
+    "write_post": "Viết bài",
+    "empty": "Chưa có bài nào. Bạn viết bài đầu tiên nhé.",
+    "emptyTag": "Chưa có bài nào với thẻ này.",
+    "tagged": "Các bài có thẻ #{tag}.",
+    "allPosts": "Xem tất cả",
+    "more": "Bài cũ hơn",
+    "moreError": "Chưa tải được bài cũ hơn. Kiểm tra kết nối mạng rồi thử lại.",
+    "loaded": "Đã tải thêm {count} bài",
+    "readMinutes": "{n} phút đọc",
+    "tags": "Thẻ",
+    "writeTitle": "Viết bài",
+    "editTitle": "Sửa bài viết",
+    "writeIntro": "Kể suy nghĩ của bạn về AI hoặc điều bạn rút ra khi dùng: một lần thử nghiệm, một thói quen có ích, một lần làm hỏng.",
+    "signIn": "Đăng nhập để viết",
+    "titleHelp": "Cho biết người đọc sẽ học được gì hoặc bạn muốn nói điều gì.",
+    "titleExample": "Ba tuần để AI review code: tôi giữ lại gì và tắt bớt gì",
+    "body": "Nội dung",
+    "bodyHelp": "Viết từ trải nghiệm của chính bạn: đã làm gì, kết quả ra sao, lần sau sẽ làm khác thế nào.",
+    "bodyExample": "Tôi nhờ nó xem 40 pull request. Nó bắt được 6 lỗi thật, còn 19 nhận xét là thừa …",
+    "bodyHint": "Dùng được Markdown: ## tiêu đề, **đậm**, - danh sách, > trích dẫn, `code`. Chưa hỗ trợ chèn ảnh.",
+    "viewSwitch": "Viết hoặc xem trước",
+    "write": "Viết",
+    "preview": "Xem trước",
+    "previewEmpty": "Chưa có gì để xem.",
+    "placeholder": "Bạn đã thử gì, và kết quả thế nào?",
+    "tagsHelp": "Chủ đề giúp người khác tìm thấy bài. Nhấn Enter hoặc dấu phẩy sau mỗi thẻ.",
+    "tagsExample": "claude, lập trình, quan điểm",
+    "tagsHint": "Nhấn Enter hoặc dấu phẩy sau mỗi thẻ. Tối đa {max}.",
+    "checkNote": "Khi bạn đăng, model của Montakun đọc trước để giữ lại quảng cáo, spam và bài không nói về AI. Nó không chấm quan điểm của bạn.",
+    "publish": "Đăng bài",
+    "save": "Lưu và đăng",
+    "checking": "Đang đọc bài của bạn, có thể mất nửa phút.",
+    "err_title": "Tiêu đề cần ít nhất {min} ký tự.",
+    "err_body": "Bài viết cần ít nhất {min} ký tự.",
+    "err_bodyLong": "Bài viết tối đa {max} ký tự.",
+    "error": "Bài chưa đăng được. Nội dung vẫn còn đây, bạn thử lại nhé.",
+    "tooMany": "Bạn đã gửi nhiều bài. Chờ một lúc rồi thử lại nhé.",
+    "heldTitle": "Bài chưa hiển thị công khai",
+    "heldNext": "Bạn sửa rồi đăng lại, hoặc cứ để đó: người kiểm duyệt sẽ đọc.",
+    "keepEditing": "Sửa bài",
+    "viewMine": "Xem bài",
+    "unchecked": "Hệ thống chưa kiểm tra được lúc này. Bài sẽ được kiểm tra lại trong vòng một giờ và tự hiển thị nếu ổn.",
+    "heldByModerator": "Người kiểm duyệt sẽ đọc trước khi bài hiển thị công khai.",
+    "takenDown": "Người kiểm duyệt đã gỡ bài này.",
+    "notPublic": "Chưa công khai",
+    "edit": "Sửa",
+    "delete": "Xoá",
+    "cancel": "Huỷ",
+    "deleteTitle": "Xoá bài viết này?",
+    "deleteText": "Bài sẽ biến mất khỏi Blog và hồ sơ của bạn. Không khôi phục được.",
+    "deleteFailed": "Chưa xoá được. Bạn thử lại nhé.",
+    "queue_pending": "Chờ duyệt",
+    "queue_reported": "Bị báo cáo",
+    "queue_hidden": "Đã gỡ"
+  },
   "admin": {
     "title": "Quản trị",
     "queues": "Hàng chờ",
@@ -614,7 +792,8 @@
     "more": "Thêm",
     "overview": "Tổng quan",
     "systemActor": "Hệ thống",
-    "feedback": "Góp ý"
+    "feedback": "Góp ý",
+    "articles": "Blog"
   },
   "adminOverview": {
     "users": "Người dùng",
@@ -650,7 +829,8 @@
     "server": "Backend đang dùng",
     "skillsListed": "Skill trong thư viện",
     "banned": "Tài khoản bị cấm",
-    "updated": "Cập nhật lúc"
+    "updated": "Cập nhật lúc",
+    "openArticles": "{count} bài viết chờ duyệt"
   },
   "soon": {
     "title": "Sắp ra mắt.",
@@ -774,7 +954,7 @@
         "body": [
           "Đăng nhập Google: khi bạn đăng nhập bằng Google, chúng tôi nhận email, họ tên và ảnh đại diện. Chúng tôi chỉ dùng các thông tin cơ bản này (quyền email và profile của Google). Chúng tôi không nhận mật khẩu Google, danh bạ, Drive hay dữ liệu nào khác trong tài khoản Google của bạn.",
           "Hồ sơ của bạn: tên người dùng công khai (tạo từ họ tên, bạn đổi được), tên hiển thị, giới thiệu, liên kết, ảnh đại diện, ảnh bìa và ngôn ngữ bạn chọn.",
-          "Nội dung bạn đăng: prompt, ảnh và video kết quả bạn tải lên, model và thông số, skill, bình luận, lượt thích, theo dõi, báo cáo và góp ý bạn gửi cho chúng tôi.",
+          "Nội dung bạn đăng: prompt, ảnh và video kết quả bạn tải lên, model và thông số, skill và workflow, bài viết, bình luận, lượt thích, theo dõi, báo cáo và góp ý bạn gửi cho chúng tôi.",
           "Credit và chạy thử: lịch sử mỗi lần bạn nhận hoặc dùng Credit, các lần chạy thử bạn bấm và kết quả.",
           "Dữ liệu kỹ thuật: cookie phiên để giữ đăng nhập, cookie ngôn ngữ, địa chỉ IP và thông tin trình duyệt mà các nhà cung cấp hosting xử lý để trả trang, chống lạm dụng và giữ an toàn cho dịch vụ."
         ]

@@ -35,6 +35,7 @@ export async function SiteHeader({
     { href: "/", label: t("explore") },
     { href: "/leaderboard", label: t("leaderboard") },
     { href: "/skills", label: t("skills") },
+    { href: "/blog", label: t("blog") },
   ];
   const credit = viewer ? format.number(viewer.credit.available) : "";
   const authMode = health?.auth ?? "supabase";
