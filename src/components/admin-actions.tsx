@@ -14,10 +14,13 @@ export function AdminActions({
   promptId,
   authorId,
   status,
+  reported = false,
 }: {
   promptId: string;
   authorId: string;
   status: string;
+  /** Open reports: a published prompt that is fine can be kept, which closes them. */
+  reported?: boolean;
 }) {
   const t = useTranslations("admin");
   const ts = useTranslations("status");
@@ -72,14 +75,14 @@ export function AdminActions({
         maxLength={500}
       />
       <div className="flex flex-wrap gap-2">
-        {status !== "published" ? (
+        {status !== "published" || reported ? (
           <Button
             variant="muc"
             disabled={busy}
             pending={action.busy("approve")}
             onClick={() => act("approve")}
           >
-            {t("approve")}
+            {t(status === "published" ? "keep" : "approve")}
           </Button>
         ) : null}
         {status !== "hidden" ? (

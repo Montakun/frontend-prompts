@@ -118,6 +118,7 @@ export default async function AdminPage({
                   promptId={item.prompt.id}
                   authorId={item.prompt.author.id}
                   status={item.prompt.status}
+                  reported={item.reports.length > 0}
                 />
               </li>
             ))}

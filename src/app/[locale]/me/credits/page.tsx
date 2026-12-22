@@ -9,6 +9,12 @@ import { backend, getViewer } from "@/server/backend";
 // Owner-only: depends on the session cookie, never prerender.
 export const dynamic = "force-dynamic";
 
+/** Credit spent on the assistant is a "spend" like a try-run; its reason tells them apart. */
+const ASK_LABELS: Record<string, "type_ask" | "type_ask_refund"> = {
+  ask: "type_ask",
+  ask_failed: "type_ask_refund",
+};
+
 export async function generateMetadata({
   params,
 }: {
@@ -209,7 +215,7 @@ export default async function CreditsPage({
                             {date(e.createdAt)}
                           </td>
                           <td className="py-2.5 pr-4">
-                            {t(`type_${e.type}`)}
+                            {t(ASK_LABELS[e.reason ?? ""] ?? `type_${e.type}`)}
                             {e.prompt ? (
                               <>
                                 {" · "}
@@ -220,7 +226,7 @@ export default async function CreditsPage({
                                   {e.prompt.title}
                                 </Link>
                               </>
-                            ) : e.reason ? (
+                            ) : e.type === "clawback" && e.reason ? (
                               <span className="text-ink-muted"> · {e.reason}</span>
                             ) : null}
                           </td>

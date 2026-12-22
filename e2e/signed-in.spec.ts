@@ -238,6 +238,8 @@ test("T-MO-03 T-UC-05 admin hides a reported ticket", async ({ page, browser }) 
   await page.goto("/en/admin?view=reports");
   const item = page.getByTestId("admin-item").filter({ hasText: title });
   await expect(item).toBeVisible();
+  // A prompt that is fine can stay up: "Keep it" closes the reports instead.
+  await expect(item.getByRole("button", { name: "Keep it" })).toBeVisible();
   await item.getByLabel("Note for the audit log").fill("E2E: spam report confirmed");
   await item.getByRole("button", { name: "Hide" }).click();
   // Handled: the report is closed and the ticket leaves the queue.
