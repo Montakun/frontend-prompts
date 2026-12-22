@@ -17,7 +17,7 @@ function SearchForm({
   const t = useTranslations("nav");
   const locale = useLocale();
   return (
-    <form action={`/${locale}/search`} role="search" className={className}>
+    <form action={`/${locale}/search`} role="search" data-tour="search" className={className}>
       <label className="sr-only" htmlFor={id}>
         {t("search")}
       </label>
@@ -54,6 +54,7 @@ export function HeaderSearch() {
       <div ref={root} className="xl:hidden">
         <button
           ref={button}
+          data-tour="search"
           type="button"
           aria-expanded={open}
           aria-controls={`${id}-panel`}

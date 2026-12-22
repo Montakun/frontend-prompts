@@ -1113,7 +1113,8 @@
     "open": "Mở trợ lý Mộc",
     "invite": "Bạn muốn làm gì? Hỏi mình nhé.",
     "name": "Mộc",
-    "resets": "Câu miễn phí có lại lúc 0:00."
+    "resets": "Câu miễn phí có lại lúc 0:00.",
+    "tour": "Dẫn mình đi một vòng trang web"
   },
   "feedback": {
     "link": "Gửi góp ý",
@@ -1154,5 +1155,29 @@
     "turnOff": "Tắt hiệu ứng",
     "turnOn": "Bật hiệu ứng",
     "greeting_noel": "Giáng sinh an lành nhé!"
+  },
+  "tour": {
+    "start": "Dẫn mình đi",
+    "next": "Tiếp",
+    "back": "Quay lại",
+    "skip": "Bỏ qua",
+    "done": "Bắt đầu khám phá",
+    "progress": "Bước {step} trên {total}",
+    "welcome_title": "Chào bạn, mình là Mộc. Mừng bạn đến Montakun!",
+    "welcome_text": "Ở đây mọi người chia sẻ prompt AI, kèm đúng kết quả mà prompt đó làm ra. Đi với mình một vòng cho quen nhé.",
+    "card_title": "Mỗi thẻ là một kết quả thật",
+    "card_text": "Mở ra để đọc nguyên văn prompt và xem model nào đã làm. Rồi chép về, thử bản của riêng bạn.",
+    "filters_title": "Chọn thứ bạn muốn làm",
+    "filters_text": "Ảnh, video, app hay agent. Chọn một loại, trang chỉ hiện loại đó.",
+    "search_title": "Đã biết mình cần gì?",
+    "search_text": "Tìm theo chủ đề, model hoặc người đăng. Gõ một từ đơn giản như \"chân dung\" là được.",
+    "skills_title": "Skill làm được nhiều hơn một prompt",
+    "skills_text": "Skill dạy AI của bạn cả một cách làm việc. Xem ở đây, và xem prompt nào đang dùng skill đó.",
+    "menu_title": "Phần còn lại nằm trong menu này",
+    "menu_text": "Skill dạy AI cách làm việc, bảng xếp hạng, ngôn ngữ và tài khoản của bạn.",
+    "post_title": "Bạn làm được thứ hay?",
+    "post_text": "Chia sẻ prompt kèm kết quả. Được nhiều người thích thì bạn nhận Credit. Mốc thưởng đầu tiên là 50 lượt thích.",
+    "home_title": "Còn đây là chỗ của mình",
+    "home_text": "Nói mình nghe bạn muốn làm gì, mình tìm prompt để bạn bắt đầu. Cần đi lại một vòng thì cứ gọi mình."
   }
 }

@@ -1113,7 +1113,8 @@
     "open": "Open Mộc, the assistant",
     "invite": "What do you want to make? Ask me.",
     "name": "Mộc",
-    "resets": "Free answers come back at midnight, Vietnam time."
+    "resets": "Free answers come back at midnight, Vietnam time.",
+    "tour": "Show me around the site"
   },
   "feedback": {
     "link": "Send feedback",
@@ -1154,5 +1155,29 @@
     "turnOff": "Turn effects off",
     "turnOn": "Turn effects on",
     "greeting_noel": "Merry Christmas!"
+  },
+  "tour": {
+    "start": "Show me around",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Start exploring",
+    "progress": "Step {step} of {total}",
+    "welcome_title": "Hi, I'm Mộc. Welcome to Montakun!",
+    "welcome_text": "People share AI prompts here, each one with the result it really made. Come with me, I'll show you where things are.",
+    "card_title": "Every card is a real result",
+    "card_text": "Open one to read the exact prompt and see which model made it. Then copy it and try your own version.",
+    "filters_title": "Pick what you want to make",
+    "filters_text": "Images, videos, apps or agents. Choose one and the page shows only that kind.",
+    "search_title": "Know what you're after?",
+    "search_text": "Search by subject, model or author. A plain word like \"portrait\" works well.",
+    "skills_title": "Skills do more than one prompt",
+    "skills_text": "A skill teaches your AI a whole way of working. Browse them here and see which prompts use each one.",
+    "menu_title": "The rest is in this menu",
+    "menu_text": "Skills that teach your AI a way of working, the leaderboard, your language and your account.",
+    "post_title": "Made something good?",
+    "post_text": "Share the prompt together with its result. When people like it, you earn Credit. The first reward comes at 50 likes.",
+    "home_title": "And this is my spot",
+    "home_text": "Tell me what you want to make and I'll find prompts to start from. I can show you around again any time."
   }
 }
