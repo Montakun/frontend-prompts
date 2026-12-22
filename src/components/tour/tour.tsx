@@ -50,8 +50,7 @@ function ringAround(el: Element): Box {
   };
 }
 
-async function scrollTo(el: Element, still: boolean) {
-  const by = el.getBoundingClientRect().top - TOP;
+async function scrollPage(by: number, still: boolean) {
   if (Math.abs(by) < 8) return;
   const done = new Promise<void>((resolve) => {
     window.addEventListener("scrollend", () => resolve(), { once: true });
@@ -155,7 +154,7 @@ export default function Tour({
     let cancelled = false;
     void (async () => {
       const el = step.at ? find(step.at) : null;
-      if (el && step.scroll) await scrollTo(el, still);
+      if (el && step.scroll) await scrollPage(el.getBoundingClientRect().top - TOP, still);
       if (cancelled) return;
       const to = layOut();
       if (to) await flyTo(to);
@@ -190,7 +189,11 @@ export default function Tour({
     setLeaving(true);
     setRing(null);
     const corner = home()?.getBoundingClientRect();
-    if (corner) await flyTo({ x: corner.left, y: corner.top });
+    // Back to the top, where the visitor starts and the opening of a festive day plays.
+    await Promise.all([
+      corner ? flyTo({ x: corner.left, y: corner.top }) : null,
+      scrollPage(-window.scrollY, still),
+    ]);
     onEnd();
   }
   function forward() {

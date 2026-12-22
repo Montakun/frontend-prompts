@@ -60,15 +60,6 @@ export const useEffectsOff = (): boolean =>
     () => false,
   );
 
-let playing = false;
-/** Set by the effect while its opening runs. */
-export const setOpeningPlaying = (on: boolean) => {
-  playing = on;
-};
-/** Today's opening is running or about to start, so the guided tour waits its turn. */
-export const openingAhead = (id: FestiveId, waitedMs: number, now = new Date()): boolean =>
-  playing || (waitedMs < 4_000 && read(OPENING_KEY) !== `${vnDay(now)} ${id}`);
-
 /** True the first time it is asked on a day in Vietnam, and remembers it. */
 export function takeOpening(id: FestiveId, now = new Date()): boolean {
   const key = `${vnDay(now)} ${id}`;

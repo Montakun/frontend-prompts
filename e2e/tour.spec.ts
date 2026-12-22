@@ -78,14 +78,37 @@ test("T-TO-02 Escape skips it, and the assistant starts it again from another pa
   await at(page, "welcome");
 });
 
-test("T-TO-03 the Christmas opening plays first, then the tour", async ({ page }) => {
+test("T-TO-03 on a festive day the tour comes first, then the opening plays", async ({ page }) => {
   await page.clock.setSystemTime(new Date("2026-12-24T05:00:00Z"));
   await page.goto("/en");
-  const skip = page.locator(".festive-skip");
-  await expect(skip).toBeVisible();
-  await expect(tour(page)).toBeHidden();
-  await skip.click();
   await at(page, "welcome");
+  await expect(page.getByTestId("festive-canvas")).toHaveCount(0);
+  await tour(page).getByRole("button", { name: "Show me around" }).click();
+  await at(page, "card");
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(120);
+  await expect(page.locator(".festive-skip")).toHaveCount(0);
+  await tour(page).getByRole("button", { name: "Skip" }).click();
+  await expect(tour(page)).toBeHidden();
+  await expect(page.locator(".festive-skip")).toBeVisible();
+  // It keeps playing: the way back to the top must not count as a scroll that ends it.
+  await page.waitForTimeout(1_200);
+  await expect(page.locator(".festive-skip")).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(5);
+});
+
+test("T-TO-04 a new visitor on another page gets snow, and the opening after the tour", async ({
+  page,
+}) => {
+  await page.clock.setSystemTime(new Date("2026-12-24T05:00:00Z"));
+  await page.goto("/en/skills");
+  await expect(page.getByTestId("festive-canvas")).toBeVisible();
+  await page.waitForTimeout(1_500);
+  await expect(page.locator(".festive-skip")).toHaveCount(0);
+  await page.locator("header").getByRole("link", { name: /home/ }).click();
+  await at(page, "welcome");
+  await expect(page.getByTestId("festive-canvas")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".festive-skip")).toBeVisible();
 });
 
 test("T-LA-01 the bare address is English, and Vietnamese only for someone who picked it", async ({

@@ -1,3 +1,7 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
 /** The guided tour was finished or skipped in this browser. */
 export const TOUR_KEY = "mtk-tour";
 
@@ -16,6 +20,24 @@ export function rememberTour() {
     /* nothing to remember with */
   }
 }
+
+let ahead: boolean | null = null;
+const listeners = new Set<() => void>();
+/** Set by the widget that runs the tour: due or running (true), over or not possible (false). */
+export function setTourAhead(on: boolean) {
+  ahead = on;
+  listeners.forEach((fn) => fn());
+}
+/** The tour comes before the festive effects of the day (Phúc, 2026-12-22): they wait for it. */
+export const useTourAhead = (): boolean =>
+  useSyncExternalStore(
+    (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    () => ahead ?? !tourSeen(),
+    () => false,
+  );
 
 export interface Size {
   w: number;

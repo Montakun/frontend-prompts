@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { openingAhead, useEffectsOff, useFestiveToday } from "@/lib/festive/store";
-import { rememberTour, tourSeen } from "@/lib/tour";
+import { useEffectsOff, useFestiveToday } from "@/lib/festive/store";
+import { rememberTour, setTourAhead, tourSeen } from "@/lib/tour";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { AskWindow } from "./ask-window";
 import { Moc } from "./moc";
@@ -53,16 +53,21 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
     const since = Date.now();
     const timer = setInterval(() => {
       const waited = Date.now() - since;
-      if (waited < 1_200 || !readyForTour()) return;
-      if (festive && !still && openingAhead(festive, waited)) return;
-      setTour("on");
+      if (waited < 1_200) return;
+      if (readyForTour()) setTour("on");
+      else if (waited > 8_000 && !document.querySelector(".feed article")) {
+        // No feed to show (the backend is down): next visit then, and nothing waits for it.
+        setTour("off");
+        setTourAhead(false);
+      }
     }, 300);
     return () => clearInterval(timer);
-  }, [tour, pathname, festive, still]);
+  }, [tour, pathname]);
   const home = useCallback(() => launcher.current, []);
   const endTour = useCallback(() => {
     rememberTour();
     setTour("off");
+    setTourAhead(false);
   }, []);
 
   // The button is hidden while the window is open, so it can take the focus back only now.
@@ -113,6 +118,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
         onTour={() => {
           setOpen(false);
           setTour("waiting");
+          setTourAhead(true);
           if (pathname !== "/") router.push("/");
         }}
         signedIn={signedIn}
