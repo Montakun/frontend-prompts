@@ -51,3 +51,18 @@ test("T-FE-03 no motion with prefers-reduced-motion, and nothing outside the dat
   await expect(page.locator("html")).not.toHaveAttribute("data-festive");
   await expect(page.getByText("Turn effects off")).toHaveCount(0);
 });
+
+test("T-FE-05 an open header menu lies above the effect", async ({ page }) => {
+  await page.clock.setFixedTime(CHRISTMAS_EVE);
+  await page.goto("/en");
+  await expect(page.getByTestId(canvas)).toBeVisible();
+  const layer = (selector: string) =>
+    page.locator(selector).evaluate((el) => Number(getComputedStyle(el).zIndex));
+  const header = '[data-ledge="header"]';
+  expect(await layer(".festive-canvas")).toBeGreaterThan(await layer(header));
+  // Phones and narrow windows have the menu; wide ones have the search in the bar itself.
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.locator(`${header} [aria-expanded="false"]:visible`).last().click();
+  await expect(page.locator(`${header} [aria-expanded="true"]`)).toBeVisible();
+  expect(await layer(".festive-canvas")).toBeLessThan(await layer(header));
+});
