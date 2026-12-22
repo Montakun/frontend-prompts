@@ -1,6 +1,6 @@
 import createIntlProxy from "next-intl/middleware";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
-import { routing } from "./i18n/routing";
+import { chosenPath, LANG_CHOICE_KEY, routing } from "./i18n/routing";
 import { pickBackend } from "./lib/backend-pool";
 import { backendApiUrl } from "./lib/backend-url";
 import { forwardedHeaders } from "./lib/edge";
@@ -23,7 +23,11 @@ export default async function proxy(req: NextRequest, event: NextFetchEvent) {
       });
   }
 
-  const res = intl(req);
+  // An address without a language is English, unless the visitor picked Vietnamese by hand.
+  const chosen = chosenPath(pathname, req.cookies.get(LANG_CHOICE_KEY)?.value);
+  const res = chosen
+    ? NextResponse.redirect(new URL(`${chosen}${search}`, req.nextUrl))
+    : intl(req);
   return refreshSupabaseSession(req, res);
 }
 

@@ -37,10 +37,13 @@ interface Limit {
 export function AskWindow({
   open,
   onClose,
+  onTour,
   signedIn,
 }: {
   open: boolean;
   onClose: () => void;
+  /** Starts the guided tour of the site. */
+  onTour: () => void;
   signedIn: boolean;
 }) {
   const t = useTranslations("ask");
@@ -243,6 +246,13 @@ export function AskWindow({
                   </li>
                 ))}
               </ul>
+              <button
+                type="button"
+                className="mt-4 min-h-11 text-sm underline underline-offset-4"
+                onClick={onTour}
+              >
+                {t("tour")}
+              </button>
             </>
           )}
 

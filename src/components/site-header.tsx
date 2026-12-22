@@ -108,6 +108,7 @@ export async function SiteHeader({
           )}
           <Link
             href="/post"
+            data-tour="post"
             className={buttonClass("son", "hidden shrink-0 px-3 md:inline-flex xl:px-[18px]")}
             aria-label={t("post")}
           >

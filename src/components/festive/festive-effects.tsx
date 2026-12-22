@@ -3,7 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
-import { takeOpening, useEffectsOff, useFestiveToday } from "@/lib/festive/store";
+import {
+  setOpeningPlaying,
+  takeOpening,
+  useEffectsOff,
+  useFestiveToday,
+} from "@/lib/festive/store";
 import { useReducedMotion } from "@/lib/use-media-query";
 
 /** Run when the browser has nothing better to do; Safari has no requestIdleCallback. */
@@ -75,6 +80,7 @@ export function FestiveEffects() {
 
   useEffect(() => {
     if (!opening) return;
+    setOpeningPlaying(true);
     const end = () => {
       skip.current?.();
       setOpening(false);
@@ -86,6 +92,7 @@ export function FestiveEffects() {
     window.addEventListener("scroll", end, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
+      setOpeningPlaying(false);
       window.removeEventListener("pointerdown", end);
       window.removeEventListener("scroll", end);
       window.removeEventListener("keydown", onKey);

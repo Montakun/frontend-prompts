@@ -19,6 +19,7 @@ export function HeaderNav({
         <Link
           key={i.href}
           href={i.href}
+          data-tour={i.href === "/skills" ? "skills" : undefined}
           aria-current={current(i.href) ? "page" : undefined}
           className="border-b-2 border-transparent py-1.5 whitespace-nowrap aria-[current=page]:border-[var(--color-ink)]"
         >

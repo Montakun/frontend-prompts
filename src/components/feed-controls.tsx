@@ -76,6 +76,7 @@ export async function FeedControls({
       </nav>
       <nav
         aria-label={t("filters")}
+        data-tour="filters"
         className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
       >
         {(["all", ...PROMPT_KINDS] as const).map((k) => (

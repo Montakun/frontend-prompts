@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { LANG_CHOICE_KEY } from "./language-switch";
+import { LANG_CHOICE_KEY } from "@/i18n/routing";
+import { rememberLanguage } from "./language-switch";
 
 /**
  * Never an automatic redirect: a Vietnamese browser on /en with no saved choice
@@ -25,7 +26,7 @@ export function LocaleNudge() {
 
   if (!show) return null;
   const remember = (l: string) => {
-    localStorage.setItem(LANG_CHOICE_KEY, l);
+    rememberLanguage(l);
     setShow(false);
   };
   return (
