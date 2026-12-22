@@ -966,6 +966,21 @@
     "skip": "Skip",
     "turnOff": "Turn effects off",
     "turnOn": "Turn effects on",
-    "greeting_noel": "Merry Christmas!"
+    "greeting_noel": "Merry Christmas!",
+    "greeting_nammoi": "Happy New Year {year}!",
+    "greeting_tao": "The Kitchen God is off to heaven!",
+    "greeting_tet": "Happy Lunar New Year of the {animal}!",
+    "greeting_xuan": "Spring is here!",
+    "greeting_phunu": "Happy Women’s Day!",
+    "greeting_gioto": "Remembering the Hùng Kings today.",
+    "greeting_thongnhat": "Happy Reunification Day!",
+    "greeting_ha": "Summer’s here!",
+    "greeting_thieunhi": "I’m flying kites!",
+    "greeting_thu": "Autumn is in the air.",
+    "greeting_quockhanh": "Happy Vietnam National Day!",
+    "greeting_trungthu": "Happy Mid-Autumn Festival!",
+    "greeting_dong": "Winter’s here. Keep warm!",
+    "greeting_nhagiao": "Happy Teachers’ Day!",
+    "greeting_vanhoa": "It’s Vietnamese Culture Day!"
   }
 }

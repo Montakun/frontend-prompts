@@ -4,7 +4,8 @@ import { cx } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
-import { useEffectsOff, useFestiveToday } from "@/lib/festive/store";
+import { yearOf } from "@/lib/festive/calendar";
+import { festiveDay, useEffectsOff, useFestiveToday } from "@/lib/festive/store";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { AskWindow } from "./ask-window";
 import { Moc } from "./moc";
@@ -41,7 +42,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
       <div className={cx("ask-launcher", pathname === "/me/credits" && "is-raised")} hidden={open}>
         {seen ? null : (
           <span className={cx("ask-invite", festive && "is-festive")} aria-hidden>
-            {festive ? tf(`greeting_${festive}`) : t("invite")}
+            {festive ? tf(`greeting_${festive}`, yearOf(festiveDay(festive))) : t("invite")}
           </span>
         )}
         <button

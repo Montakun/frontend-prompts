@@ -966,6 +966,21 @@
     "skip": "Bỏ qua",
     "turnOff": "Tắt hiệu ứng",
     "turnOn": "Bật hiệu ứng",
-    "greeting_noel": "Giáng sinh an lành nhé!"
+    "greeting_noel": "Giáng sinh an lành nhé!",
+    "greeting_nammoi": "Chúc mừng năm mới {year}!",
+    "greeting_tao": "Tiễn ông Táo về trời!",
+    "greeting_tet": "Năm {lunarYear} vạn sự như ý!",
+    "greeting_xuan": "Xuân về rồi!",
+    "greeting_phunu": "Chúc các chị em một ngày thật vui!",
+    "greeting_gioto": "Mùng mười tháng ba, nhớ ngày Giỗ Tổ.",
+    "greeting_thongnhat": "Mừng ngày thống nhất đất nước!",
+    "greeting_ha": "Hè tới rồi, phượng nở kìa!",
+    "greeting_thieunhi": "Mình đang thả diều đây!",
+    "greeting_thu": "Thu sang, gió mát rồi.",
+    "greeting_quockhanh": "Mừng Quốc khánh Việt Nam!",
+    "greeting_trungthu": "Rước đèn đi mọi người ơi!",
+    "greeting_dong": "Trời lạnh rồi, nhớ mặc ấm nhé.",
+    "greeting_nhagiao": "Nhớ ơn thầy cô!",
+    "greeting_vanhoa": "Mời bạn xem múa rối nước!"
   }
 }
