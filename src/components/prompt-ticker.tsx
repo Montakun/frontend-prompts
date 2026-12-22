@@ -45,3 +45,6 @@ export async function PromptTicker({ items }: { items: Card[] }) {
     </section>
   );
 }
+
+/** The strip without its prompts, one line high, so the feed below does not move. */
+export const TickerPlaceholder = () => <div className="ticker h-[42px]" aria-hidden />;

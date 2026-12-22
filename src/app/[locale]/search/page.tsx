@@ -1,8 +1,10 @@
 import { buttonClass, SearchIcon } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { type ComponentProps, Suspense } from "react";
 import { FeedControls, filtersFor } from "@/components/feed-controls";
 import { FeedGrid } from "@/components/feed-grid";
+import { FeedSkeleton } from "@/components/page-skeleton";
 import { queryString } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
 import type { FeedPage } from "@/server/api-types";
@@ -30,13 +32,13 @@ export default async function SearchPage({
   const viewerP = getViewer();
   const f = await filtersFor(await searchParams, viewerP, "/search");
   const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
-  const [viewer, t, tn, tf, models, page] = await Promise.all([
+  const page = f.q ? backend.feed(query).catch((): FeedPage | null => null) : null;
+  const models = backend.models();
+  const [viewer, t, tn, tf] = await Promise.all([
     viewerP,
     getTranslations("search"),
     getTranslations("nav"),
     getTranslations("feed"),
-    backend.models(),
-    f.q ? backend.feed(query).catch((): FeedPage | null => null) : null,
   ]);
 
   return (
@@ -46,7 +48,9 @@ export default async function SearchPage({
       </h1>
       <form role="search" action="" className="mt-6 flex max-w-[720px] gap-2">
         {f.kind ? <input type="hidden" name="kind" value={f.kind} /> : null}
-        {f.model ? <input type="hidden" name="model" value={f.model} /> : null}
+        {f.model?.map((m) => (
+          <input key={m} type="hidden" name="model" value={m} />
+        ))}
         {f.lang ? <input type="hidden" name="lang" value={f.lang} /> : null}
         <label className="border-ink bg-paper-raised flex h-11 flex-1 items-center gap-2 border px-3">
           <SearchIcon />
@@ -72,16 +76,25 @@ export default async function SearchPage({
               signedIn={Boolean(viewer)}
             />
           </div>
-          <FeedGrid
-            key={queryString(query)}
-            initial={page}
-            endpoint={`/prompts${queryString(query)}`}
-            signedIn={Boolean(viewer)}
-            emptyText={tf("none", { q: f.q })}
-            endText={null}
-          />
+          <Suspense fallback={<FeedSkeleton />}>
+            <Results
+              key={queryString(query)}
+              page={page}
+              endpoint={`/prompts${queryString(query)}`}
+              signedIn={Boolean(viewer)}
+              emptyText={tf("none", { q: f.q })}
+              endText={null}
+            />
+          </Suspense>
         </>
       ) : null}
     </section>
   );
+}
+
+async function Results({
+  page,
+  ...rest
+}: { page: Promise<FeedPage | null> | null } & Omit<ComponentProps<typeof FeedGrid>, "initial">) {
+  return <FeedGrid initial={await page} {...rest} />;
 }
