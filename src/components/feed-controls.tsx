@@ -44,6 +44,7 @@ function href(pathname: "/" | "/search", f: FeedFilters, change: Partial<FeedFil
 /**
  * Tabs For you (home) or New (search) / Top week / Following and chips for kind (with its colour bar), model and prompt
  * language. Plain links: filtering works without JavaScript, is shareable and SSR-rendered.
+ * rel="nofollow": models combine freely, so the links never end for a crawler (see app/robots.ts).
  */
 export async function FeedControls({
   pathname,
@@ -70,6 +71,7 @@ export async function FeedControls({
         {tabs.map(({ key, label }) => (
           <Link
             key={key}
+            rel="nofollow"
             href={href(pathname, f, { tab: key })}
             scroll={false}
             aria-current={f.tab === key ? "page" : undefined}
@@ -86,6 +88,7 @@ export async function FeedControls({
         {(["all", ...PROMPT_KINDS] as const).map((k) => (
           <Link
             key={k}
+            rel="nofollow"
             href={href(pathname, f, { kind: k === "all" ? undefined : k })}
             scroll={false}
             className="chip"
@@ -107,6 +110,7 @@ export async function FeedControls({
         >
           <span className="text-ink-muted mr-1 shrink-0 text-sm">{t("langFilter")}</span>
           <Link
+            rel="nofollow"
             href={href(pathname, f, { lang: undefined })}
             scroll={false}
             className="chip chip-sm"
@@ -117,6 +121,7 @@ export async function FeedControls({
           {PROMPT_LANGS.map((l) => (
             <Link
               key={l}
+              rel="nofollow"
               href={href(pathname, f, { lang: l })}
               scroll={false}
               className="chip chip-sm"
@@ -168,6 +173,7 @@ function ModelFilter({
         />
       ) : null}
       <Link
+        rel="nofollow"
         href={href(pathname, f, { model: undefined })}
         scroll={false}
         className="chip chip-sm"
@@ -178,6 +184,7 @@ function ModelFilter({
       {chips.map((m) => (
         <Link
           key={m}
+          rel="nofollow"
           href={href(pathname, f, { model: toggled(m) })}
           scroll={false}
           className="chip chip-sm font-mono"

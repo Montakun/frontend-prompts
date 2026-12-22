@@ -5,7 +5,8 @@ import { routing } from "./routing";
 
 const nav = createNavigation(routing);
 
-export const { Link, redirect, usePathname, getPathname } = nav;
+export { Link } from "./link";
+export const { redirect, usePathname, getPathname } = nav;
 
 type Router = ReturnType<typeof nav.useRouter>;
 type Href = Parameters<Router["push"]>[0];
