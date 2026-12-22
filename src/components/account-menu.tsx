@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { usePopover } from "@/lib/use-popover";
 import { AccountLinks } from "./account-links";
+import { FestiveToggle } from "./festive/festive-toggle";
 import { LanguageSwitch } from "./language-switch";
 import { SignOutButton } from "./sign-out-button";
 
@@ -73,6 +74,7 @@ export function AccountMenu({
           </div>
           <div className="border-rule mt-1 border-t">
             <LanguageSwitch className="flex min-h-11 items-center gap-1.5 px-2.5 text-sm whitespace-nowrap" />
+            <FestiveToggle className="hover:bg-paper-deep flex min-h-11 w-full cursor-pointer items-center px-2.5 text-left text-sm" />
           </div>
           <div className="border-rule border-t px-1 pt-2 pb-1">
             <SignOutButton mode={authMode} />

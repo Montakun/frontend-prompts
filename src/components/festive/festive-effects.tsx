@@ -1,0 +1,113 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "@/i18n/navigation";
+import { takeOpening, useEffectsOff, useFestiveToday } from "@/lib/festive/store";
+import { useReducedMotion } from "@/lib/use-media-query";
+
+/** Run when the browser has nothing better to do; Safari has no requestIdleCallback. */
+function whenIdle(fn: () => void) {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(fn, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(fn, 400);
+  return () => window.clearTimeout(id);
+}
+
+/**
+ * Festive effects of the home page (Phúc, 2026-12-22): the paper takes the colour of the season,
+ * and a canvas plays a short opening once a day, then light snow. A click, a scroll or Escape
+ * ends the opening. With prefers-reduced-motion only the paper changes. The canvas code loads
+ * after the page and only on a day that has an effect.
+ */
+export function FestiveEffects() {
+  const t = useTranslations("festive");
+  const home = usePathname() === "/";
+  const today = useFestiveToday();
+  const off = useEffectsOff();
+  const still = useReducedMotion();
+  const id = home && !off ? today : null;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const skip = useRef<(() => void) | null>(null);
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    const root = document.documentElement;
+    root.dataset.festive = id;
+    return () => {
+      delete root.dataset.festive;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (!id || still) return;
+    let stage: { skip: () => void; stop: () => void } | null = null;
+    let cancelled = false;
+    const cancelIdle = whenIdle(() => {
+      void import("@/lib/festive/stage")
+        .then(({ startNoel }) => {
+          if (cancelled || !canvas.current) return;
+          // Someone who is already reading further down gets the snow only.
+          const play = window.scrollY < 120 && takeOpening(id);
+          stage = startNoel(canvas.current, {
+            opening: play,
+            onOpeningEnd: () => setOpening(false),
+          });
+          if (stage && play) {
+            skip.current = stage.skip;
+            setOpening(true);
+          }
+        })
+        // Decoration: a chunk that fails to load must not surface as an error.
+        .catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+      cancelIdle();
+      stage?.stop();
+      skip.current = null;
+      setOpening(false);
+    };
+  }, [id, still]);
+
+  useEffect(() => {
+    if (!opening) return;
+    const end = () => {
+      skip.current?.();
+      setOpening(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") end();
+    };
+    window.addEventListener("pointerdown", end);
+    window.addEventListener("scroll", end, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", end);
+      window.removeEventListener("scroll", end);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [opening]);
+
+  if (!id || still) return null;
+  return (
+    <>
+      <canvas ref={canvas} className="festive-canvas" aria-hidden data-testid="festive-canvas" />
+      {opening ? (
+        <button
+          type="button"
+          className="festive-skip"
+          onClick={() => {
+            skip.current?.();
+            setOpening(false);
+          }}
+        >
+          {t("skip")}
+        </button>
+      ) : null}
+    </>
+  );
+}

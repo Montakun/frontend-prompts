@@ -33,6 +33,7 @@ export async function PromptTicker({ items }: { items: Card[] }) {
   return (
     <section
       className="ticker"
+      data-ledge="ticker"
       aria-label={t("ticker")}
       style={{ "--ticker-duration": `${items.length * SECONDS_PER_ITEM}s` } as CSSProperties}
       data-testid="ticker"

@@ -961,5 +961,11 @@
     "empty": "Nothing here.",
     "markDone": "Mark as done",
     "markNew": "Move to New"
+  },
+  "festive": {
+    "skip": "Skip",
+    "turnOff": "Turn effects off",
+    "turnOn": "Turn effects on",
+    "greeting_noel": "Merry Christmas!"
   }
 }

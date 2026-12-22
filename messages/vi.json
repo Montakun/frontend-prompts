@@ -961,5 +961,11 @@
     "empty": "Chưa có góp ý nào.",
     "markDone": "Đánh dấu đã xử lý",
     "markNew": "Chuyển về Mới"
+  },
+  "festive": {
+    "skip": "Bỏ qua",
+    "turnOff": "Tắt hiệu ứng",
+    "turnOn": "Bật hiệu ứng",
+    "greeting_noel": "Giáng sinh an lành nhé!"
   }
 }

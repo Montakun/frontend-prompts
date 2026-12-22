@@ -18,12 +18,20 @@ export async function Hero({ week, stack }: { week: number; stack: Card[] }) {
       {/* The collage needs ~400 px beside the title: below lg the title takes the whole width. */}
       <div className="relative hidden h-[500px] lg:block" aria-hidden>
         {a ? (
-          <div className="absolute top-[60px] left-0 w-[260px] rotate-[-6deg]">
+          <div
+            data-ledge="card"
+            data-ledge-tilt={-6}
+            className="absolute top-[60px] left-0 w-[260px] rotate-[-6deg]"
+          >
             <PromptCard prompt={a} bare ratio={3 / 4} sizes="260px" priority />
           </div>
         ) : null}
         {b ? (
-          <div className="absolute top-0 right-0 w-[260px] rotate-[4deg]">
+          <div
+            data-ledge="card"
+            data-ledge-tilt={4}
+            className="absolute top-0 right-0 w-[260px] rotate-[4deg]"
+          >
             <PromptCard prompt={b} bare ratio={1} sizes="260px" priority />
           </div>
         ) : null}
