@@ -99,6 +99,12 @@ export function TryChat({
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
   }, [state?.messages.length, phase]);
 
+  function close() {
+    setPhase("closed");
+    // The header shows the same balance: fetch it again when this window spent or returned Credit.
+    if (balance !== credit) router.refresh();
+  }
+
   async function load() {
     if (!signedIn) return router.push("/sign-in");
     setPhase("loading");
@@ -285,10 +291,10 @@ export function TryChat({
         className="phieu-dialog try-chat-dialog"
         onCancel={(e) => {
           e.preventDefault();
-          setPhase("closed");
+          close();
         }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) setPhase("closed");
+          if (e.target === e.currentTarget) close();
         }}
       >
         {open ? (
@@ -316,7 +322,7 @@ export function TryChat({
               ) : null}
               <button
                 type="button"
-                onClick={() => setPhase("closed")}
+                onClick={close}
                 aria-label={t("close")}
                 className="btn btn-vien min-h-11 px-3"
               >
