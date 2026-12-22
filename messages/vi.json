@@ -30,7 +30,7 @@
     "leaderboard": "Bảng xếp hạng",
     "skills": "Skill",
     "search": "Tìm prompt",
-    "searchPlaceholder": "Tìm theo chủ đề, model, người đăng",
+    "searchPlaceholder": "Từ khoá hoặc #số",
     "post": "Chia sẻ prompt",
     "language": "Ngôn ngữ",
     "signIn": "Đăng nhập",
@@ -87,6 +87,7 @@
     "nextSerial": "Prompt của bạn sẽ mang số {serial}.",
     "end": "Bạn đã xem hết prompt tuần này. Thứ Hai có lượt chọn mới.",
     "none": "Không có prompt nào khớp “{q}”. Thử bớt từ hoặc đổi model.",
+    "noneNumber": "Không có prompt {number} nào đang công khai. Xem lại số, hoặc tìm bằng từ khoá.",
     "noneFiltered": "Chưa có prompt nào hợp bộ lọc này. Thử loại hoặc model khác.",
     "followingEmpty": "Những người bạn theo dõi chưa chia sẻ prompt nào. Theo dõi thêm từ trang cá nhân của họ.",
     "more": "Tải thêm prompt",
@@ -355,8 +356,16 @@
   "search": {
     "title": "Tìm prompt",
     "submit": "Tìm",
-    "prompt": "Tìm theo tiêu đề, prompt, thẻ, người đăng, hoặc gõ số như #476. Không cần gõ dấu: “pho” vẫn ra “phở”.",
+    "prompt": "Tìm theo tiêu đề, prompt, thẻ và người đăng. Mỗi prompt có một số riêng: gõ {number} để tìm đúng bài đó. Không cần gõ dấu: “pho” vẫn ra “phở”.",
     "results": "{count} prompt cho “{q}”"
+  },
+  "searchTips": {
+    "label": "Các cách tìm",
+    "number": "Số của một prompt, ra đúng bài đó",
+    "subjectExample": "chân dung",
+    "subject": "Chủ đề, có dấu hay không đều được",
+    "model": "Tên model hoặc người đăng",
+    "open": "Tìm prompt {number}"
   },
   "skills": {
     "title": "Skill",
@@ -1170,7 +1179,7 @@
     "filters_title": "Chọn thứ bạn muốn làm",
     "filters_text": "Ảnh, video, app hay agent. Chọn một loại, trang chỉ hiện loại đó.",
     "search_title": "Đã biết mình cần gì?",
-    "search_text": "Tìm theo chủ đề, model hoặc người đăng. Gõ một từ đơn giản như \"chân dung\" là được.",
+    "search_text": "Tìm theo chủ đề, model hoặc người đăng. Mỗi prompt còn có một số riêng, gõ #600 là ra đúng prompt 600.",
     "skills_title": "Skill làm được nhiều hơn một prompt",
     "skills_text": "Skill dạy AI của bạn cả một cách làm việc. Xem ở đây, và xem prompt nào đang dùng skill đó.",
     "menu_title": "Phần còn lại nằm trong menu này",

@@ -54,7 +54,7 @@ export async function SiteHeader({
         </Link>
         <HeaderNav label={t("main")} items={items} />
         <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:gap-3">
-          <HeaderSearch />
+          <HeaderSearch latestSerial={latestSerial} />
           {viewer ? (
             <>
               <Link

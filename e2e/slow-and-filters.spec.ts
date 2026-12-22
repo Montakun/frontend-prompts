@@ -48,3 +48,23 @@ test("T-NF-09 slow fonts: the words show at once and never move", async ({ page 
   await page.waitForTimeout(3500);
   expect(await box()).toEqual(before);
 });
+
+test("T-SR-03 the search box says that a number finds a prompt", async ({ page, request }) => {
+  const { serial } = (await (await request.get("/api/prompts/latest-serial")).json()) as {
+    serial: number;
+  };
+  await page.goto("/en/leaderboard");
+  // Phones and narrow windows open the field with a button.
+  const field = page.locator("header").getByRole("searchbox", { name: "Search prompts" });
+  if (!(await field.isVisible()))
+    await page.locator("header").getByRole("button", { name: "Search prompts" }).click();
+  await field.click();
+  await expect(page.getByText("The number on a prompt finds that one")).toBeVisible();
+  await field.fill(String(serial));
+  await page.getByRole("button", { name: `Find prompt #${serial}` }).click();
+  await expect(page).toHaveURL(new RegExp(`/search\\?q=${serial}$`));
+  await expect(feedTickets(page).first()).toBeVisible();
+
+  await page.goto("/en/search?q=%23999999");
+  await expect(page.getByText("There is no public prompt #999999.")).toBeVisible();
+});
