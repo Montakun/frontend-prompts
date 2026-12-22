@@ -1,4 +1,4 @@
-import { BellIcon, buttonClass, CreditIcon, Lockup, PlusIcon } from "@montaku/ui";
+import { BellIcon, buttonClass, CreditIcon, Lockup, PlusIcon } from "@montakun/ui";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
@@ -12,7 +12,7 @@ import { SiteMenu } from "./site-menu";
 import { promptNumber } from "@/lib/format";
 
 /**
- * Seal logo + "montaku / PROMPTS" and the three sections on the left; on the right search,
+ * Seal logo + "montakun / PROMPTS" and the three sections on the left; on the right search,
  * then for the signed-in owner only notifications, the Credit count (four-point star) and the
  * account menu (profile, settings, moderation, language, sign out), then "Share your prompt".
  * Below lg the sections and the account menu fold into one Menu button (SiteMenu).

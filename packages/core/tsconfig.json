@@ -1,4 +1,4 @@
 {
-  "extends": "@montaku/config/tsconfig/base.json",
+  "extends": "@montakun/config/tsconfig/base.json",
   "include": ["src"]
 }

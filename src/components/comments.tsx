@@ -1,7 +1,7 @@
 "use client";
 
-import { LIMITS } from "@montaku/core";
-import { Avatar, Button, TrashIcon } from "@montaku/ui";
+import { LIMITS } from "@montakun/core";
+import { Avatar, Button, TrashIcon } from "@montakun/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import { Link } from "@/i18n/navigation";

@@ -22,7 +22,7 @@ describe("model suggestions", () => {
     expect(matches("   ", "anything")).toBe(true);
   });
 
-  it("with no query: models used on Montaku first (by count), then every kind", () => {
+  it("with no query: models used on Montakun first (by count), then every kind", () => {
     const groups = modelSuggestionGroups("", used);
     expect(groups.map((g) => g.key)).toEqual(["used", "image", "video", "llm", "agent"]);
     expect(groups[0]!.options.map((o) => o.value)).toEqual([

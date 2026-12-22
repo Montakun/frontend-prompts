@@ -1,4 +1,4 @@
-/* Dark editing shell for Montaku Video (docs/design/video/DESIGN.md §2). No paper texture here. */
+/* Dark editing shell for Montakun Video (docs/design/video/DESIGN.md §2). No paper texture here. */
 @layer components {
   .shell {
     background: var(--color-shell-0);

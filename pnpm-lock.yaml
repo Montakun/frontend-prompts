@@ -8,10 +8,10 @@ importers:
 
   .:
     dependencies:
-      '@montaku/core':
+      '@montakun/core':
         specifier: workspace:*
         version: link:packages/core
-      '@montaku/ui':
+      '@montakun/ui':
         specifier: workspace:*
         version: link:packages/ui
       '@supabase/ssr':
@@ -39,7 +39,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@montaku/config':
+      '@montakun/config':
         specifier: workspace:*
         version: link:packages/config
       '@playwright/test':
@@ -124,7 +124,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@montaku/config':
+      '@montakun/config':
         specifier: workspace:*
         version: link:../config
       eslint:
@@ -136,7 +136,7 @@ importers:
 
   packages/ui:
     devDependencies:
-      '@montaku/config':
+      '@montakun/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':

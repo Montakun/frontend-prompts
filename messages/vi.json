@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Montaku Prompts — prompt AI kèm kết quả thật",
+    "title": "Montakun Prompts — prompt AI kèm kết quả thật",
     "description": "Chia sẻ prompt AI kèm kết quả thật: prompt nguyên văn, model, thông số và thứ nó tạo ra. Chép về, chạy thử, rồi chia sẻ prompt của bạn.",
     "search": "Tìm prompt",
     "skills": "Skill",
@@ -9,16 +9,16 @@
     "notifications": "Thông báo",
     "wallet": "Credit của bạn",
     "settings": "Cài đặt",
-    "admin": "Kiểm duyệt",
+    "admin": "Quản trị",
     "signIn": "Đăng nhập",
     "profile": "{name} (@{handle})",
-    "profileDescription": "{count} prompt đã chia sẻ trên Montaku Prompts.",
+    "profileDescription": "{count} prompt đã chia sẻ trên Montakun Prompts.",
     "privacy": "Chính sách quyền riêng tư",
     "terms": "Điều khoản sử dụng"
   },
   "nav": {
     "loadingPage": "Đang tải trang…",
-    "home": "Montaku Prompts, về trang chủ",
+    "home": "Montakun Prompts, về trang chủ",
     "main": "Chính",
     "explore": "Khám phá",
     "leaderboard": "Bảng xếp hạng",
@@ -36,7 +36,7 @@
     "profile": "Trang của bạn",
     "settings": "Cài đặt",
     "wallet": "Credit của bạn",
-    "admin": "Kiểm duyệt",
+    "admin": "Quản trị",
     "latest": "mới nhất {serial}",
     "accountMenu": "Menu tài khoản: trang cá nhân, Credit, cài đặt, ngôn ngữ",
     "credit": "Credit của bạn",
@@ -52,8 +52,9 @@
   },
   "feed": {
     "week": "Prompt tuần {week}",
-    "weekSub": "Đội Montaku chọn · {range}",
+    "weekSub": "Đội Montakun chọn · {range}",
     "tabs": "Sắp xếp",
+    "tabMix": "Dành cho bạn",
     "tabNew": "Mới",
     "tabTop": "Nổi bật tuần này",
     "tabFollowing": "Đang theo dõi",
@@ -113,8 +114,8 @@
     "translationNote": "Bản dịch máy. Kết quả được tạo từ prompt gốc.",
     "copy": "Chép prompt",
     "copyTranslation": "Chép bản dịch",
-    "openInVideo": "Mở trong Montaku Video",
-    "openInVideoSoon": "Sắp có. Montaku Video ra mắt năm 2027; khi đó nút này sẽ gửi prompt thẳng vào trình dựng.",
+    "openInVideo": "Mở trong Montakun Video",
+    "openInVideoSoon": "Sắp có. Montakun Video ra mắt năm 2027; khi đó nút này sẽ gửi prompt thẳng vào trình dựng.",
     "save": "Lưu",
     "saved": "Đã lưu",
     "saveLabel": "Lưu prompt này",
@@ -133,7 +134,7 @@
     "license": "Giấy phép",
     "remixCount": "{n} prompt",
     "creditEarned": "Credit nhận (chỉ bạn thấy)",
-    "ownerNote": "Chỉ bạn thấy ô này. Credit chỉ dùng trong Montaku, không đổi ra tiền.",
+    "ownerNote": "Chỉ bạn thấy ô này. Credit chỉ dùng trong Montakun, không đổi ra tiền.",
     "skills": "Skill đã dùng",
     "tags": "Thẻ",
     "remixOf": "Remix từ {serial}",
@@ -209,8 +210,8 @@
     "no": "Không"
   },
   "footer": {
-    "ledger": "MONTAKU PROMPTS · PROMPT AI KÈM KẾT QUẢ THẬT",
-    "credit": "Credit chỉ dùng trong Montaku, không quy đổi thành tiền.",
+    "ledger": "MONTAKUN PROMPTS · PROMPT AI KÈM KẾT QUẢ THẬT",
+    "credit": "Credit chỉ dùng trong Montakun, không quy đổi thành tiền.",
     "privacy": "Quyền riêng tư",
     "terms": "Điều khoản",
     "legalNav": "Pháp lý"
@@ -365,7 +366,7 @@
     "stars": "{count} sao",
     "license": "Giấy phép: {name}",
     "authorLink": "{name} trên {host}",
-    "sharedOn": "Chia sẻ trên Montaku",
+    "sharedOn": "Chia sẻ trên Montakun",
     "promptCount": "{count, plural, =0 {chưa có} other {# prompt}}"
   },
   "leaderboard": {
@@ -508,7 +509,7 @@
     "seedHint": "Một số nguyên. Để trống nếu bạn không biết.",
     "kindHint": "Prompt tạo ra loại kết quả nào.",
     "modelSuggestions": "Gợi ý model",
-    "modelGroup_used": "Đã dùng trên Montaku",
+    "modelGroup_used": "Đã dùng trên Montakun",
     "modelGroup_image": "Model tạo ảnh",
     "modelGroup_video": "Model tạo video",
     "modelGroup_llm": "Chatbot & công cụ làm app",
@@ -569,7 +570,7 @@
     }
   },
   "admin": {
-    "title": "Kiểm duyệt",
+    "title": "Quản trị",
     "queues": "Hàng chờ",
     "reports": "Bị báo cáo",
     "flagged": "Bị gắn cờ",
@@ -601,7 +602,45 @@
     "settingsSave": "Lưu cài đặt",
     "settingsSaved": "Đã lưu cài đặt.",
     "settingsError": "Chưa lưu được cài đặt. Kiểm tra lại các giá trị.",
-    "more": "Thêm"
+    "more": "Thêm",
+    "overview": "Tổng quan",
+    "systemActor": "Hệ thống"
+  },
+  "adminOverview": {
+    "users": "Người dùng",
+    "newThisWeek": "+{n} trong 7 ngày",
+    "contributors": "Người đã đăng prompt",
+    "contributorsShare": "{share} số người dùng",
+    "prompts": "Prompt đang hiển thị",
+    "open": "Cần xử lý",
+    "openDetail": "{reports} bị báo cáo, {pending} chờ duyệt",
+    "byKind": "Prompt theo loại",
+    "byKindSub": "Chỉ tính prompt đang hiển thị",
+    "kind": "Loại",
+    "image": "Ảnh",
+    "video": "Video",
+    "app": "App",
+    "agent": "Agent",
+    "skill": "Skill",
+    "origin": "{members} do thành viên đăng, {imported} nhập từ nguồn ngoài.",
+    "daily": "14 ngày gần nhất",
+    "dailySub": "Theo giờ Việt Nam",
+    "newUsers": "Người dùng mới",
+    "newPrompts": "Prompt mới",
+    "asTable": "Xem dạng bảng",
+    "day": "Ngày",
+    "activity": "Tương tác",
+    "likes": "Lượt thích",
+    "saves": "Lượt lưu",
+    "comments": "Bình luận",
+    "copies": "Lượt sao chép",
+    "tryRuns": "Lượt chạy thử",
+    "byStatus": "Prompt theo trạng thái",
+    "system": "Hệ thống",
+    "server": "Backend đang dùng",
+    "skillsListed": "Skill trong thư viện",
+    "banned": "Tài khoản bị cấm",
+    "updated": "Cập nhật lúc"
   },
   "soon": {
     "title": "Sắp ra mắt.",
@@ -609,7 +648,7 @@
   },
   "signIn": {
     "title": "Đăng nhập để chia sẻ và thích prompt",
-    "intro": "Một tài khoản cho cả Montaku Prompts và Montaku Video.",
+    "intro": "Một tài khoản cho cả Montakun Prompts và Montakun Video.",
     "google": "Tiếp tục với Google",
     "github": "Tiếp tục với GitHub",
     "emailLabel": "Email",
@@ -635,9 +674,9 @@
   "tryChat": {
     "title": "Chạy thử prompt này",
     "hint": {
-      "image": "Chat với model của Montaku để tạo ảnh từ prompt này. {cost} Credit mở {limit} tin nhắn; gửi kèm được ảnh hoặc video ngắn.",
-      "video": "Chat với model của Montaku để chỉnh prompt video này; gửi kèm clip ngắn để model xem các khung hình. {cost} Credit mở {limit} tin nhắn.",
-      "text": "Chạy prompt này với model của Montaku trong khung chat. {cost} Credit mở {limit} tin nhắn; gửi kèm được ảnh hoặc video ngắn."
+      "image": "Chat với model của Montakun để tạo ảnh từ prompt này. {cost} Credit mở {limit} tin nhắn; gửi kèm được ảnh hoặc video ngắn.",
+      "video": "Chat với model của Montakun để chỉnh prompt video này; gửi kèm clip ngắn để model xem các khung hình. {cost} Credit mở {limit} tin nhắn.",
+      "text": "Chạy prompt này với model của Montakun trong khung chat. {cost} Credit mở {limit} tin nhắn; gửi kèm được ảnh hoặc video ngắn."
     },
     "open": "Mở chạy thử",
     "close": "Đóng",
@@ -647,17 +686,17 @@
     "authorModel": "Model gốc",
     "author": "Tác giả",
     "usePrompt": "Dán prompt vào ô chat",
-    "differs": "Model của Montaku nhỏ hơn model tác giả dùng, nên kết quả có thể khác. Bạn sửa prompt ngay trong ô chat.",
+    "differs": "Model của Montakun nhỏ hơn model tác giả dùng, nên kết quả có thể khác. Bạn sửa prompt ngay trong ô chat.",
     "price": "{cost} Credit mở một lượt chat {limit} tin nhắn.",
     "left": "Còn {n} tin nhắn",
     "loading": "Đang tải…",
     "empty": "Prompt của tác giả đã nằm trong ô bên dưới. Gửi luôn hoặc sửa trước.",
-    "intro": "Mở một lượt chat {limit} tin nhắn với model của Montaku, tốn {cost} Credit. Prompt của tác giả đã nằm sẵn trong ô: gửi luôn hoặc sửa trước. Nếu model lỗi ngay tin đầu tiên, Credit được hoàn lại.",
+    "intro": "Mở một lượt chat {limit} tin nhắn với model của Montakun, tốn {cost} Credit. Prompt của tác giả đã nằm sẵn trong ô: gửi luôn hoặc sửa trước. Nếu model lỗi ngay tin đầu tiên, Credit được hoàn lại.",
     "start": "Bắt đầu · {cost} Credit",
     "startNew": "Mở lượt chat mới · {cost} Credit",
     "starting": "Đang mở…",
     "sentVideo": "{name} ({n} khung hình)",
-    "resultAlt": "Ảnh do model của Montaku tạo",
+    "resultAlt": "Ảnh do model của Montakun tạo",
     "imageGone": "Ảnh không được lưu sau khi đóng cửa sổ. Chép prompt để tạo lại.",
     "download": "Tải ảnh",
     "copyPrompt": "Chép prompt ảnh",
@@ -697,7 +736,7 @@
   },
   "verify": {
     "title": "Kiểm tra prompt",
-    "hint": "Model của Montaku kiểm tra prompt của bạn có phải prompt thật, dùng lại được không. Chỉ bạn thấy ô này.",
+    "hint": "Model của Montakun kiểm tra prompt của bạn có phải prompt thật, dùng lại được không. Chỉ bạn thấy ô này.",
     "check": "Kiểm tra prompt",
     "recheck": "Kiểm tra lại",
     "checking": "Đang kiểm tra…",
@@ -714,11 +753,11 @@
     "updatedDate": "14/12/2026",
     "contactTitle": "Liên hệ",
     "contactEmail": "Nếu có câu hỏi, hoặc muốn xem, sửa hay xoá hẳn dữ liệu của bạn, hãy gửi email tới <email></email>. Chúng tôi trả lời trong vòng 30 ngày.",
-    "contactSettings": "Để xoá tài khoản, vào Cài đặt → Xoá tài khoản. Với các yêu cầu khác về dữ liệu, hãy liên hệ đội Montaku qua trang hồ sơ của quản trị viên trên trang này. Chúng tôi trả lời trong vòng 30 ngày."
+    "contactSettings": "Để xoá tài khoản, vào Cài đặt → Xoá tài khoản. Với các yêu cầu khác về dữ liệu, hãy liên hệ đội Montakun qua trang hồ sơ của quản trị viên trên trang này. Chúng tôi trả lời trong vòng 30 ngày."
   },
   "privacy": {
     "title": "Chính sách quyền riêng tư",
-    "intro": "Montaku Prompts là trang web để mọi người chia sẻ prompt AI kèm kết quả thật. Trang này giải thích chúng tôi thu thập gì, để làm gì, ai giúp chúng tôi vận hành dịch vụ và bạn có thể làm gì với dữ liệu của mình. Chính sách áp dụng cho montaku-prompts.vercel.app và API của nó.",
+    "intro": "Montakun Prompts là trang web để mọi người chia sẻ prompt AI kèm kết quả thật. Trang này giải thích chúng tôi thu thập gì, để làm gì, ai giúp chúng tôi vận hành dịch vụ và bạn có thể làm gì với dữ liệu của mình. Chính sách áp dụng cho montakun.com và API của nó.",
     "sections": [
       {
         "title": "Chúng tôi thu thập gì",
@@ -752,7 +791,7 @@
       {
         "title": "Credit",
         "body": [
-          "Credit là bộ đếm nội bộ của Montaku. Bạn nhận 3 Credit khi đăng ký và có thể nhận thêm khi prompt bạn chia sẻ được kiểm tra hợp lệ (có giới hạn mỗi ngày). Mỗi lần chạy thử dùng Credit, và Credit được trả lại nếu lần chạy lỗi. Credit không có giá trị tiền: không mua, bán, chuyển nhượng hay đổi ra tiền được."
+          "Credit là bộ đếm nội bộ của Montakun. Bạn nhận 3 Credit khi đăng ký và có thể nhận thêm khi prompt bạn chia sẻ được kiểm tra hợp lệ (có giới hạn mỗi ngày). Mỗi lần chạy thử dùng Credit, và Credit được trả lại nếu lần chạy lỗi. Credit không có giá trị tiền: không mua, bán, chuyển nhượng hay đổi ra tiền được."
         ]
       },
       {
@@ -770,13 +809,13 @@
       {
         "title": "Quyền của bạn",
         "body": [
-          "Bạn có thể xem và sửa hồ sơ trong Cài đặt bất cứ lúc nào, xoá tài khoản, và yêu cầu bản sao dữ liệu, sửa hoặc xoá hẳn dữ liệu. Bạn cũng có thể gỡ quyền truy cập của Montaku trong cài đặt tài khoản Google (Bảo mật → Kết nối với bên thứ ba)."
+          "Bạn có thể xem và sửa hồ sơ trong Cài đặt bất cứ lúc nào, xoá tài khoản, và yêu cầu bản sao dữ liệu, sửa hoặc xoá hẳn dữ liệu. Bạn cũng có thể gỡ quyền truy cập của Montakun trong cài đặt tài khoản Google (Bảo mật → Kết nối với bên thứ ba)."
         ]
       },
       {
         "title": "Trẻ em",
         "body": [
-          "Montaku Prompts không dành cho trẻ em. Bạn phải từ 13 tuổi trở lên, hoặc đủ độ tuổi tối thiểu để dùng dịch vụ trực tuyến ở nước bạn nếu cao hơn, mới được tạo tài khoản."
+          "Montakun Prompts không dành cho trẻ em. Bạn phải từ 13 tuổi trở lên, hoặc đủ độ tuổi tối thiểu để dùng dịch vụ trực tuyến ở nước bạn nếu cao hơn, mới được tạo tài khoản."
         ]
       },
       {
@@ -795,7 +834,7 @@
   },
   "terms": {
     "title": "Điều khoản sử dụng",
-    "intro": "Khi dùng Montaku Prompts, bạn đồng ý với các điều khoản dưới đây. Hãy đọc thêm Chính sách quyền riêng tư.",
+    "intro": "Khi dùng Montakun Prompts, bạn đồng ý với các điều khoản dưới đây. Hãy đọc thêm Chính sách quyền riêng tư.",
     "sections": [
       {
         "title": "Tài khoản",
@@ -819,7 +858,7 @@
       {
         "title": "Credit",
         "body": [
-          "Credit chỉ dùng trong Montaku. Credit không có giá trị tiền và không mua, bán, chuyển nhượng hay đổi ra tiền được. Chúng tôi có thể thay đổi cách nhận và dùng Credit, và có thể huỷ Credit có được do gian lận."
+          "Credit chỉ dùng trong Montakun. Credit không có giá trị tiền và không mua, bán, chuyển nhượng hay đổi ra tiền được. Chúng tôi có thể thay đổi cách nhận và dùng Credit, và có thể huỷ Credit có được do gian lận."
         ]
       },
       {
@@ -831,7 +870,7 @@
       {
         "title": "Dịch vụ",
         "body": [
-          "Montaku Prompts được cung cấp nguyên trạng, không kèm bảo đảm. Dịch vụ có thể thay đổi, tạm dừng hoặc ngừng. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm cho thiệt hại gián tiếp hay nội dung do người dùng đăng."
+          "Montakun Prompts được cung cấp nguyên trạng, không kèm bảo đảm. Dịch vụ có thể thay đổi, tạm dừng hoặc ngừng. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm cho thiệt hại gián tiếp hay nội dung do người dùng đăng."
         ]
       },
       {
@@ -844,7 +883,7 @@
   },
   "ask": {
     "title": "Bạn muốn làm gì?",
-    "intro": "Tả trong một câu. Mình tìm trong các prompt và skill trên Montaku rồi chỉ bạn nên bắt đầu từ đâu.",
+    "intro": "Tả trong một câu. Mình tìm trong các prompt và skill trên Montakun rồi chỉ bạn nên bắt đầu từ đâu.",
     "placeholder": "Tả thứ bạn muốn làm…",
     "examples": "Thử hỏi",
     "example1": "Video flycam ruộng bậc thang lúc bình minh",
@@ -856,7 +895,7 @@
     "free": "{left, plural, =0 {Hôm nay đã hết câu miễn phí} other {Còn #/{total} câu miễn phí hôm nay}}",
     "prompts": "Prompt",
     "skills": "Skill",
-    "noResults": "Chưa có gì trên Montaku khớp. Thử từ khác, hoặc tả kết quả muốn có thay vì công cụ.",
+    "noResults": "Chưa có gì trên Montakun khớp. Thử từ khác, hoặc tả kết quả muốn có thay vì công cụ.",
     "guest": "Đăng nhập để nhận câu trả lời viết riêng cho bạn. Bạn vẫn mở được các kết quả bên dưới.",
     "busy": "Hôm nay trợ lý đang bận, đây là các kết quả gần nhất (không có lời giải thích).",
     "modelFailed": "Lần này trợ lý chưa trả lời được. Đây là các kết quả gần nhất.",
@@ -873,7 +912,7 @@
     "confirmNo": "Để sau",
     "confirmRemember": "Không hỏi lại hôm nay",
     "noCredit": "Bạn không đủ Credit để hỏi thêm hôm nay.",
-    "label": "Trợ lý của Montaku",
+    "label": "Trợ lý của Montakun",
     "open": "Mở trợ lý Mộc",
     "invite": "Bạn muốn làm gì? Hỏi mình nhé.",
     "name": "Mộc",

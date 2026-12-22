@@ -1,4 +1,4 @@
-import { buttonClass, SearchIcon } from "@montaku/ui";
+import { buttonClass, SearchIcon } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FeedControls, filtersFor } from "@/components/feed-controls";
@@ -28,7 +28,7 @@ export default async function SearchPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const viewerP = getViewer();
-  const f = await filtersFor(await searchParams, viewerP);
+  const f = await filtersFor(await searchParams, viewerP, "/search");
   const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
   const [viewer, t, tn, tf, models, page] = await Promise.all([
     viewerP,

@@ -1,1 +1,1 @@
-export { default } from "@montaku/config/eslint/base";
+export { default } from "@montakun/config/eslint/base";

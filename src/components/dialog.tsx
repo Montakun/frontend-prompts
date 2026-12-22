@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon, cx } from "@montaku/ui";
+import { CloseIcon, cx } from "@montakun/ui";
 import { type ReactNode, useEffect, useRef } from "react";
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, buttonClass } from "@montaku/ui";
+import { Button, buttonClass } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";

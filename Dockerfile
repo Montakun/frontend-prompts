@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
-# Montaku Prompts frontend: Next.js `output: "standalone"` served by node server.js.
-# Build:  docker build -t montaku-frontend-prompts .
-# Run:    docker run -p 3000:3000 -e BACKEND_URL=http://host.docker.internal:4000 montaku-frontend-prompts
+# Montakun Prompts frontend: Next.js `output: "standalone"` served by node server.js.
+# Build:  docker build -t montakun-frontend-prompts .
+# Run:    docker run -p 3000:3000 -e BACKEND_URL=http://host.docker.internal:4000 montakun-frontend-prompts
 # Whole stack (Postgres + backend + this): docker compose up --build (compose.yaml)
 #
 # Build-time vs run-time settings:
@@ -46,7 +46,7 @@ RUN pnpm build
 
 # ---------- runtime: only the traced server, static assets and public/ ----------
 FROM ${NODE_IMAGE} AS runtime
-LABEL org.opencontainers.image.title="montaku-frontend-prompts" \
+LABEL org.opencontainers.image.title="montakun-frontend-prompts" \
       org.opencontainers.image.source="https://github.com/Montakun/frontend-prompts" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000

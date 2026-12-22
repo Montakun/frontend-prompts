@@ -1,4 +1,4 @@
-import { Avatar, buttonClass, cx } from "@montaku/ui";
+import { Avatar, buttonClass, cx } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";

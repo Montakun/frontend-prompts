@@ -1,25 +1,25 @@
-# Whole Montaku Prompts stack for local work and demos (ADR 0003 §6):
+# Whole Montakun Prompts stack for local work and demos (ADR 0003 §6):
 #   docker compose up --build
 # then http://localhost:3000 (sign in at /en/sign-in with a seeded user, e.g. minhthu or admin).
-# Needs a checkout of the backend repo, by default at ../../backend (the Montaku workspace layout):
+# Needs a checkout of the backend repo, by default at ../../backend (the Montakun workspace layout):
 #   BACKEND_DIR=/path/to/backend docker compose up --build
 # Data lives in named volumes; `docker compose down -v` resets it. Not a production setup:
 # production runs on Vercel + Supabase.
 
-name: montaku-prompts
+name: montakun-prompts
 
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: montaku
+      POSTGRES_USER: montakun
       # Local demo only; the port is not published, only the backend reaches it.
-      POSTGRES_PASSWORD: montaku # gitleaks:allow (local demo)
-      POSTGRES_DB: montaku
+      POSTGRES_PASSWORD: montakun # gitleaks:allow (local demo)
+      POSTGRES_DB: montakun
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U montaku -d montaku"]
+      test: ["CMD-SHELL", "pg_isready -U montakun -d montakun"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -28,12 +28,12 @@ services:
   backend:
     # Built with the backend repo's own Dockerfile.
     build: ${BACKEND_DIR:-../../backend}
-    image: montaku-backend:local
+    image: montakun-backend:local
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://montaku:montaku@db:5432/montaku # gitleaks:allow (local demo)
+      DATABASE_URL: postgres://montakun:montakun@db:5432/montakun # gitleaks:allow (local demo)
       # Apply bootstrap.sql + migrations, then the seed, at every start (idempotent).
       DB_MIGRATE: "1"
       SEED: "1"
@@ -58,7 +58,7 @@ services:
       context: .
       args:
         NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
-    image: montaku-frontend-prompts:local
+    image: montakun-frontend-prompts:local
     depends_on:
       backend:
         condition: service_healthy

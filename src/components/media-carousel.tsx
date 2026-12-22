@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronIcon, cx } from "@montaku/ui";
+import { ChevronIcon, cx } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import type { Media } from "@/server/api-types";

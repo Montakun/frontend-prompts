@@ -6,8 +6,8 @@ import {
   PROMPT_KINDS,
   type PromptKind,
   type PromptLang,
-} from "@montaku/core";
-import { Button, CloseIcon, cx, PlusIcon, UploadIcon } from "@montaku/ui";
+} from "@montakun/core";
+import { Button, CloseIcon, cx, PlusIcon, UploadIcon } from "@montakun/ui";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";

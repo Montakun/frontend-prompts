@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, FlagIcon } from "@montaku/ui";
+import { Button, FlagIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useRouter } from "@/i18n/navigation";

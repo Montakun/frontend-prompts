@@ -1,9 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { cache } from "react";
-import { env } from "@/lib/env";
+import { fetchBackend } from "@/lib/backend-pool";
 import { queryString } from "@/lib/query";
 import type {
+  AdminOverview,
   AdminQueueItem,
   AdminQueueType,
   AuditRow,
@@ -35,9 +37,9 @@ export class BackendError extends Error {
 }
 
 /**
- * Server-side client for the Montaku backend. Server Components call it over HTTP and
+ * Server-side client for the Montakun backend. Server Components call it over HTTP and
  * forward the visitor's cookies, so the backend sees the same session.
- * The browser reaches the backend through the /api rewrite in next.config.ts.
+ * The browser reaches the backend through the /api rewrite in src/proxy.ts.
  */
 async function get<T>(
   path: string,
@@ -47,10 +49,14 @@ async function get<T>(
   // cache for `revalidate` seconds, so most page views skip that round trip to the backend.
   const shared = revalidate !== undefined;
   const cookie = anonymous || shared ? "" : (await cookies()).toString();
-  const res = await fetch(`${env().BACKEND_URL}/api${path}`, {
-    headers: cookie ? { cookie } : {},
-    ...(shared ? { next: { revalidate } } : { cache: "no-store" as const }),
-  });
+  const res = await fetchBackend(
+    `/api${path}`,
+    {
+      headers: cookie ? { cookie } : {},
+      ...(shared ? { next: { revalidate } } : { cache: "no-store" as const }),
+    },
+    (work) => after(work),
+  );
   if (res.status === 404) return null;
   if (!res.ok) throw new BackendError(res.status, path);
   return (await res.json()) as T;
@@ -125,6 +131,7 @@ export const backend = {
   notifications: (cursor?: string) =>
     getPrivate<Page<Notification>>(`/notifications${queryString({ cursor })}`),
   wallet: (cursor?: string) => getPrivate<Wallet>(`/credit/wallet${queryString({ cursor })}`),
+  adminOverview: () => getPrivate<AdminOverview>("/admin/overview"),
   adminQueue: (type: AdminQueueType, cursor?: string) =>
     getPrivate<Page<AdminQueueItem>>(`/admin/queue${queryString({ type, cursor })}`),
   adminAudit: (cursor?: string) =>

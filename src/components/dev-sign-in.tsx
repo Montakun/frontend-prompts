@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@montaku/ui";
+import { Avatar } from "@montakun/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";

@@ -1,5 +1,5 @@
 {
-  "extends": "@montaku/config/tsconfig/nextjs.json",
+  "extends": "@montakun/config/tsconfig/nextjs.json",
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }
   },

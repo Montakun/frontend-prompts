@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable @next/next/no-html-link-for-pages -- plain anchors stand in for next/link here */
-import { Button } from "@montaku/ui";
+import { Button } from "@montakun/ui";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

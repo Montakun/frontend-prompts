@@ -4,7 +4,7 @@ import {
   type PromptKind,
   type PromptLang,
   type PromptLicense,
-} from "@montaku/core";
+} from "@montakun/core";
 import type { CreatePromptBody, NewSkill, SkillChip, UploadedMedia } from "@/server/api-types";
 
 /** Post wizard rules (UC-PR-02, SRS §2). Pure, so the stepper and the tests share them. */

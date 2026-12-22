@@ -1,7 +1,7 @@
-// Shapes returned by the Montaku backend. Mirrors docs/requirements/api-contract.md (v1, 05/12/2026).
+// Shapes returned by the Montakun backend. Mirrors docs/requirements/api-contract.md (v1, 05/12/2026).
 // Keep in step with the backend when its API changes. Credit numbers appear only in Viewer,
 // Wallet and `creditEarned` on a ticket the viewer owns (NFR-UI-08).
-import type { PromptKind, PromptLang, PromptLicense, PromptStatus } from "@montaku/core";
+import type { PromptKind, PromptLang, PromptLicense, PromptStatus } from "@montakun/core";
 
 export type { PromptKind, PromptLang, PromptLicense, PromptStatus };
 
@@ -138,7 +138,8 @@ export interface Profile {
   joinedAt: string;
 }
 
-export type FeedTab = "new" | "top-week" | "following";
+/** `mix`: shuffled, liked prompts first more often, kinds alternating (home page). */
+export type FeedTab = "mix" | "new" | "top-week" | "following";
 
 export interface FeedQuery {
   tab?: FeedTab;
@@ -325,15 +326,38 @@ export interface AuditRow {
   id: string;
   createdAt: string;
   action: string;
-  note?: string;
-  actor?: Author;
+  /** Why, as typed by the admin. */
+  reason?: string;
+  /** Handle, or "system". */
+  actor?: string;
   targetType?: string;
   targetId?: string;
   [k: string]: unknown;
 }
 
+/** GET /api/admin/overview */
+export interface AdminOverview {
+  generatedAt: string;
+  users: { total: number; new7d: number; banned: number; contributors: number };
+  prompts: {
+    total: number;
+    imported: number;
+    byMembers: number;
+    published7d: number;
+    byKind: Record<"image" | "video" | "app" | "agent" | "skill", number>;
+    byStatus: Record<PromptStatus, number>;
+  };
+  skills: number;
+  activity: { likes: number; saves: number; comments: number; copies: number; tryRuns: number };
+  queues: { reports: number; pending: number };
+  /** The last 14 days, oldest first, Vietnam time. */
+  daily: { day: string; users: number; prompts: number }[];
+  system: { host: "fly" | "render" | "local"; database: string; storage: string };
+}
+
 export interface Health {
   ok: boolean;
+  host?: "fly" | "render" | "local";
   db: "pglite" | "postgres";
   auth: "dev" | "supabase";
   storage: "local" | "r2";

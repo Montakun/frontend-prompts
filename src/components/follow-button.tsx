@@ -1,6 +1,6 @@
 "use client";
 
-import { cx } from "@montaku/ui";
+import { cx } from "@montakun/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";

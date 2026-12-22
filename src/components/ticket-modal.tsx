@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon } from "@montaku/ui";
+import { CloseIcon } from "@montakun/ui";
 import { type ReactNode, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";

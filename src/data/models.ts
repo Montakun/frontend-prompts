@@ -3,7 +3,7 @@
  *
  * This is the ONE place to edit the list. Names are written the way people type them on the
  * site (lowercase, short), because the field stays free text: a suggestion only fills it in.
- * Models people already used on Montaku come from GET /api/prompts/models and are shown first.
+ * Models people already used on Montakun come from GET /api/prompts/models and are shown first.
  *
  * Reviewed December 2026 from vendor pages and model round-ups (Google, OpenAI, Anthropic,
  * Black Forest Labs, Midjourney, Kuaishou, Alibaba, ByteDance, Runway…). Versions move fast:

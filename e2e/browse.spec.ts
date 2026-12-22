@@ -101,10 +101,10 @@ test("T-DT-03 shows the stored translation on demand", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Copy translation" })).toBeVisible();
 });
 
-test("T-DT-04 invoice, skills and the Montaku Video button", async ({ page }) => {
+test("T-DT-04 invoice, skills and the Montakun Video button", async ({ page }) => {
   await page.goto("/en/p/hoi-an-lantern-seller-at-blue-hour-481");
   await expect(page.getByText("Parameters")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Open in Montaku Video/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Open in Montakun Video/ })).toBeVisible();
 });
 
 test("T-NF-07 switches to Vietnamese on the same page", async ({ page }) => {
@@ -122,7 +122,7 @@ test("T-NF-08 T-ST-06 anonymous visitors never see Credit, only the footer line"
     await expect(page.locator(".tem, [data-credit]")).toHaveCount(0);
   }
   await expect(
-    page.getByText("Credit works only inside Montaku. It can't be exchanged for money."),
+    page.getByText("Credit works only inside Montakun. It can't be exchanged for money."),
   ).toBeAttached();
 });
 

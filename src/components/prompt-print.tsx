@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, CopyIcon } from "@montaku/ui";
-import type { PromptLang } from "@montaku/core";
+import { Button, CopyIcon } from "@montakun/ui";
+import type { PromptLang } from "@montakun/core";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { LikeButton } from "./like-button";
@@ -212,7 +212,7 @@ export function PromptPrint({
       ) : null}
       <div className="stamp-copied" data-state={stamp ? "on" : "off"} key={stamp} aria-hidden>
         <span>
-          <small>MONTAKU</small>
+          <small>MONTAKUN</small>
           {t("copied")}
         </span>
       </div>

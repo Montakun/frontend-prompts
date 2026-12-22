@@ -1,6 +1,6 @@
 "use client";
 
-import { PlayIcon } from "@montaku/ui";
+import { PlayIcon } from "@montakun/ui";
 import Image from "next/image";
 import { formatDuration } from "@/lib/format";
 import type { Media } from "@/server/api-types";

@@ -1,4 +1,4 @@
-import { buttonClass, SearchIcon } from "@montaku/ui";
+import { buttonClass, SearchIcon } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SkillResults } from "@/components/skill-results";

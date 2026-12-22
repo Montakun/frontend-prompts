@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@import "@montaku/ui/styles/theme.css";
-@import "@montaku/ui/styles/phieu.css";
+@import "@montakun/ui/styles/theme.css";
+@import "@montakun/ui/styles/phieu.css";
 
 @source "../../../../packages/ui/src";
 

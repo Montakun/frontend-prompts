@@ -1,4 +1,4 @@
-import { buttonClass, LinkIcon } from "@montaku/ui";
+import { buttonClass, LinkIcon } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
