@@ -1,6 +1,8 @@
 import { Avatar } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { RowsSkeleton } from "@/components/page-skeleton";
 import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
@@ -27,11 +29,8 @@ export default async function LeaderboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const period = one((await searchParams).period) === "month" ? "month" : "week";
-  const [t, format, rows] = await Promise.all([
-    getTranslations("leaderboard"),
-    getFormatter(),
-    backend.leaderboard(period).catch(() => []),
-  ]);
+  const rows = backend.leaderboard(period).catch(() => []);
+  const t = await getTranslations("leaderboard");
 
   return (
     <section className="wrap py-10 md:py-16">
@@ -50,63 +49,74 @@ export default async function LeaderboardPage({
           </Link>
         ))}
       </nav>
-      {rows.length === 0 ? (
-        <p className="brush text-ink-muted mt-10 text-[28px]">{t("empty")}</p>
-      ) : (
-        <table className="mt-6 w-full max-w-[760px] border-collapse text-left">
-          <thead>
-            <tr className="text-ink-muted border-ink border-b text-sm">
-              <th scope="col" className="w-16 py-2 font-medium">
-                {t("rank")}
-              </th>
-              <th scope="col" className="py-2 font-medium">
-                {t("creator")}
-              </th>
-              <th scope="col" className="py-2 text-right font-medium">
-                {t("validLikes")}
-              </th>
-              <th scope="col" className="hidden py-2 pl-6 text-right font-medium sm:table-cell">
-                {t("prompts")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.author.id} className="border-rule border-b border-dashed">
-                <td className="py-3 font-mono text-lg tabular-nums">
-                  {r.rank <= 3 ? (
-                    <span className="border-son text-ink inline-grid h-9 w-9 rotate-[-6deg] place-items-center rounded-full border-2">
-                      {r.rank}
-                    </span>
-                  ) : (
-                    String(r.rank).padStart(2, "0")
-                  )}
-                </td>
-                <td className="py-3">
-                  <Link
-                    href={`/u/${r.author.handle}`}
-                    className="flex items-center gap-3 font-semibold hover:underline"
-                  >
-                    <Avatar name={r.author.displayName} src={r.author.avatarUrl} size={36} />
-                    <span>
-                      {r.author.displayName}
-                      <span className="text-ink-muted block font-mono text-xs font-normal">
-                        @{r.author.handle}
-                      </span>
-                    </span>
-                  </Link>
-                </td>
-                <td className="py-3 text-right font-mono tabular-nums">
-                  {format.number(Math.round(r.validLikes))}
-                </td>
-                <td className="hidden py-3 pl-6 text-right font-mono tabular-nums sm:table-cell">
-                  {format.number(r.prompts)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <Suspense fallback={<RowsSkeleton />}>
+        <Ranking key={period} pending={rows} />
+      </Suspense>
     </section>
+  );
+}
+
+async function Ranking({ pending }: { pending: ReturnType<typeof backend.leaderboard> }) {
+  const [t, format, rows] = await Promise.all([
+    getTranslations("leaderboard"),
+    getFormatter(),
+    pending,
+  ]);
+  return rows.length === 0 ? (
+    <p className="brush text-ink-muted mt-10 text-[28px]">{t("empty")}</p>
+  ) : (
+    <table className="mt-6 w-full max-w-[760px] border-collapse text-left">
+      <thead>
+        <tr className="text-ink-muted border-ink border-b text-sm">
+          <th scope="col" className="w-16 py-2 font-medium">
+            {t("rank")}
+          </th>
+          <th scope="col" className="py-2 font-medium">
+            {t("creator")}
+          </th>
+          <th scope="col" className="py-2 text-right font-medium">
+            {t("validLikes")}
+          </th>
+          <th scope="col" className="hidden py-2 pl-6 text-right font-medium sm:table-cell">
+            {t("prompts")}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.author.id} className="border-rule border-b border-dashed">
+            <td className="py-3 font-mono text-lg tabular-nums">
+              {r.rank <= 3 ? (
+                <span className="border-son text-ink inline-grid h-9 w-9 rotate-[-6deg] place-items-center rounded-full border-2">
+                  {r.rank}
+                </span>
+              ) : (
+                String(r.rank).padStart(2, "0")
+              )}
+            </td>
+            <td className="py-3">
+              <Link
+                href={`/u/${r.author.handle}`}
+                className="flex items-center gap-3 font-semibold hover:underline"
+              >
+                <Avatar name={r.author.displayName} src={r.author.avatarUrl} size={36} />
+                <span>
+                  {r.author.displayName}
+                  <span className="text-ink-muted block font-mono text-xs font-normal">
+                    @{r.author.handle}
+                  </span>
+                </span>
+              </Link>
+            </td>
+            <td className="py-3 text-right font-mono tabular-nums">
+              {format.number(Math.round(r.validLikes))}
+            </td>
+            <td className="hidden py-3 pl-6 text-right font-mono tabular-nums sm:table-cell">
+              {format.number(r.prompts)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

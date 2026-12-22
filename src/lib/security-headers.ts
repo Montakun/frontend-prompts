@@ -24,8 +24,8 @@ export function contentSecurityPolicy({
     // Ticket media and avatars come from R2, OAuth providers or this site (/seed, /api/uploads).
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "media-src": ["'self'", "blob:", "https:"],
-    // next/font self-hosts every font file.
-    "font-src": ["'self'"],
+    // next/font self-hosts every font file; the headline's letters are inside the stylesheet.
+    "font-src": ["'self'", "data:"],
     "connect-src": connect,
     "frame-src": ["'none'"],
     "frame-ancestors": ["'none'"],

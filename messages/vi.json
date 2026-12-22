@@ -62,6 +62,13 @@
     "filters": "Lọc theo loại",
     "modelFilter": "Model",
     "anyModel": "Mọi model",
+    "pickModels": "Chọn nhiều model",
+    "pickModelsHint": "Chọn bao nhiêu tuỳ bạn. Kết quả là các prompt làm bằng một trong những model đó.",
+    "findModel": "Tìm model",
+    "noModel": "Không có model nào tên như vậy.",
+    "untickModels": "Bỏ chọn hết",
+    "showModels": "{count, plural, =0 {Xem mọi model} other {Xem # model}}",
+    "closeModels": "Đóng danh sách model",
     "langFilter": "Ngôn ngữ prompt",
     "anyLang": "Mọi ngôn ngữ",
     "clear": "Bỏ lọc",
@@ -336,7 +343,7 @@
   "search": {
     "title": "Tìm prompt",
     "submit": "Tìm",
-    "prompt": "Tìm theo tiêu đề, prompt và thẻ. Không cần gõ dấu: “pho” vẫn ra “phở”.",
+    "prompt": "Tìm theo tiêu đề, prompt, thẻ, người đăng, hoặc gõ số như #476. Không cần gõ dấu: “pho” vẫn ra “phở”.",
     "results": "{count} prompt cho “{q}”"
   },
   "skills": {

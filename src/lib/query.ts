@@ -1,8 +1,9 @@
-/** `?a=1&b=x` from an object, skipping undefined, null and empty strings. "" when nothing is set. */
+/** `?a=1&b=x&b=y` from an object, skipping undefined, null and empty strings. "" when nothing is set. */
 export function queryString(q: object) {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(q) as [string, unknown][])
-    if (v != null && v !== "") sp.set(k, String(v));
+    for (const one of Array.isArray(v) ? v : [v])
+      if (one != null && one !== "") sp.append(k, String(one));
   const s = sp.toString();
   return s ? `?${s}` : "";
 }

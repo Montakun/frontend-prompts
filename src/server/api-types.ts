@@ -144,7 +144,7 @@ export type FeedTab = "mix" | "new" | "top-week" | "following";
 export interface FeedQuery {
   tab?: FeedTab;
   kind?: PromptKind;
-  model?: string;
+  model?: string[];
   lang?: PromptLang;
   q?: string;
   cursor?: string;
