@@ -111,6 +111,20 @@ test("T-TO-04 a new visitor on another page gets snow, and the opening after the
   await expect(page.locator(".festive-skip")).toBeVisible();
 });
 
+test("T-TO-05 the tour waits for a feed that is in the page but not shown yet", async ({
+  page,
+}) => {
+  await page.clock.setSystemTime(QUIET_DAY);
+  await page.goto("/en", { waitUntil: "commit" });
+  const hide = await page.addStyleTag({ content: "main { display: none }" });
+  await expect(page.locator(".feed article").first()).toBeAttached();
+  await page.waitForTimeout(2_500);
+  await expect(tour(page)).toBeHidden();
+  await hide.evaluate((el) => (el as HTMLElement).remove());
+  await at(page, "welcome");
+  await expect(tour(page).getByText("1/7")).toBeVisible();
+});
+
 test("T-LA-01 the bare address is English, and Vietnamese only for someone who picked it", async ({
   browser,
 }) => {
