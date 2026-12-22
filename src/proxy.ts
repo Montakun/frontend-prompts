@@ -3,6 +3,7 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server
 import { routing } from "./i18n/routing";
 import { pickBackend } from "./lib/backend-pool";
 import { backendApiUrl } from "./lib/backend-url";
+import { forwardedHeaders } from "./lib/edge";
 import { refreshSupabaseSession } from "./lib/supabase/proxy";
 
 const intl = createIntlProxy(routing);
@@ -15,7 +16,11 @@ export default async function proxy(req: NextRequest, event: NextFetchEvent) {
   if (backendApiUrl(pathname, search)) {
     const { base, role } = await pickBackend((work) => event.waitUntil(work));
     const target = backendApiUrl(pathname, search, base);
-    if (target) return NextResponse.rewrite(target, { headers: { "x-montakun-backend": role } });
+    if (target)
+      return NextResponse.rewrite(target, {
+        request: { headers: forwardedHeaders(req.headers, new URL(target)) },
+        headers: { "x-montakun-backend": role },
+      });
   }
 
   const res = intl(req);

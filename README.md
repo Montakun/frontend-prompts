@@ -7,6 +7,7 @@ Repo này chỉ có giao diện. Dữ liệu và nghiệp vụ nằm ở [Montak
 - Server Components gọi `BACKEND_URL` qua `src/server/backend.ts` và chuyển kèm cookie đăng nhập, nên backend thấy đúng người dùng.
 - Trình duyệt gọi `/api/*` trên chính site này, `src/proxy.ts` chuyển tiếp sang backend. `BACKEND_URL` được đọc lúc chạy (không đóng cứng lúc build), nên một bản build hay một image Docker dùng được với backend bất kỳ.
 - Có hai backend dùng chung một database: `BACKEND_URL` là backend chính (Render), `BACKEND_FALLBACK_URL` là dự phòng (Fly.io). `src/lib/backend-pool.ts` kiểm tra backend chính ở nền mỗi 20 giây; khi nó chết hoặc quá chậm thì các lượt gọi sau chuyển sang dự phòng, rồi tự quay lại khi nó sống. Header `x-montakun-backend` của `/api/*` cho biết backend nào vừa trả lời.
+- `EDGE_SECRET` (từ 32 ký tự, giống backend) đi kèm mọi lượt gọi backend, cùng địa chỉ IP thật của khách (`src/lib/edge.ts`). Khi backend cũng đặt biến này, địa chỉ công khai của Render và Fly.io không trả lời ai khác. **Đặt ở Vercel và deploy website trước, rồi mới đặt ở backend.**
 
 ## Chạy local
 
