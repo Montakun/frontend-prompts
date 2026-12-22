@@ -5,6 +5,7 @@ import {
   RECHECK_DOWN_MS,
   RECHECK_UP_MS,
   resetBackendPool,
+  STALE_MS,
 } from "./backend-pool";
 
 const PRIMARY = "https://primary.test";
@@ -69,6 +70,13 @@ describe("pickBackend", () => {
     vi.advanceTimersByTime(RECHECK_DOWN_MS + 1);
     expect(await recheck()).toBe(1);
     expect(await role()).toBe("primary");
+  });
+
+  it("does not trust what an idle instance saw minutes ago", async () => {
+    expect(await role()).toBe("primary");
+    primary = down;
+    vi.advanceTimersByTime(STALE_MS + 1);
+    expect(await role()).toBe("fallback");
   });
 
   it("treats an unhealthy answer as down", async () => {
