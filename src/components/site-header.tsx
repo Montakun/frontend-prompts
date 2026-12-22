@@ -5,7 +5,6 @@ import { Link } from "@/i18n/navigation";
 import type { Viewer } from "@/server/api-types";
 import { getHealth } from "@/server/backend";
 import { AccountMenu } from "./account-menu";
-import { AskButton } from "./ask-drawer";
 import { HeaderNav } from "./header-nav";
 import { HeaderSearch } from "./header-search";
 import { LanguageSwitch } from "./language-switch";
@@ -51,7 +50,6 @@ export async function SiteHeader({
         </Link>
         <HeaderNav label={t("main")} items={items} />
         <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:gap-3">
-          <AskButton signedIn={Boolean(viewer)} />
           <HeaderSearch />
           {viewer ? (
             <>
