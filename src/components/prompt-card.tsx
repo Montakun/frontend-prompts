@@ -1,6 +1,6 @@
 "use client";
 
-import { cx } from "@montaku/ui";
+import { cx } from "@montakun/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useReducer, type FocusEvent } from "react";
 import { Link } from "@/i18n/navigation";

@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon, CopyIcon, CreditIcon, cx } from "@montaku/ui";
+import { CloseIcon, CopyIcon, CreditIcon, cx } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
@@ -50,7 +50,7 @@ type Phase = "closed" | "loading" | "ready" | "starting" | "sending";
 
 /**
  * "Try it" as a chat over the current page (concept A, chosen 2026-12-18): the author's prompt
- * on the left, a chat with Montaku's model on the right. 1 Credit opens a chat of N messages;
+ * on the left, a chat with Montakun's model on the right. 1 Credit opens a chat of N messages;
  * images and short videos can be attached (a video goes as a few frames).
  */
 export function TryChat({
@@ -397,7 +397,7 @@ export function TryChat({
                       </div>
                     ) : (
                       <div key={m.id} className="flex max-w-[600px] flex-col gap-2.5">
-                        <span className="text-ink-muted text-xs">Montaku</span>
+                        <span className="text-ink-muted text-xs">Montakun</span>
                         {m.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element -- inline data URL
                           <img
@@ -414,7 +414,7 @@ export function TryChat({
                             {m.imageUrl ? (
                               <a
                                 href={m.imageUrl}
-                                download={`montaku-try-${m.id.slice(0, 8)}.jpg`}
+                                download={`montakun-try-${m.id.slice(0, 8)}.jpg`}
                                 className="btn btn-vien min-h-9 px-3 text-[13px]"
                               >
                                 {t("download")}

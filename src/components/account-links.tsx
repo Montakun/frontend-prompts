@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditIcon } from "@montaku/ui";
+import { CreditIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 

@@ -31,9 +31,9 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const viewerP = getViewer();
-  const f = await filtersFor(await searchParams, viewerP);
+  const f = await filtersFor(await searchParams, viewerP, "/");
   const query = { tab: f.tab, kind: f.kind, model: f.model, lang: f.lang, q: f.q };
-  const first = f.tab === "new" && !f.q && !f.kind && !f.model && !f.lang;
+  const first = f.tab === "mix" && !f.q && !f.kind && !f.model && !f.lang;
 
   const [viewer, page, trending, models, latestSerial, t, format] = await Promise.all([
     viewerP,
@@ -52,7 +52,12 @@ export default async function HomePage({
     timeZone: "UTC",
   });
   const items = page?.items ?? [];
-  const stack = items.filter((p) => p.media.kind !== "video" || p.media.poster);
+  // The two big cards on top look best with a picture; text-only prompts fill in when there is none.
+  const showable = items.filter((p) => p.media.kind !== "video" || p.media.poster);
+  const stack = [
+    ...showable.filter((p) => p.media.src || p.media.poster),
+    ...showable.filter((p) => !p.media.src && !p.media.poster),
+  ];
   const filtered = Boolean(f.kind || f.model || f.lang);
 
   return (

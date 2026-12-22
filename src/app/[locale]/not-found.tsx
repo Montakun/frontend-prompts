@@ -1,4 +1,4 @@
-import { buttonClass } from "@montaku/ui";
+import { buttonClass } from "@montakun/ui";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 

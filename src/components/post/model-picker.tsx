@@ -10,7 +10,7 @@ import { type ComboGroup, Combobox } from "./combobox";
 const CUSTOM = "__custom__";
 
 /**
- * Model field: free text with grouped suggestions (models already used on Montaku first,
+ * Model field: free text with grouped suggestions (models already used on Montakun first,
  * then the curated list in src/data/models.ts by kind).
  */
 export function ModelPicker({

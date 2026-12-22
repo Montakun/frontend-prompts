@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkIcon } from "@montaku/ui";
+import { BookmarkIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";

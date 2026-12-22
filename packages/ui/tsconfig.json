@@ -1,5 +1,5 @@
 {
-  "extends": "@montaku/config/tsconfig/library.json",
+  "extends": "@montakun/config/tsconfig/library.json",
   "compilerOptions": { "types": ["node"] },
   "include": ["src"]
 }

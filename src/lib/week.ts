@@ -1,4 +1,4 @@
-import { isoWeek } from "@montaku/core";
+import { isoWeek } from "@montakun/core";
 
 /** "Week 49" and its Monday–Sunday range, counted in Asia/Ho_Chi_Minh (BA decision 8). */
 export function vnWeek(now = new Date()) {

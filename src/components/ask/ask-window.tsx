@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowIcon, CloseIcon, CreditIcon, cx } from "@montaku/ui";
+import { ArrowIcon, CloseIcon, CreditIcon, cx } from "@montakun/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
@@ -17,7 +17,7 @@ import { Moc } from "./moc";
  * this browser until midnight (Vietnam). Every question stands alone: there is no chat memory.
  */
 
-const REMEMBER_KEY = "montaku.ask.payWithoutAsking";
+const REMEMBER_KEY = "montakun.ask.payWithoutAsking";
 /** Vietnam calendar day, the same day the backend counts free answers in. */
 const vnDay = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 const remembered = () => {

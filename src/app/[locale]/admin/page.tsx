@@ -1,8 +1,9 @@
-import { buttonClass } from "@montaku/ui";
+import { buttonClass } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminActions, AdminSettingsForm } from "@/components/admin-actions";
+import { AdminOverview } from "@/components/admin-overview";
 import { PromptCard } from "@/components/prompt-card";
 import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
@@ -23,9 +24,9 @@ export async function generateMetadata({
 }
 
 const QUEUES: AdminQueueType[] = ["reports", "flagged", "milestone"];
-type View = AdminQueueType | "audit" | "settings";
+type View = AdminQueueType | "overview" | "audit" | "settings";
 
-/** Moderation desk (SRS screen 7, T-MO-03). Anyone but an admin gets a plain 404. */
+/** Site overview and moderation desk (SRS screen 7, T-MO-03). Anyone but an admin gets a plain 404. */
 export default async function AdminPage({
   params,
   searchParams,
@@ -42,7 +43,7 @@ export default async function AdminPage({
   const view: View =
     raw === "audit" || raw === "settings" || QUEUES.includes(raw as AdminQueueType)
       ? (raw as View)
-      : "reports";
+      : "overview";
   const cursor = one(sp.cursor);
   const [t, tr, ts, format] = await Promise.all([
     getTranslations("admin"),
@@ -51,10 +52,14 @@ export default async function AdminPage({
     getFormatter(),
   ]);
   const queue =
-    view !== "audit" && view !== "settings" ? await backend.adminQueue(view, cursor) : null;
+    view !== "overview" && view !== "audit" && view !== "settings"
+      ? await backend.adminQueue(view, cursor)
+      : null;
+  const overview = view === "overview" ? await backend.adminOverview() : null;
   const audit = view === "audit" ? await backend.adminAudit(cursor) : null;
   const settings = view === "settings" ? await backend.adminSettings() : null;
   const tabs: { key: View; label: string }[] = [
+    { key: "overview", label: t("overview") },
     ...QUEUES.map((q) => ({ key: q, label: t(q) })),
     { key: "audit", label: t("audit") },
     { key: "settings", label: t("settings") },
@@ -76,6 +81,8 @@ export default async function AdminPage({
           </Link>
         ))}
       </nav>
+
+      {overview ? <AdminOverview data={overview} /> : null}
 
       {queue ? (
         queue.items.length === 0 ? (
@@ -122,7 +129,7 @@ export default async function AdminPage({
         <div className="mt-6">
           <a
             href="/api/admin/audit?format=csv"
-            download="montaku-audit.csv"
+            download="montakun-audit.csv"
             className={buttonClass("muc")}
           >
             {t("auditCsv")}
@@ -160,12 +167,14 @@ export default async function AdminPage({
                           timeStyle: "short",
                         })}
                       </td>
-                      <td className="py-2 pr-4">{a.actor?.displayName ?? "—"}</td>
+                      <td className="py-2 pr-4">
+                        {a.actor ? (a.actor === "system" ? t("systemActor") : `@${a.actor}`) : "—"}
+                      </td>
                       <td className="py-2 pr-4 font-mono">{a.action}</td>
                       <td className="py-2 pr-4 font-mono text-xs">
                         {a.targetType ?? ""} {a.targetId?.slice(0, 8) ?? ""}
                       </td>
-                      <td className="py-2">{a.note ?? ""}</td>
+                      <td className="py-2">{a.reason ?? ""}</td>
                     </tr>
                   ))}
                 </tbody>

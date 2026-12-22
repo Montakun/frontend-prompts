@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, buttonClass, MenuIcon, CloseIcon } from "@montaku/ui";
+import { Avatar, buttonClass, MenuIcon, CloseIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useId } from "react";
 import { Link, usePathname } from "@/i18n/navigation";

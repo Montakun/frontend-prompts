@@ -1,13 +1,13 @@
 "use client";
 
-import { Button } from "@montaku/ui";
+import { Button } from "@montakun/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { SignInProvider } from "@/lib/env";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 /**
- * Supabase Auth (shared with Montaku Video). Production shows Google only; GitHub and the email
+ * Supabase Auth (shared with Montakun Video). Production shows Google only; GitHub and the email
  * magic link appear when SIGN_IN_PROVIDERS lists them.
  */
 export function SignInForm({ providers }: { providers: SignInProvider[] }) {

@@ -1,4 +1,4 @@
-// Shared flat config for every TypeScript package in Montaku.
+// Shared flat config for every TypeScript package in Montakun.
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import globals from "globals";

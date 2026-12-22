@@ -1,4 +1,4 @@
-import { Avatar, buttonClass } from "@montaku/ui";
+import { Avatar, buttonClass } from "@montakun/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";

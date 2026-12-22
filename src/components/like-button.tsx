@@ -1,6 +1,6 @@
 "use client";
 
-import { cx, HeartIcon } from "@montaku/ui";
+import { cx, HeartIcon } from "@montakun/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";

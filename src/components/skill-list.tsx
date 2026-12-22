@@ -1,4 +1,4 @@
-import { Avatar } from "@montaku/ui";
+import { Avatar } from "@montakun/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Skill } from "@/server/api-types";

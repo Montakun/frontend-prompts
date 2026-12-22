@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon, SearchIcon } from "@montaku/ui";
+import { CloseIcon, SearchIcon } from "@montakun/ui";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import { usePopover } from "@/lib/use-popover";

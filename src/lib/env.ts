@@ -8,8 +8,10 @@ const blankAsUnset = (env: Record<string, string | undefined>) =>
 /** Settings the frontend needs on the server. Secrets live in the backend repo, never here. */
 export const envSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
-  /** Where the Montaku backend runs. Server Components call it; src/proxy.ts forwards /api/* to it. */
+  /** Where the Montakun backend runs. Server Components call it; src/proxy.ts forwards /api/* to it. */
   BACKEND_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:4000"),
+  /** Standby backend, used while BACKEND_URL does not answer (src/lib/backend-pool.ts). */
+  BACKEND_FALLBACK_URL: z.url({ protocol: /^https?$/ }).optional(),
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
   /** Shown on /privacy and /terms for data and account requests. Unset: those pages point to Settings. */

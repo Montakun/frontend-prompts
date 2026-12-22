@@ -44,9 +44,11 @@ test("T-SO-03 comment on a ticket", async ({ page }) => {
   const body = `How many steps did this take? ${stamp()}`;
   await page.getByLabel("Your comment").fill(body);
   await page.getByRole("button", { name: "Post comment" }).click();
-  await expect(page.getByText(body)).toBeVisible();
+  // In the list, not in the text box that still holds it while the comment is being sent.
+  const posted = page.getByRole("listitem").filter({ hasText: body });
+  await expect(posted).toBeVisible();
   await page.reload();
-  await expect(page.getByText(body)).toBeVisible();
+  await expect(posted).toBeVisible();
 });
 
 test("T-SO-04 follow a creator", async ({ page }) => {
@@ -112,7 +114,8 @@ test("T-PO-01 T-PO-02 T-MD-01 T-UC-02 post a ticket from a PNG and see it on the
   await expect(page).toHaveURL(/\/en\/p\//, { timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 
-  await page.goto("/en");
+  // The home feed is shuffled, so a new prompt is looked up by its title.
+  await page.goto(`/en/search?q=${encodeURIComponent(title)}`);
   await expect(feedTickets(page).filter({ hasText: title }).first()).toBeVisible();
 });
 
@@ -242,10 +245,20 @@ test("T-MO-03 T-UC-05 admin hides a reported ticket", async ({ page, browser }) 
 
   // Gone from the public feed and the public page.
   await page.context().clearCookies();
-  await page.goto("/en");
+  await page.goto(`/en/search?q=${encodeURIComponent(title)}`);
   await expect(feedTickets(page).filter({ hasText: title })).toHaveCount(0);
   const res = await page.request.get(`/en/p/${printed.slug}`);
   expect(res.status()).toBe(404);
+});
+
+test("admin sees the overview first, and the audit log names who did what", async ({ page }) => {
+  await signIn(page, USERS.admin);
+  await page.goto("/en/admin");
+  await expect(page.getByRole("heading", { name: "Prompts by kind" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Image/ })).toBeVisible();
+  await page.getByRole("link", { name: "Audit log" }).click();
+  const row = page.getByRole("row").filter({ hasText: "E2E: spam report confirmed" }).first();
+  await expect(row).toContainText("@admin");
 });
 
 test("T-AU-04 sign out returns to the feed as a visitor", async ({ page }) => {
@@ -284,7 +297,7 @@ test("T-PO-03 a post draft autosaves after 5 s and survives a reload", async ({
   const saved = items.find((i) => i.title === title);
   expect(saved, "draft listed under GET /me/prompts?status=draft").toBeTruthy();
   await page.context().clearCookies();
-  await page.goto("/en");
+  await page.goto(`/en/search?q=${encodeURIComponent(title)}`);
   await expect(feedTickets(page).filter({ hasText: title })).toHaveCount(0);
 
   // Same browser: reload restores the form.

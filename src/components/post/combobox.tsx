@@ -1,6 +1,6 @@
 "use client";
 
-import { cx } from "@montaku/ui";
+import { cx } from "@montakun/ui";
 import { type InputHTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
 
 export interface ComboOption {

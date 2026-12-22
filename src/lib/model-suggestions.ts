@@ -7,7 +7,7 @@ export type SuggestionGroupKey = "used" | ModelGroup;
 export interface ModelOption {
   value: string;
   vendor?: string;
-  /** Prompts on Montaku that name this model (only for the "used" group). */
+  /** Prompts on Montakun that name this model (only for the "used" group). */
   count?: number;
 }
 

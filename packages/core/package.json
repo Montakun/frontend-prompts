@@ -1,5 +1,5 @@
 {
-  "name": "@montaku/core",
+  "name": "@montakun/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@montaku/config": "workspace:*",
+    "@montakun/config": "workspace:*",
     "eslint": "^9.39.0",
     "vitest": "^5.1.2"
   }

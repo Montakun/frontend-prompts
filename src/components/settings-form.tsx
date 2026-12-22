@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Button, TrashIcon } from "@montaku/ui";
+import { Avatar, Button, TrashIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useRouter } from "@/i18n/navigation";

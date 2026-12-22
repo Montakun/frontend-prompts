@@ -1,5 +1,5 @@
 {
-  "name": "@montaku/ui",
+  "name": "@montakun/ui",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@montaku/config": "workspace:*",
+    "@montakun/config": "workspace:*",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.0",
     "eslint": "^9.39.0",

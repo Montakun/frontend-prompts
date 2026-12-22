@@ -60,14 +60,14 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
     metadataBase: new URL(env().NEXT_PUBLIC_SITE_URL),
-    title: { default: t("title"), template: `%s · Montaku Prompts` },
+    title: { default: t("title"), template: `%s · Montakun Prompts` },
     description: t("description"),
     openGraph: {
       title: t("title"),
       description: t("description"),
       locale: locale === "vi" ? "vi_VN" : "en_US",
       alternateLocale: locale === "vi" ? "en_US" : "vi_VN",
-      siteName: "Montaku Prompts",
+      siteName: "Montakun Prompts",
       type: "website",
     },
     twitter: { card: "summary_large_image" },

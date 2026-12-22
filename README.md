@@ -1,4 +1,4 @@
-# Montaku Prompts (frontend)
+# Montakun Prompts (frontend)
 
 Sổ cái công khai các prompt AI. Mỗi prompt là một "phiếu" đánh số, kèm kết quả, model và thông số. Stack: Next.js 16 (App Router), next-intl (tiếng Anh mặc định ở `/en`, tiếng Việt ở `/vi`), Tailwind 4, design system "Phiếu" (xem `DESIGN.md`).
 
@@ -6,6 +6,7 @@ Repo này chỉ có giao diện. Dữ liệu và nghiệp vụ nằm ở [Montak
 
 - Server Components gọi `BACKEND_URL` qua `src/server/backend.ts` và chuyển kèm cookie đăng nhập, nên backend thấy đúng người dùng.
 - Trình duyệt gọi `/api/*` trên chính site này, `src/proxy.ts` chuyển tiếp sang backend. `BACKEND_URL` được đọc lúc chạy (không đóng cứng lúc build), nên một bản build hay một image Docker dùng được với backend bất kỳ.
+- Có hai backend dùng chung một database: `BACKEND_URL` là backend chính (Render), `BACKEND_FALLBACK_URL` là dự phòng (Fly.io). `src/lib/backend-pool.ts` kiểm tra backend chính ở nền mỗi 20 giây; khi nó chết hoặc quá chậm thì các lượt gọi sau chuyển sang dự phòng, rồi tự quay lại khi nó sống. Header `x-montakun-backend` của `/api/*` cho biết backend nào vừa trả lời.
 
 ## Chạy local
 
@@ -29,7 +30,7 @@ Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
 
 Cả stack (Postgres 17 + backend + frontend) trong `compose.yaml`, chỉ để chạy local và demo. Production vẫn là Vercel + Supabase.
 
-Cần Docker và checkout repo backend, mặc định ở `../../backend` (bố cục workspace Montaku). Backend được build bằng `Dockerfile` của chính repo đó.
+Cần Docker và checkout repo backend, mặc định ở `../../backend` (bố cục workspace Montakun). Backend được build bằng `Dockerfile` của chính repo đó.
 
 ```bash
 docker compose up --build
@@ -49,11 +50,11 @@ Mở http://localhost:3000, đăng nhập ở `/en/sign-in` bằng user mẫu (`
 Chỉ build image frontend:
 
 ```bash
-docker build -t montaku-frontend-prompts .
+docker build -t montakun-frontend-prompts .
 ```
 
 ```bash
-docker run -p 3000:3000 -e BACKEND_URL=http://host.docker.internal:4000 montaku-frontend-prompts
+docker run -p 3000:3000 -e BACKEND_URL=http://host.docker.internal:4000 montakun-frontend-prompts
 ```
 
 - **Lúc chạy (`-e`):** `BACKEND_URL` (mặc định `http://backend:4000`, tên service trong compose), `NEXT_PUBLIC_SITE_URL` cho phía server.

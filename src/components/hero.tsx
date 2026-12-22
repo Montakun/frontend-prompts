@@ -1,4 +1,4 @@
-import { Seal } from "@montaku/ui";
+import { Seal } from "@montakun/ui";
 import { getTranslations } from "next-intl/server";
 import type { Card } from "@/server/api-types";
 import { PromptCard } from "./prompt-card";

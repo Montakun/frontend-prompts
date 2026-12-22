@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, ChevronIcon } from "@montaku/ui";
+import { Avatar, ChevronIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { usePopover } from "@/lib/use-popover";

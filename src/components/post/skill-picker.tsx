@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseIcon } from "@montaku/ui";
+import { CloseIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";

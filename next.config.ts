@@ -15,7 +15,7 @@ const config: NextConfig = {
   output: "standalone",
   // Trace from this repo root, so packages/* (pnpm workspace) and its node_modules are included.
   outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)),
-  transpilePackages: ["@montaku/core", "@montaku/ui"],
+  transpilePackages: ["@montakun/core", "@montakun/ui"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: r2Host ? [{ protocol: "https", hostname: r2Host }] : [],
@@ -24,6 +24,17 @@ const config: NextConfig = {
   // No `rewrites()` for /api/*: src/proxy.ts forwards it to BACKEND_URL read at request time, so
   // the same build (or Docker image) works against any backend. Rewrites here would freeze
   // BACKEND_URL at build time.
+  // The first address of the site keeps working for old links and shared posts.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/|auth/).*)",
+        has: [{ type: "host", value: "montaku-prompts.vercel.app" }],
+        destination: "https://montakun.com/:path",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

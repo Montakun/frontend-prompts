@@ -9,7 +9,7 @@ export default function RootNotFound() {
       >
         <h1>Not found</h1>
         <p>
-          <Link href="/en">Back to Montaku Prompts</Link>
+          <Link href="/en">Back to Montakun Prompts</Link>
         </p>
       </body>
     </html>

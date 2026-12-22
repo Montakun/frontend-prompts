@@ -44,7 +44,7 @@ export function SealMark({ size = 38, ...p }: SVGProps<SVGSVGElement> & { size?:
   );
 }
 
-/** Lockup "montaku / PROMPTS · Nº 000482". */
+/** Lockup "montakun / PROMPTS · Nº 000482". */
 const SERIAL_LINE =
   "text-ink-muted mt-[3px] block font-mono text-[10px] leading-none tracking-[0.12em]";
 
@@ -63,7 +63,7 @@ export function Lockup({
       <SealMark />
       <span className={compact ? "max-[359px]:sr-only" : undefined}>
         <b className="font-display block text-[22px] leading-none font-extrabold tracking-tight">
-          montaku
+          montakun
         </b>
         <small
           // Two whole class strings: prettier-plugin-tailwindcss trims the space before a

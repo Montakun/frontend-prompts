@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@montaku/ui";
+import { Button } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { inAction, useAction } from "@/lib/use-action";

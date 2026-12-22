@@ -39,7 +39,7 @@ describe("messages", () => {
       "Prompt của bạn được nhiều người thích thì nhận Credit. Mốc thưởng đầu tiên là 50 lượt thích.",
     );
     expect(en.footer.credit).toBe(
-      "Credit works only inside Montaku. It can't be exchanged for money.",
+      "Credit works only inside Montakun. It can't be exchanged for money.",
     );
   });
   it("says what the site is in plain words: no ticket / stamp / print metaphor (PO, 05/12/2026)", () => {

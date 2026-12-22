@@ -1,6 +1,6 @@
 "use client";
 
-import { PlayIcon } from "@montaku/ui";
+import { PlayIcon } from "@montakun/ui";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {

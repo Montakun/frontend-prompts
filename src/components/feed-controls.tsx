@@ -1,4 +1,4 @@
-import { PROMPT_KINDS, PROMPT_LANGS, type PromptKind, type PromptLang } from "@montaku/core";
+import { PROMPT_KINDS, PROMPT_LANGS, type PromptKind, type PromptLang } from "@montakun/core";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
@@ -20,11 +20,14 @@ const STRIPE: Record<PromptKind | "all", string> = {
   agent: "var(--color-kind-agent)",
 };
 
+/** The home page shuffles; search results stay newest first. */
+const defaultTab = (pathname: "/" | "/search"): FeedTab => (pathname === "/" ? "mix" : "new");
+
 /** Query for a link that changes one filter and keeps the others. */
 function href(pathname: "/" | "/search", f: FeedFilters, change: Partial<FeedFilters>) {
   const next = { ...f, ...change };
   const query: Record<string, string> = {};
-  if (next.tab !== "new") query.tab = next.tab;
+  if (next.tab !== defaultTab(pathname)) query.tab = next.tab;
   if (next.kind) query.kind = next.kind;
   if (next.model) query.model = next.model;
   if (next.lang) query.lang = next.lang;
@@ -33,7 +36,7 @@ function href(pathname: "/" | "/search", f: FeedFilters, change: Partial<FeedFil
 }
 
 /**
- * Tabs New / Top week / Following and chips for kind (with its colour bar), model and prompt
+ * Tabs For you (home) or New (search) / Top week / Following and chips for kind (with its colour bar), model and prompt
  * language. Plain links: filtering works without JavaScript, is shareable and SSR-rendered.
  */
 export async function FeedControls({
@@ -49,7 +52,7 @@ export async function FeedControls({
 }) {
   const [t, tl] = await Promise.all([getTranslations("feed"), getTranslations("lang")]);
   const tabs: { key: FeedTab; label: string }[] = [
-    { key: "new", label: t("tabNew") },
+    pathname === "/" ? { key: "mix", label: t("tabMix") } : { key: "new", label: t("tabNew") },
     { key: "top-week", label: t("tabTop") },
     ...(signedIn ? [{ key: "following" as const, label: t("tabFollowing") }] : []),
   ];
@@ -147,7 +150,6 @@ export async function FeedControls({
   );
 }
 
-/** Reads tab/kind/model/lang/q from search params (invalid values are ignored). */
 /**
  * Filters for a feed page without waiting for the viewer: only `tab=following` depends on being
  * signed in, so every other URL starts its feed request at once instead of after GET /me.
@@ -155,19 +157,22 @@ export async function FeedControls({
 export async function filtersFor(
   sp: Record<string, string | string[] | undefined>,
   viewer: Promise<unknown>,
+  pathname: "/" | "/search",
 ): Promise<FeedFilters> {
-  const f = parseFilters(sp, true);
-  return f.tab === "following" ? parseFilters(sp, Boolean(await viewer)) : f;
+  const f = parseFilters(sp, true, pathname);
+  return f.tab === "following" ? parseFilters(sp, Boolean(await viewer), pathname) : f;
 }
 
+/** Reads tab/kind/model/lang/q from search params (invalid values are ignored). */
 export function parseFilters(
   sp: Record<string, string | string[] | undefined>,
   signedIn: boolean,
+  pathname: "/" | "/search",
 ): FeedFilters {
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const tabRaw = one(sp.tab);
   const tab: FeedTab =
-    tabRaw === "top-week" || (tabRaw === "following" && signedIn) ? tabRaw : "new";
+    tabRaw === "top-week" || (tabRaw === "following" && signedIn) ? tabRaw : defaultTab(pathname);
   const kindRaw = one(sp.kind);
   const kind = (PROMPT_KINDS as readonly string[]).includes(kindRaw ?? "")
     ? (kindRaw as PromptKind)

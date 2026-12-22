@@ -1,16 +1,22 @@
 import createIntlProxy from "next-intl/middleware";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { pickBackend } from "./lib/backend-pool";
 import { backendApiUrl } from "./lib/backend-url";
 import { refreshSupabaseSession } from "./lib/supabase/proxy";
 
 const intl = createIntlProxy(routing);
 
-export default async function proxy(req: NextRequest) {
+export default async function proxy(req: NextRequest, event: NextFetchEvent) {
   // The browser calls /api/* on this site; forward it (cookies included) to the backend.
-  // BACKEND_URL is read here, per request, not baked into the build.
-  const target = backendApiUrl(req.nextUrl.pathname, req.nextUrl.search);
-  if (target) return NextResponse.rewrite(target);
+  // BACKEND_URL is read here, per request, not baked into the build. A dead primary backend is
+  // replaced by BACKEND_FALLBACK_URL (lib/backend-pool.ts); each call is forwarded only once.
+  const { pathname, search } = req.nextUrl;
+  if (backendApiUrl(pathname, search)) {
+    const { base, role } = await pickBackend((work) => event.waitUntil(work));
+    const target = backendApiUrl(pathname, search, base);
+    if (target) return NextResponse.rewrite(target, { headers: { "x-montakun-backend": role } });
+  }
 
   const res = intl(req);
   return refreshSupabaseSession(req, res);

@@ -1,4 +1,4 @@
-import { Avatar, CreditStamp, Ticket } from "@montaku/ui";
+import { Avatar, CreditStamp, Ticket } from "@montakun/ui";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cardRatio } from "@/lib/masonry";

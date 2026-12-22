@@ -1,4 +1,4 @@
-# DESIGN.md · Montaku Prompts (concept A "Phiếu")
+# DESIGN.md · Montakun Prompts (concept A "Phiếu")
 
 Phúc chốt concept A ngày 04/12/2026, sau báo cáo R&D `research/2026-12-04-ui-ux-rnd.md`. File này thay cho bộ luật v1 "Son đỏ masonry"; bản v1 đã xoá theo yêu cầu của Phúc. Skill Impeccable, Taste và Emil đọc file này khi làm UI.
 
@@ -67,7 +67,7 @@ Text style trong Figma: Brush Hero, Brush, Display, H2, Title, Button, Body, Bod
 
 - **Mộc (logo).** Con dấu đỏ in hơi lệch, có vết mực, xoay -5°. Bên trong là chữ "M" với một khối con trỏ phía dưới.
   - Biến thể: mộc chính, mộc đảo màu, Tem 24 (favicon).
-  - Lockup: "montaku / PROMPTS · Nº 000482".
+  - Lockup: "montakun / PROMPTS · Nº 000482".
 - **Phiếu.**
   - Format: N 4:5, N 9:16, N 1:1, N 3:4, N 2:3, W 16:9, W 4:3.
   - Thuộc tính: Title, Meta, Creator, Likes, Kind, Serial, Excerpt.
@@ -107,7 +107,7 @@ Text style trong Figma: Brush Hero, Brush, Display, H2, Title, Button, Body, Bod
   - dòng sê-ri;
   - H1;
   - ô "BẢN IN" (mono);
-  - ba nút: Chép prompt / Mở trong Montaku Video / Like;
+  - ba nút: Chép prompt / Mở trong Montakun Video / Like;
   - bảng hoá đơn có chấm dẫn dòng (model, thông số, seed, lượt chép, remix);
   - ô Credit chỉ chủ phiếu thấy.
 - Dưới cùng là chuỗi remix: các phiếu nối nhau trên một đường gạch.
