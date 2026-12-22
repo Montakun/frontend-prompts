@@ -7,10 +7,12 @@ import { backendBase } from "./backend-url";
  *
  * Every server instance remembers what it last saw. A healthy primary is checked again every 20 s
  * and a dead one every 30 s, in the background, so visitors do not wait for the check. Only the
- * first request of a new instance waits for one.
+ * first request of a new instance waits for one, and the first after a quiet minute: an idle
+ * instance is frozen, and what it saw before says nothing about now.
  */
 export const RECHECK_UP_MS = 20_000;
 export const RECHECK_DOWN_MS = 30_000;
+export const STALE_MS = 60_000;
 export const PROBE_TIMEOUT_MS = 4_000;
 
 export type BackendRole = "primary" | "fallback";
@@ -80,9 +82,10 @@ export async function pickBackend(keepAlive?: KeepAlive): Promise<Backend> {
   const primary = primaryBackend();
   const fallback = fallbackBackend();
   if (!fallback) return primary;
-  if (up === undefined) {
+  const age = Date.now() - checkedAt;
+  if (up === undefined || age > STALE_MS) {
     await probePrimary();
-  } else if (Date.now() - checkedAt > (up ? RECHECK_UP_MS : RECHECK_DOWN_MS)) {
+  } else if (age > (up ? RECHECK_UP_MS : RECHECK_DOWN_MS)) {
     const check = probePrimary();
     keepAlive?.(check);
   }
