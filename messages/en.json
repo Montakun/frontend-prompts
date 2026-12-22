@@ -14,7 +14,8 @@
     "profile": "{name} (@{handle})",
     "profileDescription": "{count, plural, one {# prompt} other {# prompts}} shared on Montakun Prompts.",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Use"
+    "terms": "Terms of Use",
+    "feedback": "Feedback"
   },
   "nav": {
     "loadingPage": "Loading page…",
@@ -612,7 +613,8 @@
     "settingsError": "Settings didn't save. Check the values.",
     "more": "More",
     "overview": "Overview",
-    "systemActor": "System"
+    "systemActor": "System",
+    "feedback": "Feedback"
   },
   "adminOverview": {
     "users": "Members",
@@ -758,7 +760,7 @@
   },
   "legal": {
     "updated": "Last updated: {date}",
-    "updatedDate": "14 December 2026",
+    "updatedDate": "22 December 2026",
     "contactTitle": "Contact",
     "contactEmail": "For questions, or to ask us to access, correct or fully erase your data, email <email></email>. We reply within 30 days.",
     "contactSettings": "To delete your account, use Settings → Delete account. For anything else about your data, contact the Montakun team through the profile of an admin on this site. We reply within 30 days."
@@ -772,7 +774,7 @@
         "body": [
           "Google sign-in: when you sign in with Google we receive your email address, your name and your profile picture. We use only these basic details (Google's email and profile scopes). We do not get your Google password, contacts, Drive or anything else in your Google account.",
           "Your profile: a public handle (made from your name; you can change it), display name, bio, links, avatar and cover image, and your language choice.",
-          "What you post: prompts, the images and videos you upload as results, models and settings, skills, comments, likes, follows and reports.",
+          "What you post: prompts, the images and videos you upload as results, models and settings, skills, comments, likes, follows, reports and feedback you send us.",
           "Credit and try-runs: a record of every Credit you receive or spend, and the try-runs you start with their results.",
           "Technical data: session cookies that keep you signed in, a cookie for your language, and your IP address and browser details, which our hosting providers process to deliver pages, limit abuse and keep the service secure."
         ]
@@ -793,7 +795,7 @@
       {
         "title": "AI features",
         "body": [
-          "When you check a prompt or start a try-run, the prompt text and its settings are sent to Cloudflare Workers AI, which runs the AI model and returns the result. Try-run images are stored with your account. Do not put personal or secret information in prompts."
+          "When you check a prompt or start a try-run, the prompt text and its settings are sent to Cloudflare Workers AI, which runs the AI model and returns the result. Try-run images are stored with your account. Feedback you send us is checked for insults in the same way. Do not put personal or secret information in prompts."
         ]
       },
       {
@@ -805,7 +807,7 @@
       {
         "title": "Who helps us run the service",
         "body": [
-          "Supabase: database and sign-in (servers in Singapore). Cloudflare: storage of uploaded files (R2) and the AI models (Workers AI). Vercel: hosting of this website. Fly.io: hosting of our API (Singapore). Google: sign-in. Each of them processes data only to provide their service to us. Your data may be processed outside your country, including in Singapore and the United States."
+          "Supabase: database and sign-in (servers in Singapore). Cloudflare: storage of uploaded files (R2) and the AI models (Workers AI), and e-mail that brings your feedback to the site owner. Vercel: hosting of this website. Fly.io: hosting of our API (Singapore). Google: sign-in. Each of them processes data only to provide their service to us. Your data may be processed outside your country, including in Singapore and the United States."
         ]
       },
       {
@@ -925,6 +927,40 @@
     "invite": "What do you want to make? Ask me.",
     "name": "Mộc",
     "resets": "Free answers come back at midnight, Vietnam time."
+  },
+  "feedback": {
+    "link": "Send feedback",
+    "title": "Send feedback",
+    "intro": "Something broken, confusing or missing on Montakun? Tell us. It goes straight to the person who runs the site.",
+    "signIn": "Sign in to send feedback",
+    "kind": "What is it about?",
+    "kind_bug": "Something is broken",
+    "kind_idea": "An idea",
+    "kind_other": "Something else",
+    "message": "Your message",
+    "help": "For a bug: what you did, what happened, and which browser or phone you use. For an idea: what it would help you do.",
+    "example": "On Safari on my iPhone, the Copy button does nothing when I tap it.",
+    "placeholder_bug": "What did you do, and what happened?",
+    "placeholder_idea": "What would you like to be able to do?",
+    "placeholder_other": "Tell us what is on your mind",
+    "polite": "Criticism is welcome. Messages with insults or swear words are not accepted.",
+    "page": "We also send the page you came from:",
+    "send": "Send",
+    "sent": "Thank you, we have your message.",
+    "sentNext": "The site owner reads every one.",
+    "another": "Send another",
+    "tooShort": "Write at least {min} characters, so we can understand it.",
+    "abusive": "Please reword this part, then send again: {words}",
+    "tooMany": "You have sent a lot of feedback. Try again later.",
+    "error": "That didn't work. Try again.",
+    "filter": "Feedback by status",
+    "status_new": "New",
+    "status_done": "Done",
+    "status_flagged": "Insulting",
+    "flaggedHint": "The language check set these aside, and no e-mail was sent. If one is fine, move it back to New.",
+    "empty": "Nothing here.",
+    "markDone": "Mark as done",
+    "markNew": "Move to New"
   },
   "festive": {
     "skip": "Skip",

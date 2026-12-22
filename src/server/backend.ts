@@ -13,6 +13,8 @@ import type {
   Card,
   Detail,
   FeedPage,
+  FeedbackItem,
+  FeedbackStatus,
   FeedQuery,
   Health,
   LeaderboardRow,
@@ -139,5 +141,7 @@ export const backend = {
     getPrivate<Page<AdminQueueItem>>(`/admin/queue${queryString({ type, cursor })}`),
   adminAudit: (cursor?: string) =>
     getPrivate<Page<AuditRow>>(`/admin/audit${queryString({ format: "json", cursor })}`),
+  adminFeedback: (status: FeedbackStatus, cursor?: string) =>
+    getPrivate<Page<FeedbackItem>>(`/admin/feedback${queryString({ status, cursor })}`),
   adminSettings: () => getPrivate<Record<string, unknown>>("/admin/settings"),
 };

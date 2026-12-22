@@ -14,7 +14,8 @@
     "profile": "{name} (@{handle})",
     "profileDescription": "{count} prompt đã chia sẻ trên Montakun Prompts.",
     "privacy": "Chính sách quyền riêng tư",
-    "terms": "Điều khoản sử dụng"
+    "terms": "Điều khoản sử dụng",
+    "feedback": "Góp ý"
   },
   "nav": {
     "loadingPage": "Đang tải trang…",
@@ -612,7 +613,8 @@
     "settingsError": "Chưa lưu được cài đặt. Kiểm tra lại các giá trị.",
     "more": "Thêm",
     "overview": "Tổng quan",
-    "systemActor": "Hệ thống"
+    "systemActor": "Hệ thống",
+    "feedback": "Góp ý"
   },
   "adminOverview": {
     "users": "Người dùng",
@@ -758,7 +760,7 @@
   },
   "legal": {
     "updated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "14/12/2026",
+    "updatedDate": "22/12/2026",
     "contactTitle": "Liên hệ",
     "contactEmail": "Nếu có câu hỏi, hoặc muốn xem, sửa hay xoá hẳn dữ liệu của bạn, hãy gửi email tới <email></email>. Chúng tôi trả lời trong vòng 30 ngày.",
     "contactSettings": "Để xoá tài khoản, vào Cài đặt → Xoá tài khoản. Với các yêu cầu khác về dữ liệu, hãy liên hệ đội Montakun qua trang hồ sơ của quản trị viên trên trang này. Chúng tôi trả lời trong vòng 30 ngày."
@@ -772,7 +774,7 @@
         "body": [
           "Đăng nhập Google: khi bạn đăng nhập bằng Google, chúng tôi nhận email, họ tên và ảnh đại diện. Chúng tôi chỉ dùng các thông tin cơ bản này (quyền email và profile của Google). Chúng tôi không nhận mật khẩu Google, danh bạ, Drive hay dữ liệu nào khác trong tài khoản Google của bạn.",
           "Hồ sơ của bạn: tên người dùng công khai (tạo từ họ tên, bạn đổi được), tên hiển thị, giới thiệu, liên kết, ảnh đại diện, ảnh bìa và ngôn ngữ bạn chọn.",
-          "Nội dung bạn đăng: prompt, ảnh và video kết quả bạn tải lên, model và thông số, skill, bình luận, lượt thích, theo dõi và báo cáo.",
+          "Nội dung bạn đăng: prompt, ảnh và video kết quả bạn tải lên, model và thông số, skill, bình luận, lượt thích, theo dõi, báo cáo và góp ý bạn gửi cho chúng tôi.",
           "Credit và chạy thử: lịch sử mỗi lần bạn nhận hoặc dùng Credit, các lần chạy thử bạn bấm và kết quả.",
           "Dữ liệu kỹ thuật: cookie phiên để giữ đăng nhập, cookie ngôn ngữ, địa chỉ IP và thông tin trình duyệt mà các nhà cung cấp hosting xử lý để trả trang, chống lạm dụng và giữ an toàn cho dịch vụ."
         ]
@@ -793,7 +795,7 @@
       {
         "title": "Tính năng AI",
         "body": [
-          "Khi bạn kiểm tra prompt hoặc bấm chạy thử, nội dung prompt và thông số được gửi tới Cloudflare Workers AI để chạy model AI và trả kết quả. Ảnh chạy thử được lưu cùng tài khoản của bạn. Đừng đưa thông tin cá nhân hay bí mật vào prompt."
+          "Khi bạn kiểm tra prompt hoặc bấm chạy thử, nội dung prompt và thông số được gửi tới Cloudflare Workers AI để chạy model AI và trả kết quả. Ảnh chạy thử được lưu cùng tài khoản của bạn. Góp ý bạn gửi cũng được kiểm tra từ ngữ xúc phạm theo cách này. Đừng đưa thông tin cá nhân hay bí mật vào prompt."
         ]
       },
       {
@@ -805,7 +807,7 @@
       {
         "title": "Ai giúp chúng tôi vận hành dịch vụ",
         "body": [
-          "Supabase: cơ sở dữ liệu và đăng nhập (máy chủ ở Singapore). Cloudflare: lưu file tải lên (R2) và chạy model AI (Workers AI). Vercel: lưu trữ trang web. Fly.io: lưu trữ API (Singapore). Google: đăng nhập. Mỗi bên chỉ xử lý dữ liệu để cung cấp dịch vụ của họ cho chúng tôi. Dữ liệu của bạn có thể được xử lý ngoài Việt Nam, gồm Singapore và Hoa Kỳ."
+          "Supabase: cơ sở dữ liệu và đăng nhập (máy chủ ở Singapore). Cloudflare: lưu file tải lên (R2) và chạy model AI (Workers AI), và email chuyển góp ý của bạn tới người quản lý trang. Vercel: lưu trữ trang web. Fly.io: lưu trữ API (Singapore). Google: đăng nhập. Mỗi bên chỉ xử lý dữ liệu để cung cấp dịch vụ của họ cho chúng tôi. Dữ liệu của bạn có thể được xử lý ngoài Việt Nam, gồm Singapore và Hoa Kỳ."
         ]
       },
       {
@@ -925,6 +927,40 @@
     "invite": "Bạn muốn làm gì? Hỏi mình nhé.",
     "name": "Mộc",
     "resets": "Câu miễn phí có lại lúc 0:00."
+  },
+  "feedback": {
+    "link": "Gửi góp ý",
+    "title": "Gửi góp ý",
+    "intro": "Montakun có chỗ nào lỗi, khó dùng hay còn thiếu? Kể cho chúng tôi. Góp ý được gửi thẳng tới người quản lý trang.",
+    "signIn": "Đăng nhập để gửi góp ý",
+    "kind": "Bạn muốn nói về điều gì?",
+    "kind_bug": "Báo lỗi",
+    "kind_idea": "Ý tưởng",
+    "kind_other": "Chuyện khác",
+    "message": "Nội dung",
+    "help": "Nếu báo lỗi: bạn đã làm gì, chuyện gì xảy ra, dùng trình duyệt hay điện thoại nào. Nếu là ý tưởng: nó giúp bạn làm được gì.",
+    "example": "Trên Safari của iPhone, mình bấm nút Sao chép mà không thấy gì xảy ra.",
+    "placeholder_bug": "Bạn đã làm gì, và chuyện gì xảy ra?",
+    "placeholder_idea": "Bạn muốn làm được điều gì?",
+    "placeholder_other": "Bạn đang nghĩ gì, cứ viết ra",
+    "polite": "Chê thẳng cũng được. Nội dung có lời xúc phạm hoặc chửi tục sẽ không gửi được.",
+    "page": "Gửi kèm trang bạn vừa xem:",
+    "send": "Gửi",
+    "sent": "Cảm ơn bạn, chúng tôi đã nhận được góp ý.",
+    "sentNext": "Người quản lý trang đọc từng góp ý một.",
+    "another": "Gửi góp ý khác",
+    "tooShort": "Viết ít nhất {min} ký tự để chúng tôi hiểu được ý bạn.",
+    "abusive": "Bạn viết lại chỗ này rồi gửi lại nhé: {words}",
+    "tooMany": "Bạn đã gửi khá nhiều góp ý. Lát nữa thử lại nhé.",
+    "error": "Chưa được. Thử lại nhé.",
+    "filter": "Góp ý theo trạng thái",
+    "status_new": "Mới",
+    "status_done": "Đã xử lý",
+    "status_flagged": "Xúc phạm",
+    "flaggedHint": "Bộ lọc từ ngữ đã tách các góp ý này ra và không gửi email. Cái nào không có vấn đề thì chuyển lại về Mới.",
+    "empty": "Chưa có góp ý nào.",
+    "markDone": "Đánh dấu đã xử lý",
+    "markNew": "Chuyển về Mới"
   },
   "festive": {
     "skip": "Bỏ qua",

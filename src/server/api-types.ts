@@ -335,6 +335,25 @@ export interface AuditRow {
   [k: string]: unknown;
 }
 
+/** Feedback about the site (POST /feedback, GET /admin/feedback). */
+export type FeedbackKind = "bug" | "idea" | "other";
+export const FEEDBACK_KINDS: readonly FeedbackKind[] = ["bug", "idea", "other"];
+/** flagged: set aside by the language check, not e-mailed. */
+export type FeedbackStatus = "new" | "done" | "flagged";
+export const FEEDBACK_STATUSES: readonly FeedbackStatus[] = ["new", "done", "flagged"];
+/** Length of a message in characters, as the backend checks it. */
+export const FEEDBACK_LIMITS = { min: 10, max: 2000 };
+
+export interface FeedbackItem {
+  id: string;
+  kind: FeedbackKind;
+  message: string;
+  page: string | null;
+  status: FeedbackStatus;
+  createdAt: string;
+  author: Author;
+}
+
 /** GET /api/admin/overview */
 export interface AdminOverview {
   generatedAt: string;

@@ -3,6 +3,7 @@
 import { CreditIcon } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { FeedbackLink } from "./feedback-link";
 
 /** Profile, Credit (with the count) and Settings: shared by the account menu and the small-screen menu. */
 export function AccountLinks({
@@ -33,6 +34,7 @@ export function AccountLinks({
       <Link href="/me/settings" className={itemClass}>
         {t("settings")}
       </Link>
+      <FeedbackLink className={itemClass} />
       {admin ? (
         <Link href="/admin" className={itemClass}>
           {t("admin")}
