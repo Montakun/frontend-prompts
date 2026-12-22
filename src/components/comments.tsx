@@ -66,7 +66,9 @@ export function Comments({ promptId, signedIn }: { promptId: string; signedIn: b
       setError(
         err instanceof ApiError && err.status === 400
           ? t("tooLong", { max: format.number(LIMITS.commentMaxChars) })
-          : t("error"),
+          : err instanceof ApiError && err.status === 429
+            ? t("slowDown")
+            : t("error"),
       );
     } finally {
       setPosting(false);

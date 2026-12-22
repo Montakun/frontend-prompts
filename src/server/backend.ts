@@ -1,8 +1,9 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { cache } from "react";
 import { fetchBackend } from "@/lib/backend-pool";
+import { edgeHeaders, visitorIp } from "@/lib/edge";
 import { queryString } from "@/lib/query";
 import type {
   AdminOverview,
@@ -50,11 +51,13 @@ async function get<T>(
   // Shared data (same answer for every visitor) is sent without cookies and kept in Next's data
   // cache for `revalidate` seconds, so most page views skip that round trip to the backend.
   const shared = revalidate !== undefined;
-  const cookie = anonymous || shared ? "" : (await cookies()).toString();
+  const personal = !anonymous && !shared;
+  const cookie = personal ? (await cookies()).toString() : "";
+  const edge = edgeHeaders(personal ? visitorIp(await headers()) : null);
   const res = await fetchBackend(
     `/api${path}`,
     {
-      headers: cookie ? { cookie } : {},
+      headers: { ...edge, ...(cookie ? { cookie } : {}) },
       ...(shared ? { next: { revalidate } } : { cache: "no-store" as const }),
     },
     (work) => after(work),
