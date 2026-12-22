@@ -1,5 +1,5 @@
 import { Avatar } from "@montaku/ui";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Skill } from "@/server/api-types";
 
@@ -8,8 +8,9 @@ import type { Skill } from "@/server/api-types";
  * lives (repo, stars, licence) and how many prompts use it. On phones each row stacks into a block
  * with the prompt count on the right, so nothing scrolls sideways.
  */
-export async function SkillList({ items }: { items: Skill[] }) {
-  const [t, format] = await Promise.all([getTranslations("skills"), getFormatter()]);
+export function SkillList({ items }: { items: Skill[] }) {
+  const t = useTranslations("skills");
+  const format = useFormatter();
   return (
     <table className="w-full border-collapse text-left">
       <thead className="max-md:sr-only">
