@@ -1,5 +1,5 @@
 /**
- * Which festive effect the home page shows today. Dates are days in Vietnam (UTC+7, no DST),
+ * Which festive effect the website shows today. Dates are days in Vietnam (UTC+7, no DST),
  * both ends included. Only effects Phúc has approved are listed; the plan for the others is
  * "Hiệu ứng lễ và mùa" (project files, design/hieu-ung-le-mua).
  */
