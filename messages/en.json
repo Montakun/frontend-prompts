@@ -30,7 +30,7 @@
     "leaderboard": "Leaderboard",
     "skills": "Skills",
     "search": "Search prompts",
-    "searchPlaceholder": "Words or #number",
+    "searchPlaceholder": "Words or #600",
     "post": "Share your prompt",
     "language": "Language",
     "signIn": "Sign in",
@@ -361,7 +361,7 @@
   },
   "searchTips": {
     "label": "What you can search for",
-    "number": "The number on a prompt finds that one",
+    "number": "A prompt number finds that one",
     "subjectExample": "portrait",
     "subject": "A subject, with or without accents",
     "model": "A model or an author",

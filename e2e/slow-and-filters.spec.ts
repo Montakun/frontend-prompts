@@ -59,7 +59,7 @@ test("T-SR-03 the search box says that a number finds a prompt", async ({ page, 
   if (!(await field.isVisible()))
     await page.locator("header").getByRole("button", { name: "Search prompts" }).click();
   await field.click();
-  await expect(page.getByText("The number on a prompt finds that one")).toBeVisible();
+  await expect(page.getByText("A prompt number finds that one")).toBeVisible();
   await field.fill(String(serial));
   await page.getByRole("button", { name: `Find prompt #${serial}` }).click();
   await expect(page).toHaveURL(new RegExp(`/search\\?q=${serial}$`));
