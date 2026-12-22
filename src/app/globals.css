@@ -653,6 +653,10 @@
     height: 100%;
     pointer-events: none;
   }
+  /* The menus and the search of the header open inside it: the effect goes behind the header. */
+  body:has([data-ledge="header"] [aria-expanded="true"]) .festive-canvas {
+    z-index: 19;
+  }
   .festive-skip {
     position: fixed;
     bottom: 16px;
