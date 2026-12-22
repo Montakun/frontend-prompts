@@ -1,11 +1,7 @@
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import {
-  Be_Vietnam_Pro,
-  Bricolage_Grotesque,
-  IBM_Plex_Mono,
-  Shantell_Sans,
-} from "next/font/google";
+import { Be_Vietnam_Pro, Bricolage_Grotesque, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
@@ -22,30 +18,34 @@ import { backend, getViewer } from "@/server/backend";
 import "../globals.css";
 
 // Self-hosted by next/font, split by unicode-range: /en pages only fetch Latin files (NFR-UI-04).
+// "optional": on a slow connection the text stays in the fallback font until the next page load,
+// instead of changing font (and line breaks) while someone reads. The files are preloaded, so on
+// a normal connection the first page already has them.
 const ui = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-ui-src",
-  display: "swap",
+  display: "optional",
 });
 const display = Bricolage_Grotesque({
   subsets: ["latin", "vietnamese"],
   weight: ["800"],
   variable: "--font-display-src",
-  display: "swap",
+  display: "optional",
 });
-const brush = Shantell_Sans({
-  subsets: ["latin", "vietnamese"],
-  axes: ["INFM", "BNCE"],
+// The one cut the site uses (weight 800, INFM 100, BNCE 0; Latin and Vietnamese): 33 KB. The
+// variable file from Google Fonts is 170 KB and made the headline change font seconds later.
+const brush = localFont({
+  src: "../../fonts/shantell-sans-800.woff2",
+  weight: "800",
   variable: "--font-brush-src",
-  display: "swap",
-  preload: false,
+  display: "optional",
 });
 const mono = IBM_Plex_Mono({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "700"],
   variable: "--font-mono-src",
-  display: "swap",
+  display: "optional",
 });
 
 export function generateStaticParams() {

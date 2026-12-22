@@ -1,6 +1,8 @@
 import { buttonClass, SearchIcon } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { type ComponentProps, Suspense } from "react";
+import { RowsSkeleton } from "@/components/page-skeleton";
 import { SkillResults } from "@/components/skill-results";
 import { one, queryString } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
@@ -33,10 +35,8 @@ export default async function SkillsPage({
   const sortRaw = one(sp.sort);
   const sort = SKILL_SORTS.includes(sortRaw as SkillSort) ? (sortRaw as SkillSort) : undefined;
   const endpoint = `/skills${queryString({ q, type, sort })}`;
-  const [t, page] = await Promise.all([
-    getTranslations("skills"),
-    backend.skills({ q, type, sort }).catch(() => ({ items: [], nextCursor: null })),
-  ]);
+  const page = backend.skills({ q, type, sort }).catch(() => ({ items: [], nextCursor: null }));
+  const t = await getTranslations("skills");
 
   return (
     <section className="wrap py-10 md:py-16">
@@ -90,12 +90,27 @@ export default async function SkillsPage({
         <button className={buttonClass("muc")}>{t("search")}</button>
       </form>
       <div className="mt-8">
-        {page.items.length ? (
-          <SkillResults key={endpoint} initial={page} endpoint={endpoint} />
-        ) : (
-          <p className="brush text-ink-muted py-10 text-[28px]">{t("empty")}</p>
-        )}
+        <Suspense fallback={<RowsSkeleton />}>
+          <Results key={endpoint} page={page} endpoint={endpoint} emptyText={t("empty")} />
+        </Suspense>
       </div>
     </section>
+  );
+}
+
+async function Results({
+  page,
+  endpoint,
+  emptyText,
+}: {
+  page: Promise<ComponentProps<typeof SkillResults>["initial"]>;
+  endpoint: string;
+  emptyText: string;
+}) {
+  const initial = await page;
+  return initial.items.length ? (
+    <SkillResults initial={initial} endpoint={endpoint} />
+  ) : (
+    <p className="brush text-ink-muted py-10 text-[28px]">{emptyText}</p>
   );
 }

@@ -40,7 +40,7 @@
   --color-state-failed: #8a2e12;
 
   /* Fonts: apps set the --font-*-src variables with next/font (self-hosted, unicode-range split). */
-  --font-brush: var(--font-brush-src), "Shantell Sans", cursive;
+  --font-brush: var(--font-brush-src), "Shantell Sans", system-ui, sans-serif;
   --font-display: var(--font-display-src), "Bricolage Grotesque", system-ui, sans-serif;
   --font-sans: var(--font-ui-src), "Be Vietnam Pro", system-ui, sans-serif;
   --font-mono: var(--font-mono-src), "IBM Plex Mono", ui-monospace, monospace;

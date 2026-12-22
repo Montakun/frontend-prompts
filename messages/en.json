@@ -62,6 +62,13 @@
     "filters": "Filter by kind",
     "modelFilter": "Model",
     "anyModel": "Any model",
+    "pickModels": "Choose models",
+    "pickModelsHint": "Tick as many as you like. You will see prompts made with any of them.",
+    "findModel": "Find a model",
+    "noModel": "No model with that name.",
+    "untickModels": "Untick all",
+    "showModels": "{count, plural, =0 {Show every model} one {Show # model} other {Show # models}}",
+    "closeModels": "Close the model list",
     "langFilter": "Prompt language",
     "anyLang": "Any language",
     "clear": "Clear filters",
@@ -336,7 +343,7 @@
   "search": {
     "title": "Search prompts",
     "submit": "Search",
-    "prompt": "Search titles, prompts and tags. Accents are optional: “pho” finds “phở”.",
+    "prompt": "Search titles, prompts, tags and authors, or type a number such as #476. Accents are optional: “pho” finds “phở”.",
     "results": "{count, plural, one {# prompt} other {# prompts}} for “{q}”"
   },
   "skills": {

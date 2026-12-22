@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@montakun/ui/styles/theme.css";
 @import "@montakun/ui/styles/phieu.css";
+@import "./headline-font.css";
 
 @source "../../../../packages/ui/src";
 
@@ -261,6 +262,10 @@
     .card-skeleton > div {
       animation: none;
     }
+  }
+
+  .brush.hero-title {
+    font-family: "Montakun Headline", var(--font-brush);
   }
 
   /* ---------- ticker under the hero ---------- */
