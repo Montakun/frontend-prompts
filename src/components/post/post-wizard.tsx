@@ -288,6 +288,16 @@ export function PostWizard({
     }
   }
 
+  // On a slow connection the button already works before this script runs, and React never hears
+  // about a file chosen then. Pick it up once, when the form starts.
+  useEffect(() => {
+    const input = fileInput.current;
+    if (!input?.files?.length) return;
+    void addFiles(input.files);
+    input.value = "";
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only for files chosen before the start
+  }, []);
+
   const errors1 = stepErrors(d, 1);
   const errors2 = stepErrors(d, 2);
   const err = (field: keyof PostDraft): string | undefined => {
