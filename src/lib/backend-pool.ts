@@ -6,9 +6,10 @@ import { backendBase } from "./backend-url";
  * same database, so visitors notice nothing. Without a fallback everything goes to the primary.
  *
  * Every server instance remembers what it last saw. A healthy primary is checked again every 20 s
- * and a dead one every 30 s, in the background, so visitors do not wait for the check. Only the
- * first request of a new instance waits for one, and the first after a quiet minute: an idle
- * instance is frozen, and what it saw before says nothing about now.
+ * and a dead one every 30 s, in the background, so visitors do not wait for the check. A new
+ * instance, or one that was quiet for a minute (an idle instance is frozen, and what it saw before
+ * says nothing about now), does not know yet: a read then goes to the primary while the check runs
+ * beside it (fetchBackend), and only a forwarded /api call waits for the check (pickBackend).
  */
 export const RECHECK_UP_MS = 20_000;
 export const RECHECK_DOWN_MS = 30_000;
@@ -77,13 +78,16 @@ export function probePrimary(): Promise<void> {
   return probing;
 }
 
+/** Nothing recent is known about the primary. */
+const unknown = () => up === undefined || Date.now() - checkedAt > STALE_MS;
+
 /** The backend to use for the next call. */
 export async function pickBackend(keepAlive?: KeepAlive): Promise<Backend> {
   const primary = primaryBackend();
   const fallback = fallbackBackend();
   if (!fallback) return primary;
   const age = Date.now() - checkedAt;
-  if (up === undefined || age > STALE_MS) {
+  if (unknown()) {
     await probePrimary();
   } else if (age > (up ? RECHECK_UP_MS : RECHECK_DOWN_MS)) {
     const check = probePrimary();
@@ -107,8 +111,22 @@ export async function fetchBackend(
   keepAlive?: KeepAlive,
 ): Promise<Response> {
   const fallback = fallbackBackend();
-  const first = await pickBackend(keepAlive);
-  if (!fallback) return fetch(`${first.base}${path}`, init);
+  if (!fallback) return fetch(`${primaryBackend().base}${path}`, init);
+
+  // Many short-lived instances (Cloudflare) would make many visitors wait for a health check, one
+  // more round trip to the backend. A read can be sent twice, so it does not have to wait: when the
+  // check finds the primary down, the read is dropped and goes to the standby.
+  const down = new AbortController();
+  let answered = false;
+  let first = primaryBackend();
+  if (unknown()) {
+    const check = probePrimary().then(() => {
+      if (up === false && !answered) down.abort();
+    });
+    keepAlive?.(check);
+  } else {
+    first = await pickBackend(keepAlive);
+  }
 
   const viaFallback = () =>
     fetch(`${fallback.base}${path}`, {
@@ -120,8 +138,9 @@ export async function fetchBackend(
   try {
     const res = await fetch(`${first.base}${path}`, {
       ...init,
-      signal: AbortSignal.timeout(PRIMARY_TIMEOUT_MS),
+      signal: AbortSignal.any([down.signal, AbortSignal.timeout(PRIMARY_TIMEOUT_MS)]),
     });
+    answered = true;
     if (!GATEWAY_ERRORS.includes(res.status)) return res;
     // One bad answer can be a single route; the health check decides for the calls that follow.
     keepAlive?.(probePrimary());
