@@ -8,9 +8,7 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "montakun-web" }],
   "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "montakun-web-cache" }],
-  // A page asks the backend several times, so it is made next to the backend (Singapore), not next
-  // to the visitor. Static files still come from the visitor's nearest location.
-  "placement": { "region": "aws:ap-southeast-1" },
+  // No "placement": measured from Taiwan, running next to the backend in Singapore made pages slower.
   // Only the main address: no public copy of every old version.
   "preview_urls": false,
   "observability": { "enabled": true },
