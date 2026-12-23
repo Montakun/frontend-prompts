@@ -73,6 +73,25 @@ test("T-CR-04 T-UC-06 the wallet shows Credit to the owner, with no way to cash 
   ).toHaveCount(0);
 });
 
+test("a file chosen before the page is ready is still uploaded", async ({ page }) => {
+  await signIn(page, USERS.poster);
+  // Hold the scripts back: the form is on screen, but React is not running yet.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/chunks/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/en/post", { waitUntil: "commit" });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "early.png",
+    mimeType: "image/png",
+    buffer: makePng([], 64, 48),
+  });
+  release();
+  await expect(page.getByText("early.png uploaded")).toBeAttached({ timeout: 15_000 });
+});
+
 test("T-PO-01 T-PO-02 T-MD-01 T-UC-02 post a ticket from a PNG and see it on the feed", async ({
   page,
 }) => {

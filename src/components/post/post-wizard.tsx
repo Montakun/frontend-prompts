@@ -288,6 +288,13 @@ export function PostWizard({
     }
   }
 
+  // On a slow connection the button already works before this script runs, and React never hears
+  // about a file chosen then. Send its change event again once, when the form starts.
+  useEffect(() => {
+    const input = fileInput.current;
+    if (input?.files?.length) input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, []);
+
   const errors1 = stepErrors(d, 1);
   const errors2 = stepErrors(d, 2);
   const err = (field: keyof PostDraft): string | undefined => {
