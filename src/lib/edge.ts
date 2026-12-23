@@ -8,8 +8,8 @@ export const CLIENT_IP_HEADER = "x-montakun-client-ip";
 
 /**
  * The visitor's address. Vercel overwrites x-forwarded-for, so a visitor cannot choose it. Cloudflare
- * only appends to that header, so behind its tunnel (TRUST_CF_CONNECTING_IP=1, deploy/vps in the
- * backend repo) the address is the one header Cloudflare always sets itself.
+ * only appends to that header, so on Workers and behind its tunnel (TRUST_CF_CONNECTING_IP=1) the
+ * address is the one header Cloudflare always sets itself.
  */
 export const visitorIp = (h: Headers): string | null => {
   if (process.env.TRUST_CF_CONNECTING_IP === "1") return h.get("cf-connecting-ip")?.trim() || null;

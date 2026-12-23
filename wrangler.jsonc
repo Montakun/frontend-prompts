@@ -1,0 +1,25 @@
+// The website on Cloudflare Workers. See "Cloudflare Workers" in README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "montakun-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "montakun-web" }],
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "montakun-web-cache" }],
+  "observability": { "enabled": true },
+  // Settings made in the dashboard (EDGE_SECRET, CONTACT_EMAIL) survive a deploy.
+  "keep_vars": true,
+  // Everything here is public. scripts/cf-build.mjs gives the same values to `next build`, which
+  // copies NEXT_PUBLIC_* into the browser code.
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://montakun.com",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://loofigdjyxxfpzipyemj.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_F8LbD9qccahy_aal9kYtIQ_aZzEcZP7",
+    "R2_PUBLIC_BASE_URL": "https://pub-a0c833bb7f2b4ff7a794f781074464de.r2.dev",
+    "BACKEND_URL": "https://montakun-backend.onrender.com",
+    "BACKEND_FALLBACK_URL": "https://backend-thni4q.fly.dev",
+    "TRUST_CF_CONNECTING_IP": "1",
+  },
+}
