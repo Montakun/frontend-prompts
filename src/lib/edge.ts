@@ -6,9 +6,15 @@
 export const EDGE_SECRET_HEADER = "x-montakun-edge";
 export const CLIENT_IP_HEADER = "x-montakun-client-ip";
 
-/** The visitor's address. Vercel overwrites x-forwarded-for, so a visitor cannot choose it. */
-export const visitorIp = (h: Headers): string | null =>
-  h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim() || null;
+/**
+ * The visitor's address. Vercel overwrites x-forwarded-for, so a visitor cannot choose it. Cloudflare
+ * only appends to that header, so behind its tunnel (TRUST_CF_CONNECTING_IP=1, deploy/vps in the
+ * backend repo) the address is the one header Cloudflare always sets itself.
+ */
+export const visitorIp = (h: Headers): string | null => {
+  if (process.env.TRUST_CF_CONNECTING_IP === "1") return h.get("cf-connecting-ip")?.trim() || null;
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim() || null;
+};
 
 /**
  * Headers for one call to the backend. Leave `ip` out for data that is cached and shared between

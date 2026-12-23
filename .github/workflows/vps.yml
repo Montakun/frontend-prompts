@@ -1,0 +1,48 @@
+name: VPS (production)
+
+# Runs a published release of the website on the VPS (set up with deploy/vps in Montakun/backend).
+# ci.yml calls it for every v* tag; run it by hand for the first deploy or a rollback. Off until the
+# repository variable VPS_ENABLED is 1.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag already on GHCR (e.g. v0.1.20)"
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    name: Deploy to the VPS
+    if: vars.VPS_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: vps-production
+      cancel-in-progress: false
+    steps:
+      - name: Run the release
+        # The key can only run the VPS's deploy script, which checks the image and goes back to the
+        # previous release when the new one does not become healthy.
+        env:
+          TAG: ${{ inputs.tag }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          umask 077
+          printf '%s\n' "$VPS_SSH_KEY" >"$RUNNER_TEMP/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" >"$RUNNER_TEMP/known_hosts"
+          printf '%s' "$GHCR_TOKEN" | ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" "deploy@$VPS_HOST" "frontend $TAG"

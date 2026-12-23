@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { edgeHeaders, forwardedHeaders } from "./edge";
+import { edgeHeaders, forwardedHeaders, visitorIp } from "./edge";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -36,5 +36,14 @@ describe("edge headers", () => {
     const none = forwardedHeaders(incoming, new URL("https://api.example.com/api/me"));
     expect(none.has("x-montakun-edge")).toBe(false);
     expect(none.has("x-montakun-client-ip")).toBe(false);
+  });
+
+  it("behind the Cloudflare tunnel believes only CF-Connecting-IP", () => {
+    const h = new Headers({ "x-forwarded-for": "9.9.9.9, 1.2.3.4", "cf-connecting-ip": "1.2.3.4" });
+    // Anywhere else a visitor could send that header.
+    expect(visitorIp(h)).toBe("9.9.9.9");
+    vi.stubEnv("TRUST_CF_CONNECTING_IP", "1");
+    expect(visitorIp(h)).toBe("1.2.3.4");
+    expect(visitorIp(new Headers({ "x-forwarded-for": "9.9.9.9" }))).toBeNull();
   });
 });
