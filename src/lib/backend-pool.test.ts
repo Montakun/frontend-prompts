@@ -10,7 +10,7 @@ import {
 
 const PRIMARY = "https://primary.test";
 const FALLBACK = "https://standby.test";
-let primary: () => Promise<Response>;
+let primary: (url: string, init?: RequestInit) => Promise<Response>;
 const calls: string[] = [];
 
 beforeEach(() => {
@@ -20,9 +20,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.stubEnv("BACKEND_URL", PRIMARY);
   vi.stubEnv("BACKEND_FALLBACK_URL", FALLBACK);
-  vi.stubGlobal("fetch", async (url: string) => {
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     calls.push(url);
-    return new URL(url).origin === PRIMARY ? primary() : new Response("standby");
+    return new URL(url).origin === PRIMARY ? primary(url, init) : new Response("standby");
   });
 });
 afterEach(() => {
@@ -105,6 +105,52 @@ describe("fetchBackend", () => {
     calls.length = 0;
     await fetchBackend("/api/me");
     expect(calls).toEqual([`${FALLBACK}/api/me`]);
+  });
+
+  /** A primary whose health check answers `health` and whose other calls hang until aborted. */
+  const hanging = (health: () => Promise<Response>) => (url: string, init?: RequestInit) =>
+    url.endsWith("/api/health")
+      ? health()
+      : new Promise<Response>((_, reject) =>
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted"))),
+        );
+
+  it("does not wait for the health check of a new or idle instance", async () => {
+    primary = (url) =>
+      url.endsWith("/api/health") ? new Promise(() => {}) : Promise.resolve(new Response("fast"));
+    expect(await (await fetchBackend("/api/me")).text()).toBe("fast");
+    resetBackendPool();
+    primary = async () => new Response("primary");
+    await pickBackend();
+    vi.advanceTimersByTime(STALE_MS + 1);
+    primary = (url) =>
+      url.endsWith("/api/health") ? new Promise(() => {}) : Promise.resolve(new Response("fast"));
+    expect(await (await fetchBackend("/api/me")).text()).toBe("fast");
+  });
+
+  it("drops a hanging read as soon as the check finds the primary down", async () => {
+    primary = hanging(async () => new Response("no", { status: 503 }));
+    expect(await (await fetchBackend("/api/me")).text()).toBe("standby");
+    expect(await role()).toBe("fallback");
+  });
+
+  it("does not cut an answer that came before the check found the primary down", async () => {
+    let fail = () => {};
+    let signal: AbortSignal | null | undefined;
+    primary = (url, init) => {
+      if (url.endsWith("/api/health"))
+        return new Promise((resolve) => {
+          fail = () => resolve(new Response("no", { status: 503 }));
+        });
+      signal = init?.signal;
+      return Promise.resolve(new Response("primary"));
+    };
+    const work: Promise<unknown>[] = [];
+    const res = await fetchBackend("/api/me", {}, (p) => work.push(p));
+    fail();
+    await Promise.all(work);
+    expect(signal?.aborted).toBe(false);
+    expect(await res.text()).toBe("primary");
   });
 
   it("repeats a read after a gateway error", async () => {
