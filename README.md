@@ -130,4 +130,5 @@ e2e/                Playwright
   git tag v0.1.0 && git push origin v0.1.0
   ```
   CI chạy lại các bước kiểm tra và E2E, rồi deploy lên Vercel và đẩy image lên GHCR. Tag không nằm trên `main` thì CI không deploy, không đẩy image.
+- **VPS:** khi repo có variable `VPS_ENABLED=1`, tag `v*` cũng deploy image lên VPS (workflow `VPS (production)`, cách cài ở `deploy/vps` của repo backend). Website cũ trên Vercel vẫn được deploy song song.
 - **Cài đặt một lần cho deploy:** tạo project Vercel cho repo này, đặt env theo `.env.example` (`BACKEND_URL` là URL production của backend), rồi thêm ba secret vào GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. File `vercel.json` tắt tự deploy theo git, nên chỉ tag mới deploy.
