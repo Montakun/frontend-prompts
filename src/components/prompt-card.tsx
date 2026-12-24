@@ -184,9 +184,11 @@ export function PromptCard({
             </span>
           </p>
           {purpose && !textOnly ? (
-            <p id={purposeId} lang={purpose.lang} className="card-use">
-              {purpose.text}
-            </p>
+            <div className="card-use-slot">
+              <p id={purposeId} lang={purpose.lang} className="card-use">
+                {purpose.text}
+              </p>
+            </div>
           ) : null}
         </div>
         <div className="card-foot">

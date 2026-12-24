@@ -245,14 +245,17 @@
     font-size: 10.5px;
     letter-spacing: 0.08em;
   }
+  /* Not positioned: the title link stretches over the whole card (.stretched). */
   .card-head {
-    position: relative;
     display: flex;
     min-width: 0;
     flex-direction: column;
     gap: 6px;
   }
   /* What the prompt is for. No hover (phones): a line under the title, before the model. */
+  .card-use-slot {
+    display: contents;
+  }
   .card-use {
     order: 1;
     font-size: 13.5px;
@@ -265,10 +268,27 @@
   /* With a mouse or keyboard: it takes the place of title and model while the card is hovered or
      focused. The result above stays in view, since it is playing or sliding at that moment. */
   @media (hover: hover) and (pointer: fine) {
+    .card-head:has(.card-use) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .card-head:has(.card-use) .card-title {
+      grid-area: 1 / 1;
+    }
+    .card-head:has(.card-use) .card-meta {
+      grid-area: 2 / 1;
+    }
+    /* Exactly as tall as title and model together, so the line can cover them. */
+    .card-use-slot {
+      display: block;
+      position: relative;
+      grid-area: 1 / 1 / 3 / 2;
+      z-index: 1;
+      pointer-events: none;
+    }
     .card-use {
       position: absolute;
       inset: auto -12px -4px;
-      z-index: 1;
       display: flex;
       min-height: calc(100% + 14px);
       align-items: center;
@@ -280,7 +300,6 @@
       opacity: 0;
       transform: translateY(8px);
       visibility: hidden;
-      pointer-events: none;
       transition:
         opacity 160ms var(--ease-phieu),
         transform 160ms var(--ease-phieu),
