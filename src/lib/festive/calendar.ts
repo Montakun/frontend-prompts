@@ -24,10 +24,11 @@ export const FESTIVE_IDS = [
 export type FestiveId = (typeof FESTIVE_IDS)[number];
 
 /**
- * Only these run on the website. An effect goes in here when Phúc has approved its drawing.
+ * Only these run on the website. Phúc approved Christmas on 2026-12-22 and the other 15 on
+ * 2026-12-24; leave a new effect out of this list until its drawing is approved.
  * To look at any of them on your machine: `pnpm dev`, then /vi?festive=tet
  */
-export const APPROVED: readonly FestiveId[] = ["noel"];
+export const APPROVED: readonly FestiveId[] = FESTIVE_IDS;
 
 /** Lunar days, computed for Vietnam (UTC+7): the Chinese calendar can differ by a day. */
 const LUNAR: Record<number, { tao: string; tet: string; gioto: string; trungthu: string }> = {

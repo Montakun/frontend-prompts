@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Christmas on every page (2026-12-22). The clock is fixed, so this passes all year.
+// Christmas (2026-12-22) and the other holidays and seasons (2026-12-24), on every page. The clock is fixed, so this passes all year.
 const CHRISTMAS_EVE = new Date("2026-12-24T05:00:00Z");
 const canvas = "festive-canvas";
 
@@ -53,13 +53,38 @@ test("T-FE-03 no motion with prefers-reduced-motion, and nothing outside the dat
   await expect(page.getByText("Turn effects off")).toHaveCount(0);
 });
 
-test("T-FE-04 an effect that is not approved stays off the website", async ({ page }) => {
-  // The first day of Tết 2027. Change this day when Tết is approved.
-  await page.clock.setFixedTime(new Date("2027-02-06T05:00:00Z"));
-  await page.goto("/en");
-  await expect(page.getByRole("contentinfo")).toBeAttached();
-  await expect(page.locator("html")).not.toHaveAttribute("data-festive");
-  await expect(page.getByTestId(canvas)).toHaveCount(0);
+test("T-FE-04 every holiday and season shows its own effect on its day", async ({ page }) => {
+  test.slow();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const days = {
+    nammoi: "2026-12-31",
+    tao: "2027-01-30",
+    tet: "2027-02-06",
+    xuan: "2027-02-13",
+    phunu: "2027-03-08",
+    gioto: "2027-04-16",
+    thongnhat: "2027-04-30",
+    ha: "2027-05-06",
+    thieunhi: "2027-06-01",
+    thu: "2027-08-08",
+    quockhanh: "2027-09-02",
+    trungthu: "2027-09-15",
+    dong: "2027-11-07",
+    nhagiao: "2027-11-20",
+    vanhoa: "2027-11-24",
+  };
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  for (const [id, day] of Object.entries(days)) {
+    await page.clock.setFixedTime(new Date(`${day}T05:00:00Z`));
+    await page.goto("/en/leaderboard");
+    await expect(page.locator("html")).toHaveAttribute("data-festive", id);
+    await expect(skip, id).toBeVisible();
+    await skip.click();
+    await expect(skip, id).toBeHidden();
+    await expect(page.getByTestId(canvas), id).toBeVisible();
+  }
+  expect(errors).toEqual([]);
 });
 
 test("T-FE-05 an open header menu lies above the effect", async ({ page }) => {

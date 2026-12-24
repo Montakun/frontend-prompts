@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { APPROVED, FESTIVE_IDS, festiveOn, nextDayOf, vnDay, yearOf } from "./calendar";
+import { festiveOn, nextDayOf, vnDay, yearOf } from "./calendar";
 
 const noon = (day: string) => new Date(`${day}T05:00:00Z`);
-/** As if every effect were approved. */
-const on = (day: string) => festiveOn(noon(day), FESTIVE_IDS);
+const on = (day: string) => festiveOn(noon(day));
 
 describe("festiveOn", () => {
   it("runs Christmas from 18 to 26 December, every year", () => {
@@ -19,11 +18,9 @@ describe("festiveOn", () => {
     expect(festiveOn(new Date("2026-12-26T17:00:00Z"))).toBeNull();
     expect(vnDay(new Date("2026-12-31T18:00:00Z"))).toBe("2027-01-01");
   });
-  it("shows nothing that Phúc has not approved", () => {
-    for (let day = Date.parse("2027-01-01"); day < Date.parse("2028-01-01"); day += 86_400_000) {
-      const id = festiveOn(new Date(day));
-      expect(id === null || APPROVED.includes(id)).toBe(true);
-    }
+  it("shows nothing that is not approved", () => {
+    expect(festiveOn(noon("2027-02-06"), ["noel"])).toBeNull();
+    expect(festiveOn(noon("2026-12-24"), ["noel"])).toBe("noel");
   });
   it.each([
     ["nammoi", "2026-12-31", "2027-01-02"],
