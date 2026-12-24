@@ -1,11 +1,12 @@
 "use client";
 
 import { cx } from "@montakun/ui";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { useEffectsOff, useFestiveToday } from "@/lib/festive/store";
+import { yearOf } from "@/lib/festive/calendar";
+import { festiveDay, useEffectsOff, useFestiveToday } from "@/lib/festive/store";
 import { findShown, rememberTour, setTourAhead, tourSeen } from "@/lib/tour";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { AskWindow } from "./ask-window";
@@ -31,6 +32,7 @@ const readyForTour = () =>
 export function AskWidget({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations("ask");
   const tf = useTranslations("festive");
+  const locale = useLocale();
   const pathname = usePathname();
   const launcher = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -93,7 +95,7 @@ export function AskWidget({ signedIn }: { signedIn: boolean }) {
             className={cx("ask-invite", festive && pathname === "/" && "is-festive")}
             aria-hidden
           >
-            {festive ? tf(`greeting_${festive}`) : t("invite")}
+            {festive ? tf(`greeting_${festive}`, yearOf(festiveDay(festive), locale)) : t("invite")}
           </span>
         )}
         <button

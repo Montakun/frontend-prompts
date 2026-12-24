@@ -825,6 +825,9 @@
     height: 100%;
     pointer-events: none;
   }
+  .festive-canvas[data-covers] {
+    pointer-events: auto;
+  }
   /* The menus and the search of the header open inside it: the effect goes behind the header. */
   body:has([data-ledge="header"] :is([aria-expanded="true"], [data-open])) .festive-canvas {
     z-index: 19;
@@ -952,6 +955,68 @@
 }
 html[data-festive="noel"] {
   --color-paper: #d2dee1;
+}
+html[data-festive="nammoi"] {
+  --color-paper: #efe6d6;
+}
+html[data-festive="tao"] {
+  --color-paper: #f6e3cd;
+}
+html[data-festive="tet"] {
+  --color-paper: #f8e3cf;
+}
+html[data-festive="xuan"] {
+  --color-paper: #e3ead2;
+}
+html[data-festive="phunu"] {
+  --color-paper: #f7e1dd;
+}
+html[data-festive="gioto"] {
+  --color-paper: #eadbb9;
+}
+html[data-festive="thongnhat"] {
+  --color-paper: #f6e6cb;
+}
+html[data-festive="ha"] {
+  --color-paper: #f8e6b4;
+}
+html[data-festive="thieunhi"] {
+  --color-paper: #d8e8e4;
+}
+html[data-festive="thu"] {
+  --color-paper: #f2debc;
+}
+html[data-festive="quockhanh"] {
+  --color-paper: #f8e3cb;
+}
+/* No room for both on phones: the greeting waits until the opening is over. */
+@media (max-width: 767px) {
+  html[data-festive]:not([data-festive="noel"]):has(.festive-skip) .ask-invite {
+    visibility: hidden;
+  }
+}
+/* Nothing may cover the national flag while it goes up. */
+html[data-festive="quockhanh"] .festive-skip {
+  top: 16px;
+  right: 24px;
+  bottom: auto;
+  left: auto;
+  translate: none;
+}
+html[data-festive="quockhanh"]:has(.festive-canvas[data-covers]) .ask-invite {
+  visibility: hidden;
+}
+html[data-festive="trungthu"] {
+  --color-paper: #f5e2bc;
+}
+html[data-festive="dong"] {
+  --color-paper: #dce3e3;
+}
+html[data-festive="nhagiao"] {
+  --color-paper: #e4e6d6;
+}
+html[data-festive="vanhoa"] {
+  --color-paper: #dce8dd;
 }
 
 @keyframes moc-jump {

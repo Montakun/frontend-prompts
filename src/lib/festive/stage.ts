@@ -1,23 +1,45 @@
+import type { FestiveId } from "./calendar";
 import { clamp, Ink } from "./ink";
-import { drawNoel, NOEL_OPENING } from "./noel";
-import { Snow, type Ledge } from "./snow";
+import type { Ledge, Scene } from "./scene";
 
-/**
- * Runs the Christmas effect on a canvas that covers the window: the opening (Santa crosses,
- * snow falls thick), then light snow. Loaded on demand, no library, no images.
- */
-export function startNoel(
+/** One file per effect, so that a visit downloads only the drawings of the day. */
+const SCENES: Record<FestiveId, () => Promise<{ scene: Scene }>> = {
+  noel: () => import("./scenes/noel"),
+  nammoi: () => import("./scenes/nammoi"),
+  tao: () => import("./scenes/tao"),
+  tet: () => import("./scenes/tet"),
+  xuan: () => import("./scenes/xuan"),
+  phunu: () => import("./scenes/phunu"),
+  gioto: () => import("./scenes/gioto"),
+  thongnhat: () => import("./scenes/thongnhat"),
+  ha: () => import("./scenes/ha"),
+  thieunhi: () => import("./scenes/thieunhi"),
+  thu: () => import("./scenes/thu"),
+  quockhanh: () => import("./scenes/quockhanh"),
+  trungthu: () => import("./scenes/trungthu"),
+  dong: () => import("./scenes/dong"),
+  nhagiao: () => import("./scenes/nhagiao"),
+  vanhoa: () => import("./scenes/vanhoa"),
+};
+export const loadScene = (id: FestiveId) => SCENES[id]().then((m) => m.scene);
+
+/** Seconds a skipped opening takes to go. */
+const EXIT = 0.33;
+
+/** Runs a scene on a canvas that covers the window: the opening, then the quiet part. */
+export function startScene(
   canvas: HTMLCanvasElement,
-  { opening, onOpeningEnd }: { opening: boolean; onOpeningEnd: () => void },
+  scene: Scene,
+  { opening, day, onOpeningEnd }: { opening: boolean; day: string; onOpeningEnd: () => void },
 ) {
   const c = canvas.getContext("2d");
   if (!c) return null;
-  const ink = new Ink(c);
-  const snow = new Snow();
+  const k = new Ink(c);
+  const draw = scene.start();
   let w = 0;
   let h = 0;
-  let scale = 1;
-  let t = opening ? 0 : NOEL_OPENING;
+  let s = 1;
+  let t = opening ? 0 : scene.opening;
   let skippedAt: number | null = null;
   let ended = !opening;
   let ledges: { el: HTMLElement; tilt: number; bottom: boolean; catches: number }[] = [];
@@ -35,7 +57,7 @@ export function startNoel(
     canvas.height = Math.round(h * dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.lineCap = c.lineJoin = "round";
-    scale = clamp(Math.min(w / 1000, h / 640) * (phone ? 1.55 : 1), 0.5, 1.15);
+    s = clamp(Math.min(w / 1000, h / 640) * (phone ? 1.55 : 1), 0.5, 1.15);
   };
 
   /** The header, the ticker, the pictures in view and the line above the footer. Read once a second: the feed grows. */
@@ -77,53 +99,75 @@ export function startNoel(
         },
       ];
     });
+  const topOf = (at: Ledge[], kind: string) =>
+    at.find(({ el }) => el instanceof HTMLElement && el.dataset.ledge === kind)?.y;
+  const handOfMoc = (): [number, number] => {
+    const r = document.querySelector(".ask-launcher svg")?.getBoundingClientRect();
+    return r?.width ? [r.left + r.width * 0.91, r.top + r.height * 0.51] : [w - 40, h - 100];
+  };
 
   const tick = (now: number) => {
-    frame = requestAnimationFrame(tick);
     // A tab that comes back must not jump ahead.
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     t += dt;
-    ink.time += dt;
+    k.time += dt;
     lookAgain -= dt;
+    let leaving = skippedAt === null ? 0 : clamp((t - skippedAt) / EXIT);
+    if (leaving === 1) {
+      t = Math.max(t, scene.opening);
+      skippedAt = null;
+      leaving = 0;
+    }
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    if (t >= scene.opening) {
+      if (!ended) {
+        ended = true;
+        onOpeningEnd();
+      }
+      if (!scene.ambient) return;
+    }
+    frame = requestAnimationFrame(tick);
     resize();
     if (lookAgain <= 0) {
       findLedges();
       lookAgain = 1;
     }
     const at = measure();
-    const area = clamp((w * h) / 620_000, 0.42, 1.2);
-    c.clearRect(0, 0, w, h);
-    snow.step(dt, (t < NOEL_OPENING ? 190 : 56) * area, w, h, scale, at);
-    snow.drawHeaps(ink, at);
-    snow.drawFlakes(ink, scale);
-    if (t >= NOEL_OPENING) {
-      if (!ended) {
-        ended = true;
-        onOpeningEnd();
-      }
-      return;
-    }
-    // Skipped: the team climbs out of sight in a third of a second.
-    const climbed = skippedAt === null ? 0 : (t - skippedAt) * 3;
-    if (climbed >= 1) {
-      t = NOEL_OPENING;
-      return;
-    }
+    const phone = w < 640;
+    const ticker = topOf(at, "ticker");
     c.save();
-    c.translate(0, -climbed * h * 0.8);
-    drawNoel(ink, t, w, h, scale, w < 640);
+    if (!scene.ownExit) c.globalAlpha = 1 - leaving;
+    draw({
+      k,
+      t,
+      dt,
+      pose: Math.floor(t * 12) / 12,
+      w,
+      h,
+      s,
+      phone,
+      area: clamp((w * h) / 620_000, 0.42, 1.2),
+      ledges: at,
+      header: topOf(at, "header") ?? 0,
+      // The tab bar of phones is 68px high.
+      ground:
+        ticker !== undefined && ticker > h * 0.5 && ticker < h - 10 ? ticker : h - (phone ? 72 : 8),
+      hand: handOfMoc(),
+      leaving,
+      day,
+    });
     c.restore();
   };
 
   frame = requestAnimationFrame(tick);
   return {
     skip: () => {
-      skippedAt ??= t;
+      if (t < scene.opening) skippedAt ??= t;
     },
     stop: () => {
       cancelAnimationFrame(frame);
-      c.clearRect(0, 0, w, h);
+      c.clearRect(0, 0, canvas.width, canvas.height);
     },
   };
 }

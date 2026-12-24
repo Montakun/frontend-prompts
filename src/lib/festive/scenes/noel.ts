@@ -1,29 +1,16 @@
-import { clamp, GOLD, INK, type Ink, lerp, PAPER, SKIN, SON, span, TEAL } from "./ink";
+import type { Scene } from "../scene";
+import { BODY, leg } from "../shapes";
+import { Snow } from "../snow";
+import { clamp, GOLD, INK, type Ink, lerp, PAPER, SKIN, SON, span, TEAL } from "../ink";
 
-const { sin, cos, PI } = Math;
+const { sin, PI } = Math;
 
 /** Seconds Santa takes to cross, with the presents he drops. */
-export const NOEL_OPENING = 9.5;
+const OPENING = 9.5;
 
-const BODY =
-  "M-36 -4C-38 -22 -14 -22 6 -20C24 -21 36 -14 33 0C31 13 14 15 -2 13C-20 15 -35 12 -36 -4Z";
 const ANTLERS =
   "M43 -54C40 -68 32 -72 25 -73M39 -64C41 -72 41 -78 38 -83M48 -55C50 -69 58 -74 65 -75M53 -67C52 -74 54 -80 57 -84";
 const RUNNER = "M-60 32H50C70 32 78 18 70 8C65 2 57 6 61 12M-38 16V32M26 16V32";
-
-function leg(k: Ink, x: number, y: number, phase: number, colour: string) {
-  const len = 41;
-  const a = sin(phase) * 0.95;
-  const b = a - 0.75 + 0.7 * cos(phase);
-  const kx = x + sin(a) * len * 0.5;
-  const ky = y + cos(a) * len * 0.5;
-  const p = new Path2D();
-  p.moveTo(x, y);
-  p.lineTo(kx, ky);
-  p.lineTo(kx + sin(b) * len * 0.5, ky + cos(b) * len * 0.5);
-  k.line(p, INK, 9.5);
-  k.line(p, colour, 5);
-}
 
 function reindeer(k: Ink, t: number, lead: boolean) {
   const f = t * 11;
@@ -127,7 +114,7 @@ const PRESENTS = [
 ];
 
 /** Santa's sleigh from left to right, `t` seconds into the opening. */
-export function drawNoel(k: Ink, t: number, w: number, h: number, s: number, phone: boolean) {
+function drawNoel(k: Ink, t: number, w: number, h: number, s: number, phone: boolean) {
   const { c } = k;
   const pose = Math.floor(t * 12) / 12; // twelve drawings a second, like cut-out animation
   const team = phone ? 2 : 3;
@@ -164,3 +151,24 @@ export function drawNoel(k: Ink, t: number, w: number, h: number, s: number, pho
   }
   k.at(sx, y(sx), slope(sx) + sin(pose * 6) * 0.02, s * 1.12, () => sleigh(k, pose));
 }
+
+/** Christmas: Santa crosses while snow falls thick, then light snow that settles on the page. */
+export const scene: Scene = {
+  opening: OPENING,
+  ambient: true,
+  ownExit: true,
+  start: () => {
+    const snow = new Snow();
+    return ({ k, t, dt, w, h, s, phone, area, ledges, leaving }) => {
+      snow.step(dt, (t < OPENING ? 190 : 56) * area, w, h, s, ledges);
+      snow.drawHeaps(k, ledges);
+      snow.drawFlakes(k, s);
+      if (t >= OPENING) return;
+      k.c.save();
+      // Skipped: the team climbs out of sight.
+      k.c.translate(0, -leaving * h * 0.8);
+      drawNoel(k, t, w, h, s, phone);
+      k.c.restore();
+    };
+  },
+};

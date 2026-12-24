@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { festiveOn, vnDay, type FestiveId } from "./calendar";
+import { FESTIVE_IDS, festiveOn, nextDayOf, vnDay, type FestiveId } from "./calendar";
 
 /** "Turn effects off", remembered in this browser. */
 export const EFFECTS_OFF_KEY = "mtk-effects-off";
@@ -42,11 +42,22 @@ export function setEffectsOff(off: boolean) {
   listeners.forEach((fn) => fn());
 }
 
+/** On your own machine, ?festive=tet shows any effect, also one that is not approved. */
+const previewed = (): FestiveId | null => {
+  if (process.env.NODE_ENV === "production") return null;
+  const asked = new URLSearchParams(window.location.search).get("festive");
+  return FESTIVE_IDS.find((id) => id === asked) ?? null;
+};
+
+/** The day in Vietnam; in a preview, the first day the effect runs. */
+export const festiveDay = (id: FestiveId, now = new Date()) =>
+  (previewed() && nextDayOf(id, vnDay(now))) || vnDay(now);
+
 /** Today's effect, whether or not the visitor turned it off; null on the server. */
 export const useFestiveToday = (): FestiveId | null =>
   useSyncExternalStore(
     subscribe,
-    () => festiveOn(new Date()),
+    () => previewed() ?? festiveOn(new Date()),
     () => null,
   );
 
@@ -62,6 +73,7 @@ export const useEffectsOff = (): boolean =>
 
 /** True the first time it is asked on a day in Vietnam, and remembers it. */
 export function takeOpening(id: FestiveId, now = new Date()): boolean {
+  if (previewed()) return true;
   const key = `${vnDay(now)} ${id}`;
   if (read(OPENING_KEY) === key) return false;
   write(OPENING_KEY, key);

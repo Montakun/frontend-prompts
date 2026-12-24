@@ -53,6 +53,15 @@ test("T-FE-03 no motion with prefers-reduced-motion, and nothing outside the dat
   await expect(page.getByText("Turn effects off")).toHaveCount(0);
 });
 
+test("T-FE-04 an effect that is not approved stays off the website", async ({ page }) => {
+  // The first day of Tết 2027. Change this day when Tết is approved.
+  await page.clock.setFixedTime(new Date("2027-02-06T05:00:00Z"));
+  await page.goto("/en");
+  await expect(page.getByRole("contentinfo")).toBeAttached();
+  await expect(page.locator("html")).not.toHaveAttribute("data-festive");
+  await expect(page.getByTestId(canvas)).toHaveCount(0);
+});
+
 test("T-FE-05 an open header menu lies above the effect", async ({ page }) => {
   await page.clock.setFixedTime(CHRISTMAS_EVE);
   await page.goto("/en");

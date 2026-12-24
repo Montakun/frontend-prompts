@@ -1,4 +1,5 @@
 import { type Ink, lerp } from "./ink";
+import type { Ledge } from "./scene";
 
 const { sin, cos, PI, min, max, floor, random } = Math;
 const EDGE = "#8fa9b2";
@@ -6,17 +7,6 @@ const EDGE = "#8fa9b2";
 const STEP = 6;
 const HEAP_MAX = 15;
 
-/** Something snow lies on: the top edge of a picture, or the bottom edge of the header. */
-export interface Ledge {
-  el: Element;
-  x: number;
-  y: number;
-  width: number;
-  /** Tilt in radians. */
-  tilt: number;
-  /** How likely a flake is to stay when it meets the edge. */
-  catches: number;
-}
 interface Flake {
   x: number;
   y: number;
