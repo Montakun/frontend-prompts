@@ -32,6 +32,7 @@ export function MobileTabs() {
           <Link
             key={key}
             href={href}
+            data-tour={key === "post" ? "post" : undefined}
             aria-current={active ? "page" : undefined}
             // Son is never used for small text on paper (4.36:1): the active tab gets a son bar instead.
             className={`relative flex flex-1 flex-col items-center justify-center text-[11px] ${active ? "before:bg-son font-bold before:absolute before:inset-x-5 before:top-0 before:h-[3px]" : "font-medium"}`}

@@ -9,21 +9,22 @@ import { api } from "@/lib/api";
 
 type Action = "approve" | "hide" | "remove" | "restore";
 
-/** Moderation actions for one queued ticket. Every action needs a note for the audit log. */
+/** Moderation actions for one queued prompt or blog post. All need a note for the audit log. */
 export function AdminActions({
   promptId,
+  articleId,
   authorId,
   status,
   reported = false,
 }: {
-  promptId: string;
   authorId: string;
   status: string;
   /** Open reports: a published prompt that is fine can be kept, which closes them. */
   reported?: boolean;
-}) {
+} & ({ promptId: string; articleId?: undefined } | { articleId: string; promptId?: undefined })) {
   const t = useTranslations("admin");
   const ts = useTranslations("status");
+  const target = articleId ? `/admin/articles/${articleId}` : `/admin/prompts/${promptId}`;
   const router = useRouter();
   const id = useId();
   const [note, setNote] = useState("");
@@ -51,7 +52,7 @@ export function AdminActions({
 
   const act = (a: Action) =>
     run(a, async () => {
-      const r = await api<{ status: string }>(`/admin/prompts/${promptId}/action`, {
+      const r = await api<{ status: string }>(`${target}/action`, {
         body: { action: a, note: note.trim() },
       });
       return t("done", { status: statusLabel(r.status) });
@@ -130,21 +131,26 @@ export function AdminActions({
         >
           {t("ban")}
         </Button>
-        <Button
-          variant="vien"
-          disabled={busy}
-          pending={action.busy("revoke")}
-          onClick={() =>
-            run("revoke", async () => {
-              const r = await api<{ revoked: number; clawedBack: number }>("/admin/credit/revoke", {
-                body: { promptId, note: note.trim() },
-              });
-              return t("revoked", { revoked: r.revoked, clawedBack: r.clawedBack });
-            })
-          }
-        >
-          {t("revoke")}
-        </Button>
+        {promptId ? (
+          <Button
+            variant="vien"
+            disabled={busy}
+            pending={action.busy("revoke")}
+            onClick={() =>
+              run("revoke", async () => {
+                const r = await api<{ revoked: number; clawedBack: number }>(
+                  "/admin/credit/revoke",
+                  {
+                    body: { promptId, note: note.trim() },
+                  },
+                );
+                return t("revoked", { revoked: r.revoked, clawedBack: r.clawedBack });
+              })
+            }
+          >
+            {t("revoke")}
+          </Button>
+        ) : null}
       </div>
       <p role="status" className="min-h-5 text-sm">
         {msg}

@@ -9,6 +9,7 @@ Phúc chốt concept A ngày 04/12/2026, sau báo cáo R&D `research/2026-12-04-
 
 - Tiếng Anh là bản gốc và mặc định; tiếng Việt viết lại cho tự nhiên, không dịch từng chữ. URL `/en/…`, `/vi/…`, `x-default` → `/en`.
 - Không tự chuyển hướng theo IP hay ngôn ngữ trình duyệt. Trình duyệt tiếng Việt mà đang ở `/en` thì hiện một dải mỏng "Xem bằng Tiếng Việt? · Có / Không".
+- Địa chỉ không có ngôn ngữ (montakun.com) mở bản tiếng Anh. Ai đã tự bấm chọn "Tiếng Việt" thì lần sau mở bản tiếng Việt (cookie `mtk-lang`).
 - Nút đổi ngôn ngữ "English · Tiếng Việt" ở header, bên phải ô tìm; không cờ, không "EN/VI". Mobile: trong tab Me/Tôi và footer.
 - Prompt của người dùng giữ nguyên ngôn ngữ gốc, có nhãn VI/EN. Bản dịch máy chỉ hiện khi người xem bấm, nằm dưới bản gốc, kèm câu "Kết quả được tạo từ prompt gốc". Nút chép đổi thành "Chép bản dịch" khi đang xem bản dịch.
 - Số theo locale (1,240 / 1.240); số sê-ri Nº 000482 không đổi.

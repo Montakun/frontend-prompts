@@ -202,6 +202,8 @@ export interface NewSkill {
   type: SkillType;
   description: string;
   url?: string;
+  /** Key of a .json or .md file uploaded with purpose "skill-file". */
+  fileKey?: string;
 }
 
 export interface CreatePromptBody {
@@ -354,6 +356,62 @@ export interface FeedbackItem {
   author: Author;
 }
 
+/** What the system model said about a prompt or a blog post. */
+export interface ContentCheck {
+  verdict: "valid" | "invalid" | "error";
+  reasons: string[];
+  summary: string;
+}
+
+/** A blog post in a list (GET /api/articles). */
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  lang: PromptLang;
+  tags: string[];
+  author: Author;
+  status: PromptStatus;
+  readMinutes: number;
+  publishedAt: string;
+}
+
+/** GET /api/articles/:slug. `check` is there only for the author and the admins. */
+export interface ArticleDetail extends Article {
+  /** Markdown. */
+  body: string;
+  updatedAt: string;
+  check?: ContentCheck | null;
+}
+
+export type WaitingArticle = Article & { check: ContentCheck | null };
+
+/** Answer to POST and PATCH /api/articles: published, or held with the reasons. */
+export interface ArticleResult {
+  id: string;
+  slug: string;
+  status: PromptStatus;
+  check: ContentCheck | null;
+}
+
+/** As the backend checks them. */
+export const ARTICLE_LIMITS = {
+  titleMin: 5,
+  titleMax: 150,
+  bodyMin: 100,
+  bodyMax: 20_000,
+  tagsMax: 5,
+};
+
+export const ARTICLE_QUEUES = ["pending", "reported", "hidden"] as const;
+export type ArticleQueue = (typeof ARTICLE_QUEUES)[number];
+
+export type AdminArticle = WaitingArticle & {
+  flags: string[];
+  reports: AdminQueueItem["reports"];
+};
+
 /** GET /api/admin/overview */
 export interface AdminOverview {
   generatedAt: string;
@@ -368,7 +426,8 @@ export interface AdminOverview {
   };
   skills: number;
   activity: { likes: number; saves: number; comments: number; copies: number; tryRuns: number };
-  queues: { reports: number; pending: number };
+  /** articles: blog posts waiting for review (absent on a backend without the blog). */
+  queues: { reports: number; pending: number; articles?: number };
   /** The last 14 days, oldest first, Vietnam time. */
   daily: { day: string; users: number; prompts: number }[];
   system: { host: "fly" | "render" | "local"; database: string; storage: string };

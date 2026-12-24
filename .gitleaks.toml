@@ -1,0 +1,8 @@
+# The default rules, minus one kind of value that is public by design.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable keys: every visitor's browser receives them (RLS guards the data)"
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']

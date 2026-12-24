@@ -82,6 +82,9 @@ Lần đầu chạy E2E: `pnpm exec playwright install chromium`, hoặc trỏ `
 | `/[locale]/p/[slug]`                      | Chi tiết phiếu (SSR). Bấm từ feed thì mở dạng modal (intercepting route `@modal/(.)p/[slug]`)                                                                                           |
 | `/[locale]/search?q=`                     | Tìm kiếm không dấu, kết hợp bộ lọc                                                                                                                                                      |
 | `/[locale]/post`                          | Chia sẻ prompt 3 bước (tải kết quả → prompt & thông số → xem lại & đăng), tự lưu nháp 5 giây (server + localStorage), `?draft=<slug>` để mở lại nháp. Ô Model/Skill có gợi ý (combobox) |
+| `/[locale]/post/skill`, `/post/workflow`  | Chia sẻ skill (đọc SKILL.md ngay trên máy) hoặc workflow (kèm file .json); đăng thành prompt loại agent kèm một skill mới                                                               |
+| `/[locale]/post/blog`                     | Viết bài bằng Markdown, có xem trước, nháp lưu trong trình duyệt; `?edit=<slug>` để sửa bài của mình                                                                                    |
+| `/[locale]/blog`, `/blog/[slug]`          | Danh sách bài viết (`?tag=`) và trang bài; bài chưa được duyệt chỉ tác giả và admin xem được                                                                                            |
 | `/[locale]/skills`, `/skills/[slug]`      | Danh sách skill và trang skill                                                                                                                                                          |
 | `/[locale]/u/[handle]`                    | Hồ sơ (không bao giờ có Credit); `/me` chuyển tới hồ sơ của mình                                                                                                                        |
 | `/[locale]/me/settings`                   | Sửa hồ sơ, ảnh đại diện 2 MB, ảnh bìa 5 MB, xoá tài khoản                                                                                                                               |
@@ -127,4 +130,12 @@ e2e/                Playwright
   git tag v0.1.0 && git push origin v0.1.0
   ```
   CI chạy lại các bước kiểm tra và E2E, rồi deploy lên Vercel và đẩy image lên GHCR. Tag không nằm trên `main` thì CI không deploy, không đẩy image.
+- **VPS:** khi repo có variable `VPS_ENABLED=1`, tag `v*` cũng deploy image lên VPS (workflow `VPS (production)`, cách cài ở `deploy/vps` của repo backend). Website cũ trên Vercel vẫn được deploy song song.
+- **Cloudflare Workers:** website build được cho Workers bằng [OpenNext](https://opennext.js.org/cloudflare), chạy ở Worker `montakun-web`. Khi có tag `v*`, CI chuyển nhánh `cloudflare-production` tới commit của tag, rồi Workers Builds của Cloudflare tự build và deploy nhánh đó. Tag vẫn deploy cả lên Vercel, để có bản dự phòng cùng phiên bản: muốn quay về Vercel thì đổi DNS của tên miền.
+  - `pnpm cf:build` rồi `pnpm cf:preview` để chạy thử trên máy (đặt `BACKEND_URL` và các biến khác trong `.dev.vars`). `pnpm cf:deploy` đưa bản đã build lên Cloudflare.
+  - Cấu hình công khai nằm trong `wrangler.jsonc`, dùng chung cho lúc build và lúc chạy. `EDGE_SECRET` và `CONTACT_EMAIL` đặt trong dashboard của Worker, không ghi vào repo.
+  - Cần bucket R2 `montakun-web-cache` cho bộ nhớ đệm.
+  - Quay về bản trước: `pnpm exec wrangler rollback`, hoặc Worker → Deployments trong dashboard.
+  - Chặn bot và giới hạn request theo IP không nằm trong code: đặt ở Security rules của tên miền trên Cloudflare, vì địa chỉ `workers.dev` không có tường lửa đó.
+  - Header `x-montakun-backend` của `/api/*` không có trên Workers. Xem backend đang dùng ở Admin → Tổng quan.
 - **Cài đặt một lần cho deploy:** tạo project Vercel cho repo này, đặt env theo `.env.example` (`BACKEND_URL` là URL production của backend), rồi thêm ba secret vào GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. File `vercel.json` tắt tự deploy theo git, nên chỉ tag mới deploy.

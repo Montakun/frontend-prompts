@@ -3,11 +3,13 @@ import type { FestiveId } from "@/lib/festive/calendar";
 
 /**
  * Mộc, the assistant (approved 2026-12-20): the red seal of the logo with a conical hat.
- * One drawing, seven poses: crouch, jump and land make one hop, wave answers a hover, think
- * waits for an answer, sit is for the edge of the open window. Decorative: whatever holds it
- * carries the label.
+ * One drawing: crouch, jump and land make one hop, wave answers a hover, think
+ * waits for an answer, sit is for the edge of the open window. On the guided tour he flies holding
+ * the brim of his hat and points to his right (flip him for the left). Decorative: whatever holds
+ * it carries the label.
  */
-export type MocPose = "idle" | "crouch" | "jump" | "land" | "wave" | "think" | "sit";
+export type MocPose =
+  "idle" | "crouch" | "jump" | "land" | "wave" | "think" | "sit" | "fly" | "pointUp" | "pointDown";
 
 const INK = "var(--color-ink)";
 const LIGHT = "var(--color-paper-raised)";
@@ -20,12 +22,16 @@ const ARMS = {
   wave: ["M28 84Q16 90 15 101", "M92 82Q112 78 118 60"],
   think: ["M28 84Q16 90 15 101", "M92 88Q104 104 82 103"],
   sit: ["M28 84Q18 94 22 108", "M92 84Q102 94 98 108"],
+  brim: ["M28 84Q6 80 13 57", "M92 84Q114 80 107 57"],
+  pointUp: ["M28 84Q16 90 15 101", "M92 84Q116 82 127 56"],
+  pointDown: ["M28 84Q16 90 15 101", "M92 84Q114 88 126 110"],
 } satisfies Record<string, Pair>;
 const LEGS = {
   stand: ["M47 110V126H39", "M73 110V126H81"],
   jump: ["M46 110Q40 120 31 119", "M74 110Q80 120 89 119"],
   bent: ["M46 110Q36 118 42 126H34", "M74 110Q84 118 78 126H86"],
   sit: ["M46 110Q44 120 46 132H38", "M74 110Q76 120 74 132H82"],
+  fly: ["M46 110Q42 122 48 131", "M74 110Q70 122 76 131"],
 } satisfies Record<string, Pair>;
 
 const bothEyes = (draw: (x: number) => ReactNode) => [48, 72].map(draw);
@@ -110,6 +116,23 @@ const POSES: Record<MocPose, Pose> = {
     shadow: 34,
   },
   sit: { arms: "sit", legs: "sit", eyes: "open", mouth: "smile", shadow: 0 },
+  fly: { arms: "brim", legs: "fly", eyes: "happy", mouth: "open", shadow: 0 },
+  pointUp: {
+    arms: "pointUp",
+    legs: "stand",
+    eyes: "open",
+    mouth: "open",
+    body: "rotate(3 60 126)",
+    shadow: 0,
+  },
+  pointDown: {
+    arms: "pointDown",
+    legs: "stand",
+    eyes: "open",
+    mouth: "open",
+    body: "rotate(3 60 126)",
+    shadow: 0,
+  },
 };
 
 const CONICAL_HAT = (

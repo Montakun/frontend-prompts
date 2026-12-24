@@ -56,9 +56,16 @@ export default async function NotificationsPage({
       raw && ["draft", "pending_review", "published", "hidden", "removed"].includes(raw)
         ? tst(raw as "published")
         : t("noChange");
-    return t.rich(n.type, {
+    // Decisions about a blog post carry the post itself instead of a prompt.
+    const article = n.data?.article as { slug: string; title: string } | undefined;
+    const about = article
+      ? { href: `/blog/${article.slug}`, title: article.title }
+      : n.prompt
+        ? { href: `/p/${n.prompt.slug}`, title: n.prompt.title }
+        : null;
+    return t.rich(article && n.type === "report_result" ? "report_result_article" : n.type, {
       actorName: n.actor?.displayName ?? t("someone"),
-      promptTitle: n.prompt?.title ?? t("aTicket"),
+      promptTitle: about?.title ?? t("aTicket"),
       result,
       likes: format.number(Number(n.data?.milestone ?? n.data?.validLikes ?? 0)),
       actor: (chunks) =>
@@ -70,8 +77,8 @@ export default async function NotificationsPage({
           chunks
         ),
       prompt: (chunks) =>
-        n.prompt ? (
-          <Link href={`/p/${n.prompt.slug}`} className="font-semibold underline underline-offset-4">
+        about ? (
+          <Link href={about.href} className="font-semibold underline underline-offset-4">
             {chunks}
           </Link>
         ) : (

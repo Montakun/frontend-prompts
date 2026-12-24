@@ -2,6 +2,7 @@ import { buttonClass } from "@montakun/ui";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PostWizard } from "@/components/post/post-wizard";
+import { ShareTabs } from "@/components/post/share-tabs";
 import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
@@ -40,6 +41,7 @@ export default async function PostPage({
 
   return (
     <section className="wrap py-10 pb-20 md:py-14">
+      <ShareTabs current="prompt" />
       <h1 className="font-display text-[40px] font-extrabold tracking-tight md:text-[48px]">
         {t("title")}
       </h1>

@@ -55,6 +55,7 @@ export function SiteMenu({
     <div ref={root} className="lg:hidden">
       <button
         ref={button}
+        data-tour="menu"
         type="button"
         aria-expanded={open}
         aria-controls={panelId}

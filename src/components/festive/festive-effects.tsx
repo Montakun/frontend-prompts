@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
 import { festiveDay, takeOpening, useEffectsOff, useFestiveToday } from "@/lib/festive/store";
+import { useTourAhead } from "@/lib/tour";
 import { useReducedMotion } from "@/lib/use-media-query";
 
 /** Pages people come to with something to type or decide. */
@@ -21,19 +22,23 @@ function whenIdle(fn: () => void) {
 
 /**
  * Festive effects on every page (Phúc, 2026-12-22): the paper takes the colour of the season,
- * and a canvas plays a short opening once a day, then a quiet part such as light snow. It lives in the
- * layout, so that part goes on from one page to the next. A click, a scroll or Escape ends the opening.
- * With prefers-reduced-motion only the paper changes. The canvas code loads after the page and
- * only on a day that has an effect.
+ * and a canvas plays a short opening once a day, then a quiet part such as light snow. It lives in
+ * the layout, so that part goes on from one page to the next. A click, a scroll or Escape ends the
+ * opening. A first visit starts with the guided tour: the home page stays without motion until it is
+ * over, and the opening plays right after it. With prefers-reduced-motion only the paper changes.
+ * The canvas code loads after the page and only on a day that has an effect.
  */
 export function FestiveEffects() {
   const t = useTranslations("festive");
   const pathname = usePathname();
   const path = useRef(pathname);
+  const noOpening = useRef(false);
   const today = useFestiveToday();
   const off = useEffectsOff();
   const still = useReducedMotion();
   const id = off ? null : today;
+  const tourAhead = useTourAhead();
+  const hold = tourAhead && pathname === "/";
   const canvas = useRef<HTMLCanvasElement>(null);
   const skip = useRef<(() => void) | null>(null);
   const [opening, setOpening] = useState(false);
@@ -41,7 +46,8 @@ export function FestiveEffects() {
 
   useEffect(() => {
     path.current = pathname;
-  }, [pathname]);
+    noOpening.current = tourAhead;
+  }, [pathname, tourAhead]);
 
   useEffect(() => {
     if (!id) return;
@@ -53,7 +59,7 @@ export function FestiveEffects() {
   }, [id]);
 
   useEffect(() => {
-    if (!id || still) return;
+    if (!id || still || hold) return;
     let stage: { skip: () => void; stop: () => void } | null = null;
     let cancelled = false;
     const cancelIdle = whenIdle(() => {
@@ -62,8 +68,12 @@ export function FestiveEffects() {
           const scene = await loadScene(id);
           if (cancelled || !canvas.current) return;
           // Someone who is already reading further down, or came to fill in a form, gets the
-          // quiet part only; the opening then waits for their next visit that day.
-          const play = window.scrollY < 120 && !FORM_PAGES.test(path.current) && takeOpening(id);
+          // quiet part only; so does a new visitor on another page, whose tour is still to come.
+          const play =
+            window.scrollY < 120 &&
+            !FORM_PAGES.test(path.current) &&
+            !noOpening.current &&
+            takeOpening(id);
           stage = startScene(canvas.current, scene, {
             opening: play,
             day: festiveDay(id),
@@ -85,7 +95,7 @@ export function FestiveEffects() {
       skip.current = null;
       setOpening(false);
     };
-  }, [id, still]);
+  }, [id, still, hold]);
 
   useEffect(() => {
     if (!opening) return;
@@ -106,7 +116,7 @@ export function FestiveEffects() {
     };
   }, [opening]);
 
-  if (!id || still) return null;
+  if (!id || still || hold) return null;
   return (
     <>
       <canvas

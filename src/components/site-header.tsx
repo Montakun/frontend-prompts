@@ -35,6 +35,7 @@ export async function SiteHeader({
     { href: "/", label: t("explore") },
     { href: "/leaderboard", label: t("leaderboard") },
     { href: "/skills", label: t("skills") },
+    { href: "/blog", label: t("blog") },
   ];
   const credit = viewer ? format.number(viewer.credit.available) : "";
   const authMode = health?.auth ?? "supabase";
@@ -53,7 +54,7 @@ export async function SiteHeader({
         </Link>
         <HeaderNav label={t("main")} items={items} />
         <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:gap-3">
-          <HeaderSearch />
+          <HeaderSearch latestSerial={latestSerial} />
           {viewer ? (
             <>
               <Link
@@ -108,6 +109,7 @@ export async function SiteHeader({
           )}
           <Link
             href="/post"
+            data-tour="post"
             className={buttonClass("son", "hidden shrink-0 px-3 md:inline-flex xl:px-[18px]")}
             aria-label={t("post")}
           >

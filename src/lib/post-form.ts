@@ -161,13 +161,13 @@ export function recordToParams(r: Record<string, string | number>): ParamRow[] {
   return Object.entries(r).map(([key, value]) => ({ key, value: String(value) }));
 }
 
-/** Tags: lowercase, no '#', unique, max 10 of ≤ 32 chars. */
-export function normalizeTags(raw: string[]): string[] {
+/** Tags: lowercase, no '#', unique, max 10 (blog posts: 5) of ≤ 32 chars. */
+export function normalizeTags(raw: string[], max = 10): string[] {
   const seen = new Set<string>();
   for (const t of raw) {
     const v = t.trim().replace(/^#+/, "").toLowerCase().replace(/\s+/g, "-").slice(0, 32);
     if (v) seen.add(v);
-    if (seen.size >= 10) break;
+    if (seen.size >= max) break;
   }
   return [...seen];
 }

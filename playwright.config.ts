@@ -19,6 +19,13 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "off",
+    // Returning visitors: the guided tour of a first visit has its own spec (tour.spec.ts).
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: `http://localhost:${PORT}`, localStorage: [{ name: "mtk-tour", value: "1" }] },
+      ],
+    },
     // Optional: reuse a Chromium you already have instead of `playwright install`.
     launchOptions: process.env.PW_CHROMIUM_PATH
       ? { executablePath: process.env.PW_CHROMIUM_PATH }
