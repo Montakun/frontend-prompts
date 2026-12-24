@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { localTitle } from "@/components/format";
+import { localTitle, purposeLine } from "@/components/format";
 import { TicketDetail } from "@/components/ticket-detail";
 import { Link } from "@/i18n/navigation";
 import { alternatesFor } from "@/lib/seo";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const image = p.media.kind === "video" ? p.media.poster : p.media.src;
   return {
     title,
-    description: p.promptText.slice(0, 160),
+    description: purposeLine(p, locale)?.text ?? p.promptText.slice(0, 160),
     alternates: alternatesFor(locale, `/p/${slug}`),
     robots: p.status === "published" ? undefined : { index: false },
     // Public metadata never carries Credit (NFR-UI-08). OG of a ticket: the result, Nº, kind, model.

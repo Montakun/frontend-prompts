@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { cardRatio } from "@/lib/masonry";
 import type { Detail, Viewer } from "@/server/api-types";
 import { Comments } from "./comments";
-import { localTitle } from "./format";
+import { localTitle, purposeLine } from "./format";
 import { InvoiceTable } from "./invoice-table";
 import { MediaCarousel } from "./media-carousel";
 import { PromptPrint } from "./prompt-print";
@@ -41,6 +41,7 @@ export async function TicketDetail({
   const isOwner = viewer?.id === p.author.id;
   const earned = isOwner ? p.creditEarned : undefined;
   const title = localTitle(p, locale);
+  const purpose = purposeLine(p, locale);
   const serial = promptNumber(p.serial);
   const media = p.mediaAll?.length ? p.mediaAll : [p.media];
   const textOnly = !p.media.src && !p.mediaAll?.length;
@@ -82,6 +83,11 @@ export async function TicketDetail({
           >
             {title}
           </h1>
+          {purpose ? (
+            <p lang={purpose.lang} className="mb-4 max-w-[56ch] text-[17px] leading-snug">
+              {purpose.text}
+            </p>
+          ) : null}
           {p.status && p.status !== "published" ? (
             <p className="border-ink mb-2 inline-block border px-2 py-1 font-mono text-xs">
               {t("status", { status: ts(p.status) })}

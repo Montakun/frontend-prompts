@@ -45,6 +45,9 @@ export interface Author {
 }
 
 /** What a feed ticket needs. Never carries Credit numbers (NFR-UI-08). */
+/** What a prompt or skill is for: one plain line per language, when known. */
+export type Purpose = Partial<Record<PromptLang, string>>;
+
 export interface Card {
   id: string;
   serial: number;
@@ -52,6 +55,7 @@ export interface Card {
   kind: PromptKind;
   title: string;
   titleTranslations: Partial<Record<PromptLang, string>>;
+  purpose?: Purpose;
   lang: PromptLang;
   model: string;
   spec: { aspect?: string; seconds?: number; label?: string };
@@ -211,6 +215,8 @@ export interface CreatePromptBody {
   title: string;
   promptText: string;
   negativePrompt?: string;
+  /** In the language of the prompt. "" leaves it to the publish check. */
+  purpose?: string;
   lang: PromptLang;
   model: string;
   params?: Record<string, string | number>;
@@ -238,6 +244,7 @@ export interface Skill {
   name: string;
   type: SkillType;
   description: string;
+  purpose?: Purpose;
   promptCount: number;
   createdBy: Author;
   url?: string;

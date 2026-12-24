@@ -19,6 +19,7 @@ import {
   guessKind,
   MAX_FILES,
   type PostDraft,
+  PURPOSE_MAX,
   recordToParams,
   stepErrors,
   toBody,
@@ -63,6 +64,7 @@ function fromDetail(d: Detail): PostDraft {
     ...emptyDraft(),
     kind: d.kind,
     title: d.title ?? "",
+    purpose: d.purpose?.[d.lang] ?? null,
     promptText: d.promptText ?? "",
     lang: d.lang,
     langConfirmed: Boolean(d.promptText),
@@ -370,6 +372,7 @@ export function PostWizard({
     kind: d.kind || "image",
     title: d.title || t("titleLabel"),
     titleTranslations: {},
+    ...(d.purpose?.trim() ? { purpose: { [d.lang]: d.purpose.trim() } } : {}),
     lang: d.lang,
     model: d.model || "—",
     spec: {
@@ -399,6 +402,7 @@ export function PostWizard({
     | "media"
     | "kind"
     | "title"
+    | "purpose"
     | "prompt"
     | "negative"
     | "model"
@@ -713,6 +717,26 @@ export function PostWizard({
                 {t("titleHint")}
               </p>
               <ErrorLine field="title" />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <FieldHead
+                htmlFor={`${id}-purpose`}
+                label={t("purpose")}
+                optional
+                help={help("purpose")}
+              />
+              <input
+                id={`${id}-purpose`}
+                className={fieldClass("purpose")}
+                value={d.purpose ?? ""}
+                maxLength={PURPOSE_MAX}
+                onChange={(e) => update({ purpose: e.target.value })}
+                aria-describedby={describe("purpose", true)}
+              />
+              <p id={`${id}-purpose-hint`} className="text-ink-muted text-[13px]">
+                {t("purposeHint")}
+              </p>
             </div>
           </div>
 

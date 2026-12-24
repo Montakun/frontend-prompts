@@ -127,6 +127,29 @@
     color: var(--color-ink);
     mask-image: linear-gradient(to bottom, #000 70%, transparent);
   }
+  /* What a text-only prompt is for, in place of its first lines. */
+  .card-purpose {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 42px 16px 18px;
+  }
+  .card-purpose p {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+  @media (max-width: 600px) {
+    .card-purpose {
+      padding: 38px 12px 14px;
+    }
+    .card-purpose p {
+      font-size: 14.5px;
+    }
+  }
   .card-strip {
     position: absolute;
     inset: 0;
@@ -222,6 +245,58 @@
     font-size: 10.5px;
     letter-spacing: 0.08em;
   }
+  .card-head {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+  }
+  /* What the prompt is for. No hover (phones): a line under the title, before the model. */
+  .card-use {
+    order: 1;
+    font-size: 13.5px;
+    line-height: 1.42;
+    text-wrap: pretty;
+  }
+  .card-head:has(.card-use) .card-meta {
+    order: 2;
+  }
+  /* With a mouse or keyboard: it takes the place of title and model while the card is hovered or
+     focused. The result above stays in view, since it is playing or sliding at that moment. */
+  @media (hover: hover) and (pointer: fine) {
+    .card-use {
+      position: absolute;
+      inset: auto -12px -4px;
+      z-index: 1;
+      display: flex;
+      min-height: calc(100% + 14px);
+      align-items: center;
+      padding: 8px 12px 6px;
+      background: var(--color-paper-raised);
+      border-top: 3px solid var(--k);
+      font-size: 14.5px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 160ms var(--ease-phieu),
+        transform 160ms var(--ease-phieu),
+        visibility 0s 160ms;
+    }
+    .card:hover:not([data-purpose-off]) .card-use,
+    .card:has(:focus-visible):not([data-purpose-off]) .card-use {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+      transition:
+        opacity 280ms var(--ease-phieu) 300ms,
+        transform 280ms var(--ease-phieu) 300ms,
+        visibility 0s 300ms;
+    }
+  }
   .card-foot {
     display: flex;
     align-items: center;
@@ -261,6 +336,10 @@
     }
     .card-skeleton > div {
       animation: none;
+    }
+    .card-use {
+      transform: none !important;
+      transition-duration: 0s !important;
     }
   }
 

@@ -105,3 +105,14 @@ describe("request body", () => {
     expect(body.media?.[0]).not.toHaveProperty("previewUrl");
   });
 });
+
+describe("what the prompt is for (optional)", () => {
+  it("is sent only once the author touched it; an emptied field is sent as empty", () => {
+    const d = emptyDraft();
+    expect(toBody(d, true)).not.toHaveProperty("purpose");
+    expect(toBody({ ...d, purpose: "  Turn a selfie into a poster " }, true).purpose).toBe(
+      "Turn a selfie into a poster",
+    );
+    expect(toBody({ ...d, purpose: "" }, true).purpose).toBe("");
+  });
+});

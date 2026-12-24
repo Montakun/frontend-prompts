@@ -481,6 +481,8 @@
     "kind": "Loại",
     "titleLabel": "Tiêu đề",
     "titleHint": "Kết quả cho thấy gì, vài chữ là đủ.",
+    "purpose": "Prompt này dùng để làm gì?",
+    "purposeHint": "Một câu ngắn, hiện trên thẻ. Để trống thì Montakun viết giúp bạn.",
     "prompt": "Prompt",
     "promptHint": "Đúng như bạn đã chạy. Prompt được hiển thị nguyên văn.",
     "promptCount": "{n} / {max}",
@@ -575,6 +577,10 @@
       "title": {
         "text": "Tên ngắn cho kết quả để người xem biết đây là gì.",
         "example": "Người bán đèn lồng Hội An lúc chạng vạng"
+      },
+      "purpose": {
+        "text": "Người khác dùng nó để làm được việc gì, nói bằng lời thường. Bắt đầu bằng một động từ, tránh từ kỹ thuật.",
+        "example": "Biến ảnh selfie thành chân dung studio"
       },
       "prompt": {
         "text": "Đoạn chữ chính xác bạn đã đưa cho AI, chép nguyên văn. Đừng sửa cho gọn: người khác sẽ chạy đúng như vậy.",
