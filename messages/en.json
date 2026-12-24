@@ -417,7 +417,9 @@
     "creator": "Creator",
     "validLikes": "Valid likes",
     "prompts": "Prompts",
-    "empty": "No likes counted yet this period."
+    "empty": "No likes counted yet this period.",
+    "picksTitle": "Picked by the Montakun team",
+    "picksIntro": "Not a ranking, just prompts we think are worth opening while this period's likes come in."
   },
   "notifications": {
     "title": "Notifications",

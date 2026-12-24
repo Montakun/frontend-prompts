@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { RowsSkeleton } from "@/components/page-skeleton";
+import { PromptCard } from "@/components/prompt-card";
 import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { alternatesFor } from "@/lib/seo";
-import { backend } from "@/server/backend";
+import { TEAM_PICKS } from "@/lib/team-picks";
+import { backend, getViewer } from "@/server/backend";
 
 export async function generateMetadata({
   params,
@@ -63,7 +65,10 @@ async function Ranking({ pending }: { pending: ReturnType<typeof backend.leaderb
     pending,
   ]);
   return rows.length === 0 ? (
-    <p className="brush text-ink-muted mt-10 text-[28px]">{t("empty")}</p>
+    <>
+      <p className="brush text-ink-muted mt-10 text-[28px]">{t("empty")}</p>
+      <TeamPicks />
+    </>
   ) : (
     <table className="mt-6 w-full max-w-[760px] border-collapse text-left">
       <thead>
@@ -118,5 +123,31 @@ async function Ranking({ pending }: { pending: ReturnType<typeof backend.leaderb
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Something to open while nobody is ranked. Clearly ours, not a ranking. */
+async function TeamPicks() {
+  const [t, viewer, found] = await Promise.all([
+    getTranslations("leaderboard"),
+    getViewer(),
+    Promise.all(TEAM_PICKS.map((slug) => backend.ticket(slug).catch(() => null))),
+  ]);
+  const picks = found.flatMap((p) => (p?.status === "published" ? [p] : []));
+  if (picks.length === 0) return null;
+  return (
+    <section aria-labelledby="team-picks" className="mt-12">
+      <h2 id="team-picks" className="font-display text-[24px] font-extrabold tracking-[-0.01em]">
+        {t("picksTitle")}
+      </h2>
+      <p className="text-ink-muted mt-1.5 max-w-[60ch]">{t("picksIntro")}</p>
+      <ul className="mt-6 grid grid-cols-2 items-start gap-4 lg:grid-cols-4">
+        {picks.map((p) => (
+          <li key={p.id} className="min-w-0">
+            <PromptCard prompt={p} ratio={1} signedIn={Boolean(viewer)} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
