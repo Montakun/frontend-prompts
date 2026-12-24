@@ -1005,7 +1005,7 @@
       {
         "title": "Ai giúp chúng tôi vận hành dịch vụ",
         "body": [
-          "Supabase: cơ sở dữ liệu và đăng nhập (máy chủ ở Singapore). Cloudflare: lưu file tải lên (R2) và chạy model AI (Workers AI), và email chuyển góp ý của bạn tới người quản lý trang. Vercel: lưu trữ trang web. Fly.io: lưu trữ API (Singapore). Google: đăng nhập. Mỗi bên chỉ xử lý dữ liệu để cung cấp dịch vụ của họ cho chúng tôi. Dữ liệu của bạn có thể được xử lý ngoài Việt Nam, gồm Singapore và Hoa Kỳ."
+          "Supabase: cơ sở dữ liệu và đăng nhập (máy chủ ở Singapore). Cloudflare: lưu trữ trang web, lưu file tải lên (R2) và chạy model AI (Workers AI), và email chuyển góp ý của bạn tới người quản lý trang. Render và Fly.io: lưu trữ API (Singapore). Google: đăng nhập. Mỗi bên chỉ xử lý dữ liệu để cung cấp dịch vụ của họ cho chúng tôi. Dữ liệu của bạn có thể được xử lý ngoài Việt Nam, gồm Singapore và Hoa Kỳ."
         ]
       },
       {

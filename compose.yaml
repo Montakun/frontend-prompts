@@ -4,7 +4,7 @@
 # Needs a checkout of the backend repo, by default at ../../backend (the Montakun workspace layout):
 #   BACKEND_DIR=/path/to/backend docker compose up --build
 # Data lives in named volumes; `docker compose down -v` resets it. Not a production setup:
-# production runs on Vercel + Supabase.
+# production runs on Cloudflare Workers + Supabase.
 
 name: montakun-prompts
 
