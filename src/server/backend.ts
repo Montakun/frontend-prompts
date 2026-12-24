@@ -137,10 +137,13 @@ export const backend = {
       `/users/${enc(handle)}/prompts${queryString({ tab: "skills", cursor })}`,
     ),
   articles: async (
-    q: { author?: string; tag?: string; cursor?: string; limit?: number },
+    q: { author?: string; tag?: string; locale?: string; cursor?: string; limit?: number },
     opts?: { anonymous?: boolean },
   ) => (await get<Page<Article>>(`/articles${queryString(q)}`, opts)) ?? empty<Article>(),
-  article: cache((slug: string) => get<ArticleDetail>(`/articles/${enc(slug)}`)),
+  /** In `locale` when the post has that version; without it, as it was written. */
+  article: cache((slug: string, locale?: string) =>
+    get<ArticleDetail>(`/articles/${enc(slug)}${queryString({ locale })}`),
+  ),
   /** The viewer's own blog posts that are not public. */
   waitingArticles: () => getPrivate<{ items: WaitingArticle[] }>("/articles/waiting"),
   leaderboard: async (period: "week" | "month") =>

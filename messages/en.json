@@ -726,6 +726,7 @@
     "more": "Older posts",
     "moreError": "Older posts didn't load. Check your connection, then try again.",
     "loaded": "{count, plural, one {# more post} other {# more posts}} loaded",
+    "writtenIn": "Written in {lang}",
     "readMinutes": "{n} min read",
     "tags": "Tags",
     "writeTitle": "Write a post",
