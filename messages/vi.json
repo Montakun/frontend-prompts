@@ -417,7 +417,9 @@
     "creator": "Người đăng",
     "validLikes": "Lượt thích hợp lệ",
     "prompts": "Prompt",
-    "empty": "Kỳ này chưa có lượt thích nào được tính."
+    "empty": "Kỳ này chưa có lượt thích nào được tính.",
+    "picksTitle": "Đội Montakun chọn",
+    "picksIntro": "Đây không phải xếp hạng, chỉ là vài prompt đội thấy đáng xem trong lúc chờ lượt thích của kỳ này."
   },
   "notifications": {
     "title": "Thông báo",
