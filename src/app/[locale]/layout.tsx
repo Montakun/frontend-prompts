@@ -18,20 +18,20 @@ import { backend, getViewer } from "@/server/backend";
 import "../globals.css";
 
 // Self-hosted by next/font, split by unicode-range: /en pages only fetch Latin files (NFR-UI-04).
-// "optional": on a slow connection the text stays in the fallback font until the next page load,
-// instead of changing font (and line breaks) while someone reads. The files are preloaded, so on
-// a normal connection the first page already has them.
+// "swap": text shows at once in a fallback of nearly the same width, then takes its real font
+// whenever the file arrives. Not "optional": a file that misses the first ~100 ms is then ignored
+// until the next full page load, and in-site links never do one, so the whole visit stayed in Arial.
 const ui = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-ui-src",
-  display: "optional",
+  display: "swap",
 });
 const display = Bricolage_Grotesque({
   subsets: ["latin", "vietnamese"],
   weight: ["800"],
   variable: "--font-display-src",
-  display: "optional",
+  display: "swap",
 });
 // The one cut the site uses (weight 800, INFM 100, BNCE 0; Latin and Vietnamese): 33 KB. The
 // variable file from Google Fonts is 170 KB and made the headline change font seconds later.
@@ -39,13 +39,13 @@ const brush = localFont({
   src: "../../fonts/shantell-sans-800.woff2",
   weight: "800",
   variable: "--font-brush-src",
-  display: "optional",
+  display: "swap",
 });
 const mono = IBM_Plex_Mono({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "700"],
   variable: "--font-mono-src",
-  display: "optional",
+  display: "swap",
 });
 
 export function generateStaticParams() {

@@ -49,6 +49,32 @@ test("T-NF-09 slow fonts: the words show at once and never move", async ({ page 
   expect(await box()).toEqual(before);
 });
 
+test("T-NF-10 late fonts: the site still takes its own fonts, on this page and the next", async ({
+  page,
+}) => {
+  await page.route(/\.woff2/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue().catch(() => {});
+  });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  /** The fonts that really drew the text; computed styles name the wanted font even when unused. */
+  const drawnWith = async (selector: string) => {
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    if (!nodeId) return "nothing";
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    return fonts.map((f) => (f.isCustomFont ? f.familyName : `system ${f.familyName}`)).join(", ");
+  };
+  await page.goto("/vi");
+  await expect.poll(() => drawnWith("main p")).toMatch(/^Be Vietnam Pro[^,]*$/);
+
+  await page.locator('a[href="/vi/privacy"]:visible').first().click();
+  await expect(page).toHaveURL(/\/vi\/privacy$/);
+  await expect.poll(() => drawnWith("main h1")).toMatch(/^Bricolage Grotesque[^,]*$/);
+});
+
 test("T-SR-03 the search box says that a number finds a prompt", async ({ page, request }) => {
   const { serial } = (await (await request.get("/api/prompts/latest-serial")).json()) as {
     serial: number;
