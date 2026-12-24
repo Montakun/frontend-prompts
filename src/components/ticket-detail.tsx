@@ -6,6 +6,7 @@ import type { Detail, Viewer } from "@/server/api-types";
 import { Comments } from "./comments";
 import { localTitle } from "./format";
 import { InvoiceTable } from "./invoice-table";
+import { LastTried } from "./last-tried";
 import { MediaCarousel } from "./media-carousel";
 import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
@@ -135,6 +136,16 @@ export async function TicketDetail({
               </>
             }
           />
+          {p.trials && (!p.status || p.status === "published") ? (
+            <LastTried
+              // A try-it run refreshes the page: start again from the new date.
+              key={p.trials.lastTried?.at}
+              promptId={p.id}
+              promptModel={p.model}
+              initial={p.trials}
+              signedIn={signedIn}
+            />
+          ) : null}
           {isOwner ? (
             <div className="border-tem text-tem mt-6 flex items-center gap-4 border border-dashed p-3.5 text-sm">
               <CreditStamp amount={`+${format.number(earned ?? 0)}`} tilt={4} />
