@@ -130,3 +130,25 @@ test("a guest is asked to sign in before sharing", async ({ page }) => {
   await page.goto("/en/post/workflow");
   await expect(page.getByRole("link", { name: "Sign in to share" })).toBeVisible();
 });
+
+test("a file chosen before the page is ready is still read", async ({ page }) => {
+  await signIn(page, USERS.poster);
+  // Hold the scripts back: the form is on screen, but React is not running yet.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/chunks/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/en/post/workflow", { waitUntil: "commit" });
+  await page.getByTestId("share-file").setInputFiles({
+    name: "early.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ nodes: [], connections: {} })),
+  });
+  release();
+  await expect(page.getByRole("combobox", { name: "Runs in" })).toHaveValue("n8n", {
+    timeout: 15_000,
+  });
+  await expect(page.getByText("early.json", { exact: true })).toBeVisible();
+});

@@ -2,7 +2,7 @@
 
 import { Button, CloseIcon, cx, UploadIcon } from "@montakun/ui";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
 import {
@@ -113,6 +113,13 @@ export function ShareSkillForm({ mode, viewerId }: { mode: ShareMode; viewerId: 
       setReading(false);
     }
   }
+
+  // On a slow connection the file field already works before this script runs, and React never
+  // hears about a file chosen then. Send its change event again once, when the form starts.
+  useEffect(() => {
+    const input = fileInput.current;
+    if (input?.files?.length) input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, []);
 
   function refusal(e: unknown): string {
     if (!(e instanceof ApiError)) return t("error");
