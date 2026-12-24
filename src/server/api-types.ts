@@ -369,6 +369,7 @@ export interface Article {
   slug: string;
   title: string;
   excerpt: string;
+  /** Language of this text: the reader's when the post has it, else the one it was written in. */
   lang: PromptLang;
   tags: string[];
   author: Author;

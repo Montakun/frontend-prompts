@@ -14,7 +14,7 @@ type Params = Promise<{ locale: string; slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const a = await backend.article(slug).catch(() => null);
+  const a = await backend.article(slug, locale).catch(() => null);
   if (!a) return {};
   const description = a.excerpt.slice(0, 160);
   return {
@@ -36,11 +36,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ArticlePage({ params }: { params: Params }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [a, viewer, t, ts, format] = await Promise.all([
-    backend.article(slug),
+  const [a, viewer, t, ts, tl, format] = await Promise.all([
+    backend.article(slug, locale),
     getViewer(),
     getTranslations("blog"),
     getTranslations("status"),
+    getTranslations("lang"),
     getFormatter(),
   ]);
   if (!a) notFound();
@@ -76,6 +77,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
           })}
         </time>
         <span>{t("readMinutes", { n: a.readMinutes })}</span>
+        {a.lang !== locale ? <span>{t("writtenIn", { lang: tl(a.lang) })}</span> : null}
       </p>
 
       {a.status !== "published" ? (

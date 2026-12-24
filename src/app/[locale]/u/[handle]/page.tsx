@@ -54,7 +54,7 @@ export default async function ProfilePage({
       : tabRaw === "saved" && isOwner
         ? "saved"
         : "prompts";
-  const articlesEndpoint = `/articles?author=${encodeURIComponent(profile.handle)}`;
+  const articlesEndpoint = `/articles?author=${encodeURIComponent(profile.handle)}&locale=${locale}`;
 
   const [t, tb, ts, format, health, drafts, pending, prompts, skills, articles, waiting] =
     await Promise.all([
@@ -69,7 +69,9 @@ export default async function ProfilePage({
         ? null
         : backend.userPrompts(profile.handle, tab).catch(() => null),
       tab === "skills" ? backend.userSkills(profile.handle).catch(() => null) : null,
-      tab === "blog" ? backend.articles({ author: profile.handle }).catch(() => null) : null,
+      tab === "blog"
+        ? backend.articles({ author: profile.handle, locale }).catch(() => null)
+        : null,
       tab === "blog" && isOwner ? backend.waitingArticles().catch(() => null) : null,
     ]);
   const enc = encodeURIComponent(profile.handle);

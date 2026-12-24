@@ -726,6 +726,7 @@
     "more": "Bài cũ hơn",
     "moreError": "Chưa tải được bài cũ hơn. Kiểm tra kết nối mạng rồi thử lại.",
     "loaded": "Đã tải thêm {count} bài",
+    "writtenIn": "Viết bằng {lang}",
     "readMinutes": "{n} phút đọc",
     "tags": "Thẻ",
     "writeTitle": "Viết bài",

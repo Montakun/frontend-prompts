@@ -33,10 +33,10 @@ export default async function BlogPage({
     one((await searchParams).tag)
       ?.trim()
       .slice(0, 32) || undefined;
-  const endpoint = `/articles${queryString({ tag })}`;
+  const endpoint = `/articles${queryString({ tag, locale })}`;
   const [t, page] = await Promise.all([
     getTranslations("blog"),
-    backend.articles({ tag }).catch(() => ({ items: [], nextCursor: null })),
+    backend.articles({ tag, locale }).catch(() => ({ items: [], nextCursor: null })),
   ]);
 
   return (

@@ -1,10 +1,12 @@
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Article } from "@/server/api-types";
 
 /** Blog posts as a ruled list: date and reading time on the left, title and first lines right. */
 export function ArticleList({ items, byline = true }: { items: Article[]; byline?: boolean }) {
   const t = useTranslations("blog");
+  const tl = useTranslations("lang");
+  const locale = useLocale();
   const format = useFormatter();
   return (
     <ol className={byline ? "border-ink border-t" : undefined}>
@@ -22,6 +24,7 @@ export function ArticleList({ items, byline = true }: { items: Article[]; byline
               })}
             </time>
             <span>{t("readMinutes", { n: a.readMinutes })}</span>
+            {a.lang !== locale ? <span>{t("writtenIn", { lang: tl(a.lang) })}</span> : null}
           </p>
           <div className="min-w-0" lang={a.lang}>
             <h2 className="font-display text-[24px] leading-snug font-extrabold tracking-[-0.01em] text-balance">

@@ -61,6 +61,19 @@ test("a workflow keeps its file, and a file with a secret key is refused", async
   await expect(page.getByRole("link", { name: "Download file" })).toBeVisible();
 });
 
+test("a team post follows the site's language", async ({ page }) => {
+  const en = "Install an agent in Claude Code in five minutes";
+  const vi = "Cài một agent vào Claude Code trong năm phút";
+  await page.goto("/en/blog");
+  await expect(page.getByRole("link", { name: vi })).toHaveCount(0);
+  await page.getByRole("link", { name: en }).click();
+  await expect(page.locator("article").getByRole("heading", { level: 1 })).toHaveText(en);
+  await page.getByRole("link", { name: "Tiếng Việt" }).first().click();
+  await expect(page.locator("article").getByRole("heading", { level: 1 })).toHaveText(vi);
+  await page.goto("/vi/blog");
+  await expect(page.getByRole("link", { name: vi })).toBeVisible();
+});
+
 test("a blog post is written, read, reported, reviewed and deleted", async ({ page, browser }) => {
   const title = `Three weeks with an AI reviewer ${stamp()}`;
   await signIn(page, USERS.poster);
@@ -111,6 +124,10 @@ test("a blog post is written, read, reported, reviewed and deleted", async ({ pa
   await expect(
     reader.getByText("A moderator reviewed a blog post you reported").first(),
   ).toBeVisible();
+
+  // It has one language, so the Vietnamese site shows it and says which.
+  await reader.goto(url.replace("/en/", "/vi/"));
+  await expect(reader.locator("article")).toContainText("Viết bằng tiếng Anh");
 
   await page.getByRole("link", { name: "Edit", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Edit your post");
