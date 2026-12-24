@@ -7,7 +7,7 @@ Repo này chỉ có giao diện. Dữ liệu và nghiệp vụ nằm ở [Montak
 - Server Components gọi `BACKEND_URL` qua `src/server/backend.ts` và chuyển kèm cookie đăng nhập, nên backend thấy đúng người dùng.
 - Trình duyệt gọi `/api/*` trên chính site này, `src/proxy.ts` chuyển tiếp sang backend. `BACKEND_URL` được đọc lúc chạy (không đóng cứng lúc build), nên một bản build hay một image Docker dùng được với backend bất kỳ.
 - Có hai backend dùng chung một database: `BACKEND_URL` là backend chính (Render), `BACKEND_FALLBACK_URL` là dự phòng (Fly.io). `src/lib/backend-pool.ts` kiểm tra backend chính ở nền mỗi 20 giây; khi nó chết hoặc quá chậm thì các lượt gọi sau chuyển sang dự phòng, rồi tự quay lại khi nó sống. Header `x-montakun-backend` của `/api/*` cho biết backend nào vừa trả lời.
-- `EDGE_SECRET` (từ 32 ký tự, giống backend) đi kèm mọi lượt gọi backend, cùng địa chỉ IP thật của khách (`src/lib/edge.ts`). Khi backend cũng đặt biến này, địa chỉ công khai của Render và Fly.io không trả lời ai khác. **Đặt ở Vercel và deploy website trước, rồi mới đặt ở backend.**
+- `EDGE_SECRET` (từ 32 ký tự, giống backend) đi kèm mọi lượt gọi backend, cùng địa chỉ IP thật của khách (`src/lib/edge.ts`). Khi backend cũng đặt biến này, địa chỉ công khai của Render và Fly.io không trả lời ai khác. **Đặt ở Worker và deploy website trước, rồi mới đặt ở backend.**
 
 ## Chạy local
 
@@ -29,7 +29,7 @@ Cần Node 22.12+ (CI dùng Node 24, xem `.nvmrc`) và pnpm 10.
 
 ## Docker
 
-Cả stack (Postgres 17 + backend + frontend) trong `compose.yaml`, chỉ để chạy local và demo. Production vẫn là Vercel + Supabase.
+Cả stack (Postgres 17 + backend + frontend) trong `compose.yaml`, chỉ để chạy local và demo. Production là Cloudflare Workers + Supabase.
 
 Cần Docker và checkout repo backend, mặc định ở `../../backend` (bố cục workspace Montakun). Backend được build bằng `Dockerfile` của chính repo đó.
 
@@ -129,13 +129,13 @@ e2e/                Playwright
   ```bash
   git tag v0.1.0 && git push origin v0.1.0
   ```
-  CI chạy lại các bước kiểm tra và E2E, rồi deploy lên Vercel và đẩy image lên GHCR. Tag không nằm trên `main` thì CI không deploy, không đẩy image.
-- **VPS:** khi repo có variable `VPS_ENABLED=1`, tag `v*` cũng deploy image lên VPS (workflow `VPS (production)`, cách cài ở `deploy/vps` của repo backend). Website cũ trên Vercel vẫn được deploy song song.
-- **Cloudflare Workers:** website build được cho Workers bằng [OpenNext](https://opennext.js.org/cloudflare), chạy ở Worker `montakun-web`. Khi có tag `v*`, CI chuyển nhánh `cloudflare-production` tới commit của tag, rồi Workers Builds của Cloudflare tự build và deploy nhánh đó. Tag vẫn deploy cả lên Vercel, để có bản dự phòng cùng phiên bản: muốn quay về Vercel thì đổi DNS của tên miền.
+  CI chạy lại các bước kiểm tra và E2E, rồi deploy lên Cloudflare Workers và đẩy image lên GHCR. Tag không nằm trên `main` thì CI không deploy, không đẩy image.
+- **VPS:** khi repo có variable `VPS_ENABLED=1`, tag `v*` cũng deploy image lên VPS (workflow `VPS (production)`, cách cài ở `deploy/vps` của repo backend).
+- **Cloudflare Workers:** website build được cho Workers bằng [OpenNext](https://opennext.js.org/cloudflare), chạy ở Worker `montakun-web`. Khi có tag `v*`, CI chuyển nhánh `cloudflare-production` tới commit của tag, rồi Workers Builds của Cloudflare tự build và deploy nhánh đó.
   - `pnpm cf:build` rồi `pnpm cf:preview` để chạy thử trên máy (đặt `BACKEND_URL` và các biến khác trong `.dev.vars`). `pnpm cf:deploy` đưa bản đã build lên Cloudflare.
   - Cấu hình công khai nằm trong `wrangler.jsonc`, dùng chung cho lúc build và lúc chạy. `EDGE_SECRET` và `CONTACT_EMAIL` đặt trong dashboard của Worker, không ghi vào repo.
   - Cần bucket R2 `montakun-web-cache` cho bộ nhớ đệm.
   - Quay về bản trước: `pnpm exec wrangler rollback`, hoặc Worker → Deployments trong dashboard.
   - Chặn bot và giới hạn request theo IP không nằm trong code: đặt ở Security rules của tên miền trên Cloudflare, vì địa chỉ `workers.dev` không có tường lửa đó.
   - Header `x-montakun-backend` của `/api/*` không có trên Workers. Xem backend đang dùng ở Admin → Tổng quan.
-- **Cài đặt một lần cho deploy:** tạo project Vercel cho repo này, đặt env theo `.env.example` (`BACKEND_URL` là URL production của backend), rồi thêm ba secret vào GitHub (Settings → Secrets and variables → Actions): `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. File `vercel.json` tắt tự deploy theo git, nên chỉ tag mới deploy.
+- **Vercel:** không còn dùng từ 24/12/2026, CI không deploy lên đó nữa. File `vercel.json` chỉ còn để project Vercel cũ không tự deploy theo git; xoá project đó rồi thì xoá luôn file này.

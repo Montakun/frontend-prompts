@@ -33,5 +33,5 @@ export default async function proxy(req: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   // /api/* (forwarded above) and every page; not the auth callback, Next internals or static files.
-  matcher: ["/api/:path*", "/((?!api/|auth/|_next/|_vercel/|.*\\..*).*)"],
+  matcher: ["/api/:path*", "/((?!api/|auth/|_next/|.*\\..*).*)"],
 };

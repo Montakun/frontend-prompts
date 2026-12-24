@@ -3,14 +3,9 @@ import { z } from "zod";
 
 /**
  * Empty values (`NEXT_PUBLIC_SUPABASE_URL=` as in .env.example, or an empty build arg) mean unset.
- * So does "[SENSITIVE]": `vercel pull` writes it in CI for a value only the running site may read.
  */
 const blankAsUnset = (env: Record<string, string | undefined>) =>
-  Object.fromEntries(
-    Object.entries(env).filter(
-      ([, v]) => v !== undefined && !["", "[SENSITIVE]"].includes(v.trim()),
-    ),
-  );
+  Object.fromEntries(Object.entries(env).filter(([, v]) => v !== undefined && v.trim() !== ""));
 
 /** Settings the frontend needs on the server. Secrets live in the backend repo, never here. */
 export const envSchema = z.object({

@@ -1005,7 +1005,7 @@
       {
         "title": "Who helps us run the service",
         "body": [
-          "Supabase: database and sign-in (servers in Singapore). Cloudflare: storage of uploaded files (R2) and the AI models (Workers AI), and e-mail that brings your feedback to the site owner. Vercel: hosting of this website. Fly.io: hosting of our API (Singapore). Google: sign-in. Each of them processes data only to provide their service to us. Your data may be processed outside your country, including in Singapore and the United States."
+          "Supabase: database and sign-in (servers in Singapore). Cloudflare: hosting of this website, storage of uploaded files (R2) and the AI models (Workers AI), and e-mail that brings your feedback to the site owner. Render and Fly.io: hosting of our API (Singapore). Google: sign-in. Each of them processes data only to provide their service to us. Your data may be processed outside your country, including in Singapore and the United States."
         ]
       },
       {

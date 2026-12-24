@@ -22,7 +22,7 @@ export interface Backend {
   base: string;
 }
 
-/** Keeps a serverless function alive until the promise settles (Vercel's waitUntil). */
+/** Keeps a serverless function alive until the promise settles (waitUntil). */
 export type KeepAlive = (work: Promise<unknown>) => void;
 
 let up: boolean | undefined;

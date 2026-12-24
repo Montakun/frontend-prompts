@@ -1,14 +1,14 @@
 /**
  * Every call from this site to the backend carries EDGE_SECRET; once the backend has the same
- * value it answers nobody else, so its public address cannot be used to go around Vercel. Calls
+ * value it answers nobody else, so its public address cannot be used to go around the site. Calls
  * made for one visitor also carry that visitor's address, which the backend's limits count.
  */
 export const EDGE_SECRET_HEADER = "x-montakun-edge";
 export const CLIENT_IP_HEADER = "x-montakun-client-ip";
 
 /**
- * The visitor's address. Vercel overwrites x-forwarded-for, so a visitor cannot choose it. Cloudflare
- * only appends to that header, so on Workers and behind its tunnel (TRUST_CF_CONNECTING_IP=1) the
+ * The visitor's address. Cloudflare only appends to x-forwarded-for, so a visitor can choose its
+ * first entry: on Workers and behind its tunnel (TRUST_CF_CONNECTING_IP=1) the
  * address is the one header Cloudflare always sets itself.
  */
 export const visitorIp = (h: Headers): string | null => {
