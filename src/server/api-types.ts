@@ -91,6 +91,18 @@ export interface SkillChip {
   type: SkillType;
 }
 
+export type TrialVerdict = "works" | "outdated";
+
+/** Real runs of a prompt. `lastTried` is absent when no run was recorded. */
+export interface TrialSummary {
+  /** member: somebody ran it with their own tool; site: Montakun's model ran it here. */
+  lastTried?: { at: string; model: string; source: "member" | "site"; verdict?: TrialVerdict };
+  works: number;
+  outdated: number;
+  /** The viewer's own report. */
+  mine?: { verdict: TrialVerdict; model: string; at: string };
+}
+
 export interface Detail extends Card {
   promptText: string;
   negativePrompt?: string;
@@ -109,6 +121,8 @@ export interface Detail extends Card {
   related: Card[];
   /** Owner only. */
   creditEarned?: number;
+  /** Absent on a backend older than this feature. */
+  trials?: TrialSummary;
 }
 
 /** The signed-in person. Credit fields exist only here, for owner-only UI. */

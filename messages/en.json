@@ -963,6 +963,28 @@
       "error": "Could not check"
     }
   },
+  "lastTried": {
+    "label": "Last tried",
+    "never": "No try recorded yet.",
+    "member_works": "A member says it still works.",
+    "member_outdated": "A member says it no longer works.",
+    "site": "Run right here on Montakun.",
+    "ask": "Have you tried this prompt?",
+    "works": "Still works",
+    "outdated": "No longer works",
+    "worksCount": "Still works, {count, plural, one {# person says so} other {# people say so}}",
+    "outdatedCount": "No longer works, {count, plural, one {# person says so} other {# people say so}}",
+    "modelLabel": "Which model did you use?",
+    "modelHelp": "The exact name and version of the model you ran. Everyone can see it.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "mine_works": "You said it still works with {model}.",
+    "mine_outdated": "You said it no longer works with {model}.",
+    "takeBack": "Take it back",
+    "badModel": "Write a model name, without links or other text.",
+    "slowDown": "That was a bit fast. Wait a moment and try again.",
+    "error": "Could not send it. Please try again."
+  },
   "legal": {
     "updated": "Last updated: {date}",
     "updatedDate": "22 December 2026",

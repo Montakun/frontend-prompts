@@ -51,6 +51,21 @@ test("T-SO-03 comment on a ticket", async ({ page }) => {
   await expect(posted).toBeVisible();
 });
 
+test("report that a prompt still works, and take it back", async ({ page }) => {
+  await signIn(page, USERS.creator);
+  await page.goto(DETAIL);
+  const box = page.getByRole("region", { name: /^Last tried/ });
+  await box.getByRole("button", { name: /^Still works/ }).click();
+  await box.getByRole("combobox", { name: /Which model/ }).fill("Flux 2 Pro");
+  // The suggestions cover the button until the field is left.
+  await page.keyboard.press("Escape");
+  await box.getByRole("button", { name: "Send" }).click();
+  await expect(box).toContainText("You said it still works with Flux 2 Pro.");
+  await expect(box.locator("time")).toBeVisible();
+  await box.getByRole("button", { name: "Take it back" }).click();
+  await expect(box).toContainText("No try recorded yet.");
+});
+
 test("T-SO-04 follow a creator", async ({ page }) => {
   await signIn(page, USERS.creator);
   await page.goto("/en/u/lananh");

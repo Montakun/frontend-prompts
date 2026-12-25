@@ -963,6 +963,28 @@
       "error": "Chưa kiểm tra được"
     }
   },
+  "lastTried": {
+    "label": "Thử gần nhất",
+    "never": "Chưa có lần thử nào được ghi lại.",
+    "member_works": "Người dùng báo còn chạy tốt.",
+    "member_outdated": "Người dùng báo hết hợp.",
+    "site": "Chạy thử ngay trên Montakun.",
+    "ask": "Bạn đã thử prompt này?",
+    "works": "Còn chạy tốt",
+    "outdated": "Hết hợp",
+    "worksCount": "Còn chạy tốt, {count} người báo",
+    "outdatedCount": "Hết hợp, {count} người báo",
+    "modelLabel": "Bạn thử bằng model nào?",
+    "modelHelp": "Ghi đúng tên và phiên bản model bạn đã chạy. Mọi người đều thấy tên này.",
+    "send": "Gửi",
+    "cancel": "Hủy",
+    "mine_works": "Bạn đã báo còn chạy tốt với {model}.",
+    "mine_outdated": "Bạn đã báo hết hợp với {model}.",
+    "takeBack": "Rút lại",
+    "badModel": "Hãy ghi tên model, không ghi liên kết hay nội dung khác.",
+    "slowDown": "Bạn báo hơi nhanh, đợi một lát rồi thử lại nhé.",
+    "error": "Chưa gửi được, bạn thử lại nhé."
+  },
   "legal": {
     "updated": "Cập nhật lần cuối: {date}",
     "updatedDate": "22/12/2026",
