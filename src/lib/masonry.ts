@@ -26,11 +26,18 @@ export function mediaRatio(media?: { width?: number; height?: number } | null): 
 /** Text-only cards (app / agent prompts without media) show the prompt in a slightly wide box. */
 export const TEXT_RATIO = 0.9;
 
-/** Ratio of a card's top box: its first result, or TEXT_RATIO for a text-only card. */
+/** The same box holding one line on what the prompt is for: as tall as the line needs, about this. */
+export const PURPOSE_RATIO = 0.6;
+
+/** Ratio of a card's top box: its first result, or the text box of a text-only card. */
 export const cardRatio = (c: {
   media?: { src?: string; width?: number; height?: number } | null;
   excerpt?: string;
-}) => (!c.media?.src && c.excerpt ? TEXT_RATIO : mediaRatio(c.media));
+  purpose?: { en?: string; vi?: string };
+}) => {
+  if (c.media?.src || !c.excerpt) return mediaRatio(c.media);
+  return c.purpose?.en || c.purpose?.vi ? PURPOSE_RATIO : TEXT_RATIO;
+};
 
 /** CSS aspect-ratio for a media box with the given height/width ratio. */
 export const aspectFor = (ratio: number) => `1000 / ${Math.round(ratio * 1000)}`;

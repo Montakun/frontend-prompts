@@ -69,6 +69,8 @@ export interface ParamRow {
 export interface PostDraft {
   kind: PromptKind | "";
   title: string;
+  /** What it is for (optional). null: not touched, so nothing is sent. */
+  purpose: string | null;
   promptText: string;
   lang: PromptLang;
   /** True once the author confirmed (or changed) the detected language. */
@@ -87,6 +89,7 @@ export interface PostDraft {
 export const emptyDraft = (): PostDraft => ({
   kind: "",
   title: "",
+  purpose: null,
   promptText: "",
   lang: "en",
   langConfirmed: false,
@@ -114,6 +117,7 @@ export type FieldError =
   | "langUnconfirmed";
 
 export const TITLE_MAX = 120;
+export const PURPOSE_MAX = 140;
 
 /** Errors per step: 1 = results, 2 = recipe. Step 3 publishes when both are clean. */
 export function stepErrors(
@@ -178,6 +182,7 @@ export function toBody(d: PostDraft, publish: boolean): Partial<CreatePromptBody
   return {
     ...(d.kind ? { kind: d.kind } : {}),
     title: d.title.trim(),
+    ...(d.purpose != null ? { purpose: d.purpose.trim() } : {}),
     promptText: d.promptText,
     ...(d.negativePrompt.trim() ? { negativePrompt: d.negativePrompt.trim() } : {}),
     lang: d.lang,

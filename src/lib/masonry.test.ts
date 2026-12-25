@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  cardRatio,
+  PURPOSE_RATIO,
+  TEXT_RATIO,
   aspectFor,
   assignColumns,
   BREAKPOINTS,
@@ -102,5 +105,15 @@ describe("masonry: placement", () => {
   it("estimates a card from its ratio plus the text block", () => {
     expect(estimateHeight(1.25, 200, 100)).toBe(350);
     expect(estimateHeight(1, 200)).toBeGreaterThan(200);
+  });
+});
+
+describe("cardRatio", () => {
+  it("expects a lower box when a text-only card says what it is for", () => {
+    expect(cardRatio({ media: { src: "" }, excerpt: "x" })).toBe(TEXT_RATIO);
+    expect(cardRatio({ media: { src: "" }, excerpt: "x", purpose: { vi: "y" } })).toBe(
+      PURPOSE_RATIO,
+    );
+    expect(cardRatio({ media: { src: "a", width: 1, height: 1 }, purpose: { vi: "y" } })).toBe(1);
   });
 });

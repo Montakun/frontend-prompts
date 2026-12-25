@@ -151,6 +151,40 @@ function CardVideo({ src, active }: { src: string; active: boolean }) {
 }
 
 /**
+ * A text-only prompt says what it is for, in plain words, instead of showing its first lines.
+ * The box is as tall as the line; `ratio` only where a list needs equal boxes (leaderboard).
+ */
+export function CardPurpose({
+  id,
+  text,
+  lang,
+  ratio,
+  kindLabel,
+}: {
+  id?: string;
+  text: string;
+  lang: string;
+  ratio?: number;
+  kindLabel?: string;
+}) {
+  return (
+    <div
+      className="card-media card-purpose"
+      style={ratio ? { aspectRatio: aspectFor(ratio) } : undefined}
+    >
+      <p id={id} lang={lang}>
+        {text}
+      </p>
+      {kindLabel ? (
+        <span className="card-kind" aria-hidden>
+          {kindLabel}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * A text-only prompt (app / agent) has no result to show: the card shows the start of the
  * prompt instead, on the same paper, cut with a fade so the box keeps a steady height.
  */

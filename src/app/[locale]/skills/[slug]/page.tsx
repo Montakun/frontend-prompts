@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { FeedGrid } from "@/components/feed-grid";
+import { purposeLine } from "@/components/format";
 import { Link } from "@/i18n/navigation";
 import { safeFileHref, safeHttpUrl } from "@/lib/format";
 import { alternatesFor } from "@/lib/seo";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!data) return {};
   return {
     title: data.skill.name,
-    description: data.skill.description.slice(0, 160),
+    description: (purposeLine(data.skill, locale)?.text || data.skill.description).slice(0, 160),
     alternates: alternatesFor(locale, `/skills/${slug}`),
   };
 }
@@ -32,6 +33,7 @@ export default async function SkillPage({ params }: { params: Params }) {
   ]);
   if (!data) notFound();
   const { skill, prompts } = data;
+  const purpose = purposeLine(skill, locale);
   const url = skill.url ? safeHttpUrl(skill.url) : null;
   const fileHref = safeFileHref(skill.fileUrl);
 
@@ -51,7 +53,25 @@ export default async function SkillPage({ params }: { params: Params }) {
           <h1 className="font-display mt-2 text-[40px] leading-tight font-extrabold tracking-[-0.02em] md:text-[52px]">
             {skill.name}
           </h1>
-          <p className="mt-4 max-w-[62ch] text-[17px] whitespace-pre-line">{skill.description}</p>
+          {purpose ? (
+            <p
+              lang={purpose.lang}
+              className="mt-4 max-w-[48ch] text-[20px] leading-snug font-medium"
+            >
+              {purpose.text}
+            </p>
+          ) : null}
+          {skill.description && skill.description !== purpose?.text ? (
+            <p
+              className={
+                purpose
+                  ? "text-ink-muted mt-3 max-w-[62ch] whitespace-pre-line"
+                  : "mt-4 max-w-[62ch] text-[17px] whitespace-pre-line"
+              }
+            >
+              {skill.description}
+            </p>
+          ) : null}
         </div>
         <aside className="border-ink flex flex-col gap-3 self-start border-y py-4">
           {skill.author?.url ? (

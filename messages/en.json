@@ -481,6 +481,8 @@
     "kind": "Kind",
     "titleLabel": "Title",
     "titleHint": "What the result shows, in a few words.",
+    "purpose": "What is this prompt for?",
+    "purposeHint": "One short line, shown on the card. Leave it empty and we write one for you.",
     "prompt": "Prompt",
     "promptHint": "Exactly as you ran it. It is shown word for word.",
     "promptCount": "{n} / {max}",
@@ -575,6 +577,10 @@
       "title": {
         "text": "A short name for the result, so people know what they're looking at.",
         "example": "Hội An lantern seller at blue hour"
+      },
+      "purpose": {
+        "text": "What people can do with it, in plain words. Start with a verb and skip technical terms.",
+        "example": "Turn a selfie into a studio portrait"
       },
       "prompt": {
         "text": "The exact text you gave the AI, copied as it was. Don't tidy it up: others will run it as is.",

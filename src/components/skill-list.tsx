@@ -1,7 +1,8 @@
 import { Avatar } from "@montakun/ui";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Skill } from "@/server/api-types";
+import { purposeLine } from "./format";
 
 /**
  * Skills as a ruled table (concept A, 2026-12-20): skill and what it does, who made it, where it
@@ -11,6 +12,7 @@ import type { Skill } from "@/server/api-types";
 export function SkillList({ items }: { items: Skill[] }) {
   const t = useTranslations("skills");
   const format = useFormatter();
+  const locale = useLocale();
   return (
     <table className="w-full border-collapse text-left">
       <thead className="max-md:sr-only">
@@ -36,6 +38,7 @@ export function SkillList({ items }: { items: Skill[] }) {
             handle: s.createdBy.handle,
             avatarUrl: s.createdBy.avatarUrl,
           };
+          const purpose = purposeLine(s, locale);
           return (
             <tr
               key={s.id}
@@ -51,7 +54,11 @@ export function SkillList({ items }: { items: Skill[] }) {
                 <span className="text-ink-muted ml-2 font-mono text-[11px] tracking-[0.1em] whitespace-nowrap uppercase">
                   {t(`type_${s.type}`)}
                 </span>
-                {s.description ? (
+                {purpose ? (
+                  <p lang={purpose.lang} className="mt-1 text-[15px]">
+                    {purpose.text}
+                  </p>
+                ) : s.description ? (
                   <p className="text-ink-muted mt-1 line-clamp-2 text-sm">{s.description}</p>
                 ) : null}
               </td>

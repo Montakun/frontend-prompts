@@ -61,8 +61,8 @@ const card = (over: Partial<Card> = {}): Card => ({
   ...over,
 });
 
-const ui = (c: Card) => (
-  <NextIntlClientProvider locale="en" messages={messages} timeZone="Asia/Ho_Chi_Minh">
+const ui = (c: Card, locale: "en" | "vi" = "en") => (
+  <NextIntlClientProvider locale={locale} messages={messages} timeZone="Asia/Ho_Chi_Minh">
     <PromptCard prompt={c} />
   </NextIntlClientProvider>
 );
@@ -154,6 +154,54 @@ describe("PromptCard hover preview", () => {
     expect(article().querySelector(".card-dots")).toBeNull();
     expect(screen.getByRole("link", { name: /Open prompt #481/ }).getAttribute("href")).toBe(
       "/p/lantern-481",
+    );
+  });
+});
+
+describe("What a prompt is for", () => {
+  const purpose = { en: "Turn a selfie into a poster", vi: "Biến ảnh selfie thành áp phích" };
+  const media = m("", { src: "" });
+  const text = "---\nname: poster\ndescription: Makes posters.\n---\n# Steps";
+
+  it("replaces the first lines of a text-only prompt, in the reader's language", () => {
+    const { rerender } = render(
+      ui(card({ kind: "agent", media, excerpt: text, purpose, lang: "en" })),
+    );
+    expect(screen.getByText(purpose.en).getAttribute("lang")).toBe("en");
+    expect(screen.queryByText(/name: poster/)).toBeNull();
+    rerender(ui(card({ kind: "agent", media, excerpt: text, purpose, lang: "en" }), "vi"));
+    expect(screen.getByText(purpose.vi).getAttribute("lang")).toBe("vi");
+  });
+
+  it("falls back to the other language, then to the prompt itself", () => {
+    const { rerender } = render(
+      ui(card({ kind: "agent", media, excerpt: text, purpose: { en: purpose.en } }), "vi"),
+    );
+    expect(screen.getByText(purpose.en).getAttribute("lang")).toBe("en");
+    rerender(ui(card({ kind: "agent", media, excerpt: text })));
+    expect(screen.getByText(/name: poster/)).toBeTruthy();
+  });
+
+  it("describes the link of a card with a result, and Esc hides it until the pointer leaves", () => {
+    render(ui(card({ purpose })));
+    const link = screen.getByRole("link", { name: /Open prompt/ });
+    expect(document.getElementById(link.getAttribute("aria-describedby")!)?.textContent).toBe(
+      purpose.en,
+    );
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(article().hasAttribute("data-purpose-off")).toBe(false);
+    fireEvent.pointerEnter(article(), { pointerType: "mouse" });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(article().hasAttribute("data-purpose-off")).toBe(true);
+    fireEvent.pointerLeave(article(), { pointerType: "mouse" });
+    expect(article().hasAttribute("data-purpose-off")).toBe(false);
+  });
+
+  it("adds nothing when the line is not known", () => {
+    render(ui(card()));
+    expect(article().querySelector(".card-use")).toBeNull();
+    expect(screen.getByRole("link", { name: /Open prompt/ }).hasAttribute("aria-describedby")).toBe(
+      false,
     );
   });
 });
