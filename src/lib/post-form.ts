@@ -5,7 +5,13 @@ import {
   type PromptLang,
   type PromptLicense,
 } from "@montakun/core";
-import type { CreatePromptBody, NewSkill, SkillChip, UploadedMedia } from "@/server/api-types";
+import type {
+  CreatePromptBody,
+  Needs,
+  NewSkill,
+  SkillChip,
+  UploadedMedia,
+} from "@/server/api-types";
 
 /** Post wizard rules (UC-PR-02, SRS §2). Pure, so the stepper and the tests share them. */
 
@@ -71,6 +77,8 @@ export interface PostDraft {
   title: string;
   /** What it is for (optional). null: not touched, so nothing is sent. */
   purpose: string | null;
+  /** What it takes to use it. null: the site works it out when it is published. */
+  needs: Needs | null;
   promptText: string;
   lang: PromptLang;
   /** True once the author confirmed (or changed) the detected language. */
@@ -90,6 +98,7 @@ export const emptyDraft = (): PostDraft => ({
   kind: "",
   title: "",
   purpose: null,
+  needs: null,
   promptText: "",
   lang: "en",
   langConfirmed: false,
@@ -183,6 +192,7 @@ export function toBody(d: PostDraft, publish: boolean): Partial<CreatePromptBody
     ...(d.kind ? { kind: d.kind } : {}),
     title: d.title.trim(),
     ...(d.purpose != null ? { purpose: d.purpose.trim() } : {}),
+    needs: d.needs,
     promptText: d.promptText,
     ...(d.negativePrompt.trim() ? { negativePrompt: d.negativePrompt.trim() } : {}),
     lang: d.lang,

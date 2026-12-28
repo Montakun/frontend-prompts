@@ -8,6 +8,7 @@ import { localTitle, purposeLine } from "./format";
 import { InvoiceTable } from "./invoice-table";
 import { LastTried } from "./last-tried";
 import { MediaCarousel } from "./media-carousel";
+import { NeedsLine } from "./needs-tag";
 import { PromptPrint } from "./prompt-print";
 import { ReportButton } from "./report-dialog";
 import { SaveButton } from "./save-button";
@@ -89,6 +90,7 @@ export async function TicketDetail({
               {purpose.text}
             </p>
           ) : null}
+          {p.needs ? <NeedsLine needs={p.needs} className="mb-4" /> : null}
           {p.status && p.status !== "published" ? (
             <p className="border-ink mb-2 inline-block border px-2 py-1 font-mono text-xs">
               {t("status", { status: ts(p.status) })}

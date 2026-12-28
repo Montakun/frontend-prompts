@@ -21,6 +21,7 @@ import type { Card } from "@/server/api-types";
 import { CardMedia, CardPurpose, CardText } from "./card-media";
 import { localTitle, purposeLine, specLine } from "./format";
 import { LikeButton } from "./like-button";
+import { NeedsTag } from "./needs-tag";
 
 interface Props {
   prompt: Card;
@@ -182,6 +183,7 @@ export function PromptCard({
             <span className="card-lang" title={t("writtenIn", { lang: tl(p.lang) })}>
               {p.lang.toUpperCase()}
             </span>
+            {p.needs ? <NeedsTag needs={p.needs} /> : null}
           </p>
           {purpose && !textOnly ? (
             <div className="card-use-slot">

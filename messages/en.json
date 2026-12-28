@@ -113,6 +113,14 @@
     "by": "by {name}",
     "comments": "{count, plural, one {# comment} other {# comments}}"
   },
+  "needs": {
+    "chat": "Chat only",
+    "chatHint": "Paste it into ChatGPT, Claude or Gemini and it works.",
+    "tool": "Needs its own tool",
+    "toolHint": "Runs in an app of its own or needs an install, such as Midjourney or Claude Code.",
+    "key": "Needs an API key",
+    "keyHint": "You need an API key from a service, which may charge for it."
+  },
   "lang": {
     "en": "English",
     "vi": "Vietnamese"
@@ -484,6 +492,9 @@
     "titleHint": "What the result shows, in a few words.",
     "purpose": "What is this prompt for?",
     "purposeHint": "One short line, shown on the card. Leave it empty and we write one for you.",
+    "needs": "What do people need to use it?",
+    "needsAuto": "Let Montakun decide",
+    "needsHint": "Montakun reads the prompt and labels it. Choose yourself if you know better.",
     "prompt": "Prompt",
     "promptHint": "Exactly as you ran it. It is shown word for word.",
     "promptCount": "{n} / {max}",
@@ -582,6 +593,10 @@
       "purpose": {
         "text": "What people can do with it, in plain words. Start with a verb and skip technical terms.",
         "example": "Turn a selfie into a studio portrait"
+      },
+      "needs": {
+        "text": "Tells beginners whether they can use it right away or have to set something up first.",
+        "example": "For a skill that calls Google Places, choose “Needs an API key”"
       },
       "prompt": {
         "text": "The exact text you gave the AI, copied as it was. Don't tidy it up: others will run it as is.",

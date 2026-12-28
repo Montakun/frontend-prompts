@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { FeedGrid } from "@/components/feed-grid";
 import { purposeLine } from "@/components/format";
+import { NeedsLine } from "@/components/needs-tag";
 import { Link } from "@/i18n/navigation";
 import { safeFileHref, safeHttpUrl } from "@/lib/format";
 import { alternatesFor } from "@/lib/seo";
@@ -61,6 +62,7 @@ export default async function SkillPage({ params }: { params: Params }) {
               {purpose.text}
             </p>
           ) : null}
+          {skill.needs ? <NeedsLine needs={skill.needs} className="mt-4" /> : null}
           {skill.description && skill.description !== purpose?.text ? (
             <p
               className={

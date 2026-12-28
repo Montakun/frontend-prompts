@@ -3,6 +3,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Skill } from "@/server/api-types";
 import { purposeLine } from "./format";
+import { NeedsTag } from "./needs-tag";
 
 /**
  * Skills as a ruled table (concept A, 2026-12-20): skill and what it does, who made it, where it
@@ -54,6 +55,7 @@ export function SkillList({ items }: { items: Skill[] }) {
                 <span className="text-ink-muted ml-2 font-mono text-[11px] tracking-[0.1em] whitespace-nowrap uppercase">
                   {t(`type_${s.type}`)}
                 </span>
+                {s.needs ? <NeedsTag needs={s.needs} className="ml-2" /> : null}
                 {purpose ? (
                   <p lang={purpose.lang} className="mt-1 text-[15px]">
                     {purpose.text}

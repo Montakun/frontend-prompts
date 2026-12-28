@@ -116,3 +116,8 @@ describe("what the prompt is for (optional)", () => {
     expect(toBody({ ...d, purpose: "" }, true).purpose).toBe("");
   });
 });
+
+it("what it takes to use it is sent, or null to let the site decide", () => {
+  expect(toBody(emptyDraft(), true).needs).toBeNull();
+  expect(toBody({ ...emptyDraft(), needs: "key" }, true).needs).toBe("key");
+});
