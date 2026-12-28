@@ -278,6 +278,7 @@
     "type_refund": "Refund (try-run failed)",
     "type_ask": "Question to the assistant",
     "type_ask_refund": "Refund (the assistant did not answer)",
+    "type_ask_clarify": "Given back (the assistant asked a question first)",
     "tryRunsLeft": "{runs, plural, =0 {No try-runs left} one {# try-run left} other {# try-runs left}}",
     "earnHow": "Every account starts with 3 try-runs. Share a prompt that passes the system check to earn more.",
     "more": "Older entries",
@@ -1154,6 +1155,9 @@
     "invite": "What do you want to make? Ask me.",
     "name": "Mộc",
     "resets": "Free answers come back at midnight, Vietnam time.",
+    "clarifySkip": "Suggest something now",
+    "clarifyReply": "Or type your reply…",
+    "clarifyFree": "This question back is free. The answer comes next.",
     "tour": "Show me around the site"
   },
   "feedback": {

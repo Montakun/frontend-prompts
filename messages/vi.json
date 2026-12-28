@@ -278,6 +278,7 @@
     "type_refund": "Hoàn lại (chạy thử lỗi)",
     "type_ask": "Hỏi trợ lý",
     "type_ask_refund": "Hoàn lại (trợ lý không trả lời được)",
+    "type_ask_clarify": "Hoàn lại (trợ lý hỏi lại trước khi gợi ý)",
     "tryRunsLeft": "{runs, plural, =0 {Hết lượt chạy thử} other {Còn # lượt chạy thử}}",
     "earnHow": "Tài khoản mới có sẵn 3 lượt chạy thử. Chia sẻ prompt và được hệ thống xác nhận hợp lệ để nhận thêm.",
     "more": "Dòng cũ hơn",
@@ -1154,6 +1155,9 @@
     "invite": "Bạn muốn làm gì? Hỏi mình nhé.",
     "name": "Mộc",
     "resets": "Câu miễn phí có lại lúc 0:00.",
+    "clarifySkip": "Cứ gợi ý luôn",
+    "clarifyReply": "Hoặc gõ câu trả lời của bạn…",
+    "clarifyFree": "Mình hỏi lại câu này không tính lượt. Bạn trả lời xong là mình gợi ý.",
     "tour": "Dẫn mình đi một vòng trang web"
   },
   "feedback": {

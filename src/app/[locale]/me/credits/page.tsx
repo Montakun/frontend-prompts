@@ -10,9 +10,10 @@ import { backend, getViewer } from "@/server/backend";
 export const dynamic = "force-dynamic";
 
 /** Credit spent on the assistant is a "spend" like a try-run; its reason tells them apart. */
-const ASK_LABELS: Record<string, "type_ask" | "type_ask_refund"> = {
+const ASK_LABELS: Record<string, "type_ask" | "type_ask_refund" | "type_ask_clarify"> = {
   ask: "type_ask",
   ask_failed: "type_ask_refund",
+  ask_clarify: "type_ask_clarify",
 };
 
 export async function generateMetadata({

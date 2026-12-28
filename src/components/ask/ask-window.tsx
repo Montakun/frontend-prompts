@@ -14,7 +14,9 @@ import { Moc } from "./moc";
  * that leaves the page usable; on phones a sheet over the page that stays above the keyboard.
  * The answer cites the prompts [P1] and skills [S1] listed under it. 10 free answers a day;
  * after that a card asks before 1 Credit is used, with "Don't ask again today" remembered in
- * this browser until midnight (Vietnam). Every question stands alone: there is no chat memory.
+ * this browser until midnight (Vietnam). Every question stands alone, except that a description
+ * too vague to choose from gets one question back first: free, answered with a tap, in words or
+ * skipped, and never followed by another one.
  */
 
 const REMEMBER_KEY = "montakun.ask.payWithoutAsking";
@@ -27,6 +29,12 @@ const remembered = () => {
     return false;
   }
 };
+
+/** The question back and what was said to it ("" = skipped). */
+interface Clarified {
+  asked: string;
+  reply: string;
+}
 
 interface Limit {
   freeDaily: number;
@@ -54,6 +62,9 @@ export function AskWindow({
   const box = useRef<HTMLTextAreaElement>(null);
   const [question, setQuestion] = useState("");
   const [asked, setAsked] = useState("");
+  const [clarified, setClarified] = useState<Clarified | null>(null);
+  /** Said yes to Credit for this question: its reply does not ask again. */
+  const [paying, setPaying] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<AskResult | null>(null);
   const [usage, setUsage] = useState<AskUsage | null>(null);
@@ -113,7 +124,11 @@ export function AskWindow({
     };
   }, [open, phone]);
 
-  async function send(q: string, useCredit = false) {
+  const clarify = result?.clarify ?? null;
+  // A reply may be one letter or digit; a description needs a few.
+  const canSend = !busy && question.trim().length >= (clarify ? 1 : 3);
+
+  async function send(q: string, useCredit = false, reply: Clarified | null = null) {
     const text = q.trim();
     if (text.length < 3 || busy) return;
     setBusy(true);
@@ -121,12 +136,21 @@ export function AskWindow({
     setLimit(null);
     setResult(null);
     setAsked(text);
+    setClarified(reply);
+    setPaying(useCredit);
     setQuestion("");
     try {
       const r = await api<AskResult>("/ask", {
-        body: { question: text, lang: locale === "vi" ? "vi" : "en", useCredit },
+        body: {
+          question: text,
+          lang: locale === "vi" ? "vi" : "en",
+          useCredit,
+          canClarify: true,
+          ...(reply ? { clarified: reply } : {}),
+        },
       });
       setResult(r);
+      if (r.clarify && !phone) box.current?.focus({ preventScroll: true });
       setUsage(r.usage);
     } catch (e) {
       if (e instanceof ApiError && e.code === "ASK_LIMIT") {
@@ -134,7 +158,7 @@ export function AskWindow({
         const l = { freeDaily: d.freeDaily ?? 10, cost: d.cost ?? 1, available: d.available ?? 0 };
         if (remembered() && l.available >= l.cost) {
           setBusy(false);
-          return send(text, true);
+          return send(text, true, reply);
         }
         setLimit(l);
       } else if (e instanceof ApiError && e.code === "INSUFFICIENT_CREDIT") setError(t("noCredit"));
@@ -142,6 +166,17 @@ export function AskWindow({
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Answers the question back; an empty reply goes straight to the suggestions. */
+  function replyTo(text: string) {
+    if (clarify) void send(asked, paying, { asked: clarify.question, reply: text.trim() });
+  }
+
+  function submit() {
+    if (!canSend) return;
+    if (clarify) replyTo(question);
+    else void send(question);
   }
 
   function confirmPay() {
@@ -152,7 +187,7 @@ export function AskWindow({
         // private mode: ask again next time
       }
     setLimit(null);
-    void send(asked, true);
+    void send(asked, true, clarified);
   }
 
   const notice = result
@@ -178,6 +213,7 @@ export function AskWindow({
     setLimit(null);
     setError(null);
     setAsked("");
+    setClarified(null);
     box.current?.focus();
   }
 
@@ -223,9 +259,15 @@ export function AskWindow({
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">
           {asked ? (
-            <p className="bg-ink text-paper mb-4 ml-auto w-fit max-w-[80%] px-3.5 py-2.5 text-[15px] break-words">
-              {asked}
-            </p>
+            <>
+              <Said>{asked}</Said>
+              {clarified ? (
+                <>
+                  <p className="mb-4 text-[15px] leading-relaxed">{clarified.asked}</p>
+                  <Said>{clarified.reply || t("clarifySkip")}</Said>
+                </>
+              ) : null}
+            </>
           ) : (
             <>
               <p className="font-display text-[26px] leading-tight font-extrabold tracking-tight">
@@ -320,6 +362,32 @@ export function AskWindow({
 
           {result && !busy ? (
             <section aria-live="polite">
+              {clarify ? (
+                <>
+                  <p className="text-[15px] leading-relaxed">{clarify.question}</p>
+                  <ul className="mt-3 flex flex-col gap-2">
+                    {clarify.options.map((o) => (
+                      <li key={o}>
+                        <button
+                          type="button"
+                          className="border-rule hover:border-ink min-h-11 w-full border border-dashed px-3 py-2 text-left text-sm"
+                          onClick={() => replyTo(o)}
+                        >
+                          {o}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-ink-muted mt-3 text-sm">{t("clarifyFree")}</p>
+                  <button
+                    type="button"
+                    className="mt-2 mr-5 min-h-11 text-sm underline underline-offset-4"
+                    onClick={() => replyTo("")}
+                  >
+                    {t("clarifySkip")}
+                  </button>
+                </>
+              ) : null}
               {result.answer ? (
                 <p className="text-[15px] leading-relaxed whitespace-pre-line">
                   <Cited text={result.answer} prompts={result.prompts} skills={result.skills} />
@@ -377,11 +445,11 @@ export function AskWindow({
           className="border-ink bg-paper-raised flex items-end gap-2 border-t p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            void send(question);
+            submit();
           }}
         >
           <label htmlFor={`${id}-q`} className="sr-only">
-            {t("title")}
+            {clarify ? t("clarifyReply") : t("title")}
           </label>
           {/* 16px: iOS zooms into smaller fields. Grows with the text up to about five lines. */}
           <textarea
@@ -392,18 +460,18 @@ export function AskWindow({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                void send(question);
+                submit();
               }
             }}
             rows={1}
-            maxLength={600}
+            maxLength={clarify ? 300 : 600}
             enterKeyHint="send"
-            placeholder={t("placeholder")}
+            placeholder={clarify ? t("clarifyReply") : t("placeholder")}
             className="border-rule bg-paper-raised placeholder:text-ink-muted field-sizing-content max-h-36 min-h-12 min-w-0 flex-1 resize-none border px-3 py-[11px] text-base leading-6"
           />
           <button
             type="submit"
-            disabled={busy || question.trim().length < 3}
+            disabled={!canSend}
             aria-label={t("send")}
             className="btn btn-son h-12 w-12 shrink-0 px-0"
           >
@@ -412,6 +480,15 @@ export function AskWindow({
         </form>
       </div>
     </dialog>
+  );
+}
+
+/** What the person said, on the right like in any chat. */
+function Said({ children }: { children: string }) {
+  return (
+    <p className="bg-ink text-paper mb-4 ml-auto w-fit max-w-[80%] px-3.5 py-2.5 text-[15px] break-words">
+      {children}
+    </p>
   );
 }
 
