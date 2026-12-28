@@ -48,6 +48,10 @@ export interface Author {
 /** What a prompt or skill is for: one plain line per language, when known. */
 export type Purpose = Partial<Record<PromptLang, string>>;
 
+/** What it takes to use it: a chat app is enough, a tool of its own, or an API key. */
+export const NEEDS = ["chat", "tool", "key"] as const;
+export type Needs = (typeof NEEDS)[number];
+
 export interface Card {
   id: string;
   serial: number;
@@ -56,6 +60,7 @@ export interface Card {
   title: string;
   titleTranslations: Partial<Record<PromptLang, string>>;
   purpose?: Purpose;
+  needs?: Needs;
   lang: PromptLang;
   model: string;
   spec: { aspect?: string; seconds?: number; label?: string };
@@ -231,6 +236,8 @@ export interface CreatePromptBody {
   negativePrompt?: string;
   /** In the language of the prompt. "" leaves it to the publish check. */
   purpose?: string;
+  /** null leaves it to the site. */
+  needs?: Needs | null;
   lang: PromptLang;
   model: string;
   params?: Record<string, string | number>;
@@ -259,6 +266,7 @@ export interface Skill {
   type: SkillType;
   description: string;
   purpose?: Purpose;
+  needs?: Needs;
   promptCount: number;
   createdBy: Author;
   url?: string;

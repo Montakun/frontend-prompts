@@ -26,7 +26,13 @@ import {
   validateFiles,
 } from "@/lib/post-form";
 import { readMediaInfo, uploadFile } from "@/lib/upload";
-import type { Card, CreatePromptResult, Detail, Viewer } from "@/server/api-types";
+import {
+  NEEDS,
+  type Card,
+  type CreatePromptResult,
+  type Detail,
+  type Viewer,
+} from "@/server/api-types";
 import { licenseKey } from "../format";
 import { PromptCard } from "../prompt-card";
 import { FieldHead } from "./field-head";
@@ -65,6 +71,7 @@ function fromDetail(d: Detail): PostDraft {
     kind: d.kind,
     title: d.title ?? "",
     purpose: d.purpose?.[d.lang] ?? null,
+    needs: d.needs ?? null,
     promptText: d.promptText ?? "",
     lang: d.lang,
     langConfirmed: Boolean(d.promptText),
@@ -108,6 +115,7 @@ export function PostWizard({
   const tl = useTranslations("lang");
   const tlic = useTranslations("license");
   const td = useTranslations("detail");
+  const tn = useTranslations("needs");
   const format = useFormatter();
   const locale = useLocale();
   const id = useId();
@@ -373,6 +381,7 @@ export function PostWizard({
     title: d.title || t("titleLabel"),
     titleTranslations: {},
     ...(d.purpose?.trim() ? { purpose: { [d.lang]: d.purpose.trim() } } : {}),
+    ...(d.needs ? { needs: d.needs } : {}),
     lang: d.lang,
     model: d.model || "—",
     spec: {
@@ -403,6 +412,7 @@ export function PostWizard({
     | "kind"
     | "title"
     | "purpose"
+    | "needs"
     | "prompt"
     | "negative"
     | "model"
@@ -736,6 +746,41 @@ export function PostWizard({
               />
               <p id={`${id}-purpose-hint`} className="text-ink-muted text-[13px]">
                 {t("purposeHint")}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <FieldHead
+                labelId={`${id}-needs-label`}
+                label={t("needs")}
+                optional
+                help={help("needs")}
+              />
+              <div
+                role="radiogroup"
+                aria-labelledby={`${id}-needs-label`}
+                aria-describedby={`${id}-needs-hint`}
+                className="flex flex-wrap gap-2"
+              >
+                {([null, ...NEEDS] as const).map((n) => (
+                  <label
+                    key={n ?? "auto"}
+                    className="chip cursor-pointer has-[:checked]:border-[var(--color-ink)] has-[:checked]:bg-[var(--color-ink)] has-[:checked]:text-[var(--color-paper)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-tem)]"
+                  >
+                    <input
+                      type="radio"
+                      name="needs"
+                      value={n ?? ""}
+                      checked={d.needs === n}
+                      onChange={() => update({ needs: n })}
+                      className="sr-only"
+                    />
+                    {n ? tn(n) : t("needsAuto")}
+                  </label>
+                ))}
+              </div>
+              <p id={`${id}-needs-hint`} className="text-ink-muted text-[13px]">
+                {d.needs ? tn(`${d.needs}Hint`) : t("needsHint")}
               </p>
             </div>
           </div>

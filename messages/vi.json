@@ -113,6 +113,14 @@
     "by": "của {name}",
     "comments": "{count} bình luận"
   },
+  "needs": {
+    "chat": "Chỉ cần chat",
+    "chatHint": "Dán vào ChatGPT, Claude hoặc Gemini là dùng được.",
+    "tool": "Cần công cụ riêng",
+    "toolHint": "Chạy trong một ứng dụng riêng hoặc phải cài thêm, ví dụ Midjourney hay Claude Code.",
+    "key": "Cần API key",
+    "keyHint": "Phải có API key của một dịch vụ. Dịch vụ đó có thể tính phí."
+  },
   "lang": {
     "en": "tiếng Anh",
     "vi": "tiếng Việt"
@@ -484,6 +492,9 @@
     "titleHint": "Kết quả cho thấy gì, vài chữ là đủ.",
     "purpose": "Prompt này dùng để làm gì?",
     "purposeHint": "Một câu ngắn, hiện trên thẻ. Để trống thì Montakun viết giúp bạn.",
+    "needs": "Người khác cần gì để dùng?",
+    "needsAuto": "Để Montakun tự nhận",
+    "needsHint": "Montakun đọc prompt rồi tự gắn nhãn. Chọn lại nếu bạn biết rõ hơn.",
     "prompt": "Prompt",
     "promptHint": "Đúng như bạn đã chạy. Prompt được hiển thị nguyên văn.",
     "promptCount": "{n} / {max}",
@@ -582,6 +593,10 @@
       "purpose": {
         "text": "Người khác dùng nó để làm được việc gì, nói bằng lời thường. Bắt đầu bằng một động từ, tránh từ kỹ thuật.",
         "example": "Biến ảnh selfie thành chân dung studio"
+      },
+      "needs": {
+        "text": "Nhãn này giúp người mới biết dùng được ngay hay phải chuẩn bị thêm.",
+        "example": "Skill gọi Google Places thì chọn “Cần API key”"
       },
       "prompt": {
         "text": "Đoạn chữ chính xác bạn đã đưa cho AI, chép nguyên văn. Đừng sửa cho gọn: người khác sẽ chạy đúng như vậy.",
