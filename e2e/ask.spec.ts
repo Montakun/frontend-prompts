@@ -58,3 +58,24 @@ test("T-AS-03 the window sits beside the page on desktop and over it on phones",
   await chat.getByRole("button", { name: "Close" }).click();
   await expect(chat).toBeHidden();
 });
+
+test("T-AS-04 a vague description gets one free question back, then an answer", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "uses the shared backend's daily count: desktop only");
+  await signIn(page, USERS.creator);
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Open Mộc, the assistant" }).click();
+  const chat = page.getByRole("dialog", { name: "Mộc" });
+  await chat.getByLabel("What do you want to make?").fill("something for work");
+  await chat.getByRole("button", { name: "Send question" }).click();
+  await expect(chat.getByText("Do you need a picture or a video?")).toBeVisible();
+  await expect(chat.getByText(/10\/10 free answers left today/)).toBeVisible();
+  await expect(chat.getByRole("heading", { name: "Prompts" })).toBeHidden();
+  await expect(chat.getByRole("button", { name: "Suggest something now" })).toBeVisible();
+  await chat.getByRole("button", { name: "A video" }).click();
+  await expect(chat.getByText(/Mock reply to:/)).toBeVisible();
+  await expect(chat.getByRole("heading", { name: "Prompts" })).toBeVisible();
+  await expect(chat.getByText(/9\/10 free answers left today/)).toBeVisible();
+});

@@ -477,7 +477,9 @@ export interface AskUsage {
 /** POST /api/ask: suggested prompts and skills, with an AI answer when one was written. */
 export interface AskResult {
   id: string;
-  mode: "answer" | "search";
+  mode: "answer" | "search" | "clarify";
+  /** Mode "clarify": one question back about a vague description, with replies to tap. */
+  clarify?: { question: string; options: string[] };
   reason?: "guest" | "busy" | "model_failed" | "nothing_found";
   answer: string | null;
   prompts: Card[];
