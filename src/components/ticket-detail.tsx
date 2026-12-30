@@ -112,6 +112,7 @@ export async function TicketDetail({
             lang={p.lang}
             translation={p.translation}
             negativePrompt={p.negativePrompt}
+            videoNews={viewer?.videoNews}
             likeCount={p.likeCount}
             liked={p.likedByViewer}
             signedIn={signedIn}

@@ -140,6 +140,8 @@ export interface Viewer {
   locale: PromptLang;
   /** tryRunCost: Credit one try-run takes (runs left = floor(available / tryRunCost)). */
   credit: { available: number; pending: number; tryRunCost?: number };
+  /** Asked to be told when Montakun Video opens (absent on a backend without it). */
+  videoNews?: boolean;
   unreadNotifications: number;
 }
 
@@ -445,7 +447,14 @@ export type AdminArticle = WaitingArticle & {
 /** GET /api/admin/overview */
 export interface AdminOverview {
   generatedAt: string;
-  users: { total: number; new7d: number; banned: number; contributors: number };
+  /** videoNews: members waiting for Montakun Video (absent on a backend without it). */
+  users: {
+    total: number;
+    new7d: number;
+    banned: number;
+    contributors: number;
+    videoNews?: number;
+  };
   prompts: {
     total: number;
     imported: number;

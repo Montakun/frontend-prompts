@@ -162,6 +162,9 @@ export async function AdminOverview({ data: d }: { data: Overview }) {
             [t("comments"), n(activity.comments)],
             [t("copies"), n(activity.copies)],
             [t("tryRuns"), n(activity.tryRuns)],
+            ...(users.videoNews === undefined
+              ? []
+              : [[t("videoNews"), n(users.videoNews)] as [string, string]]),
           ]}
         />
         <List

@@ -101,10 +101,18 @@ test("T-DT-03 shows the stored translation on demand", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Copy translation" })).toBeVisible();
 });
 
+const VIDEO_PROMPT = "/en/p/drone-over-the-mu-cang-chai-terraces-at-dawn-482";
+
 test("T-DT-04 invoice, skills and the Montakun Video button", async ({ page }) => {
   await page.goto("/en/p/hoi-an-lantern-seller-at-blue-hour-481");
   await expect(page.getByText("Parameters")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Open in Montakun Video/ })).toBeVisible();
+  // Only a video prompt can go to the video editor.
+  const open = page.getByRole("button", { name: /Open in Montakun Video/ });
+  await expect(open).toHaveCount(0);
+  await page.goto(VIDEO_PROMPT);
+  await open.click();
+  await expect(page.getByText(/Coming soon/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in to hear when it opens" })).toBeVisible();
 });
 
 test("T-NF-07 switches to Vietnamese on the same page", async ({ page }) => {
