@@ -134,6 +134,8 @@
     "writtenIn": "Viết bằng {lang}",
     "showTranslation": "Xem bản dịch {lang}",
     "hideTranslation": "Ẩn bản dịch",
+    "translating": "Đang dịch…",
+    "translationFailed": "Chưa dịch được. Bạn thử lại sau nhé.",
     "translationNote": "Bản dịch máy. Kết quả được tạo từ prompt gốc.",
     "copy": "Chép prompt",
     "copyTranslation": "Chép bản dịch",

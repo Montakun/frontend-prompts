@@ -134,6 +134,8 @@
     "writtenIn": "Written in {lang}",
     "showTranslation": "Show {lang} translation",
     "hideTranslation": "Hide translation",
+    "translating": "Translating…",
+    "translationFailed": "The translation didn't work. Try again later.",
     "translationNote": "Machine translation. The result was made with the original prompt.",
     "copy": "Copy prompt",
     "copyTranslation": "Copy translation",
