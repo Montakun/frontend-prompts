@@ -2,11 +2,12 @@
 
 import type { PromptKind } from "@montakun/core";
 import { useEffect } from "react";
-import { sendWaiting, track } from "@/lib/analytics";
+import { sendWaiting, track, watchErrors } from "@/lib/analytics";
 
 /** Sends what the page before this one left behind: a sign-up or a new prompt. */
 export function Analytics() {
   useEffect(sendWaiting, []);
+  useEffect(watchErrors, []);
   return null;
 }
 

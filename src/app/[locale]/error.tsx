@@ -3,6 +3,7 @@
 import { Button } from "@montakun/ui";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { reportError } from "@/lib/analytics";
 
 export default function ErrorPage({
   error,
@@ -14,6 +15,7 @@ export default function ErrorPage({
   const t = useTranslations("errors");
   useEffect(() => {
     console.error(error);
+    reportError(error);
   }, [error]);
   return (
     <section className="wrap py-24">

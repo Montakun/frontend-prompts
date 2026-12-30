@@ -1020,7 +1020,7 @@
           "What you post: prompts, the images and videos you upload as results, models and settings, skills and workflows, blog posts, comments, likes, follows, reports and feedback you send us.",
           "Credit and try-runs: a record of every Credit you receive or spend, and the try-runs you start with their results.",
           "Technical data: session cookies that keep you signed in, a cookie for your language, and your IP address and browser details, which our hosting providers process to deliver pages, limit abuse and keep the service secure.",
-          "Use of the site: when someone opens, copies, likes, saves or shares a prompt, or signs up, we count it under a random number kept in the browser. The count holds no name, email, handle, search words or page address. It is off when your browser sends Do Not Track or Global Privacy Control."
+          "Use of the site: when someone opens, copies, likes, saves or shares a prompt, or signs up, we count it under a random number kept in the browser. The count holds no name, email, handle, search words or page address. When a page breaks, we also receive the error message and the kind of page. Both are off when your browser sends Do Not Track or Global Privacy Control."
         ]
       },
       {
