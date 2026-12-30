@@ -4,6 +4,7 @@ import { Button, CloseIcon, cx, UploadIcon } from "@montakun/ui";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { trackOnNextPage } from "@/lib/analytics";
 import { api, ApiError } from "@/lib/api";
 import {
   emptyShare,
@@ -144,6 +145,7 @@ export function ShareSkillForm({ mode, viewerId }: { mode: ShareMode; viewerId: 
     setSending(true);
     try {
       const r = await api<CreatePromptResult>("/prompts", { body: shareBody(mode, d) });
+      trackOnNextPage("publish_prompt", { kind: "agent", published: r.status === "published" });
       clearDraft();
       // Full page load: a client push would be intercepted into the feed modal over this form.
       window.location.assign(new URL(`/${locale}/p/${r.slug}`, window.location.origin).href);

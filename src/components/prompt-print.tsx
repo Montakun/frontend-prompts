@@ -1,13 +1,15 @@
 "use client";
 
 import { Button, CopyIcon } from "@montakun/ui";
-import type { PromptLang } from "@montakun/core";
+import type { PromptKind, PromptLang } from "@montakun/core";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { LikeButton } from "./like-button";
 
 interface Props {
   promptId: string;
+  kind: PromptKind;
   text: string;
   lang: PromptLang;
   translation?: { lang: PromptLang; text: string };
@@ -27,6 +29,7 @@ interface Props {
  */
 export function PromptPrint({
   promptId,
+  kind,
   text,
   lang,
   translation,
@@ -80,6 +83,11 @@ export function PromptPrint({
     setFailed(false);
     setStamp((n) => n + 1);
     setLive(t("copiedLive"));
+    track("copy_prompt", {
+      prompt_id: promptId,
+      kind,
+      translated: Boolean(showTr && translation),
+    });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setStamp(0), 1_500);
     void fetch(`/api/prompts/${promptId}/copy`, {
@@ -187,7 +195,10 @@ export function PromptPrint({
             type="button"
             aria-expanded={videoNote}
             aria-controls="video-note"
-            onClick={() => setVideoNote((v) => !v)}
+            onClick={() => {
+              if (!videoNote) track("open_in_video", { prompt_id: promptId });
+              setVideoNote(!videoNote);
+            }}
             className="text-ink-muted hover:text-ink underline underline-offset-[3px]"
           >
             {t("openInVideo")}

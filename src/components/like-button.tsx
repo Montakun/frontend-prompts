@@ -4,6 +4,7 @@ import { cx, HeartIcon } from "@montakun/ui";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { track } from "@/lib/analytics";
 import { api, ApiError } from "@/lib/api";
 
 const pageOpenedAt = typeof performance !== "undefined" ? performance.now() : 0;
@@ -43,6 +44,7 @@ export function LikeButton({
           body: { dwellMs: Math.round(performance.now() - pageOpenedAt) },
         });
         setState({ liked: body.liked, count: body.likeCount });
+        if (body.liked) track("like", { prompt_id: promptId });
       } catch (e) {
         setState(prev);
         if (e instanceof ApiError && e.status === 401) router.push("/sign-in");
