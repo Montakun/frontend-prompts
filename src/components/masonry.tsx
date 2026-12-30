@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { estimateHeight, gridFor, layoutMasonry } from "@/lib/masonry";
+import { estimateHeight, gridFor, layoutMasonry, phoneColumns } from "@/lib/masonry";
 
 export interface MasonryItem {
   key: string;
@@ -26,9 +26,10 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 /**
  * Pinterest-style masonry. Items stay in feed order in the DOM (reading and Tab order follow the
- * feed); JavaScript places each one in the shortest column with `transform`. Before it has
- * measured (server HTML, no JS) the same columns are drawn by a CSS grid, so the first row does
- * not move when the script takes over. Re-lays out on container resize and when a card's
+ * feed); JavaScript places each one in the shortest column. It sets `top` and `left`, not `transform`:
+ * going from CSS places to a transform counts as a layout shift although nothing moves. Before it has
+ * measured (server HTML, no JS) the same columns are drawn by CSS: on a phone, floats put nearly
+ * every card where it will stay; on wider screens a grid does so for the first row. Re-lays out on container resize and when a card's
  * height changes (fonts, text wrap); appending items never moves the ones already placed.
  */
 export function Masonry({
@@ -92,6 +93,8 @@ export function Masonry({
     const hs = items.map((it) => heights[it.key] ?? estimateHeight(it.ratio, colW, it.body));
     return layoutMasonry(hs, { width, columns, gap });
   }, [items, heights, width]);
+  // Only the server HTML needs them; the first client render has to match it.
+  const columns = layout ? undefined : phoneColumns(items);
 
   return (
     <div className="masonry-wrap">
@@ -105,11 +108,15 @@ export function Masonry({
         {items.map((it, i) => {
           const pos = layout?.positions[i];
           const style: CSSProperties | undefined =
-            pos && layout
-              ? { width: layout.columnWidth, transform: `translate(${pos.x}px, ${pos.y}px)` }
-              : undefined;
+            pos && layout ? { width: layout.columnWidth, left: pos.x, top: pos.y } : undefined;
           return (
-            <div key={it.key} data-key={it.key} className="masonry-item" style={style}>
+            <div
+              key={it.key}
+              data-key={it.key}
+              data-col={columns?.[i]}
+              className="masonry-item"
+              style={style}
+            >
               {it.node}
             </div>
           );
