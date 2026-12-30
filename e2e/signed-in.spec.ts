@@ -66,6 +66,15 @@ test("report that a prompt still works, and take it back", async ({ page }) => {
   await expect(box).toContainText("No try recorded yet.");
 });
 
+test("T-SO-04 follow a creator", async ({ page }) => {
+  await signIn(page, USERS.creator);
+  await page.goto("/en/u/lananh");
+  const follow = page.getByRole("button", { name: /(Follow|Unfollow) / }).first();
+  const before = await follow.getAttribute("aria-pressed");
+  await follow.click();
+  await expect(follow).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
+});
+
 test("a translation is made when a reader asks, and is there for the next one", async ({
   page,
   browser,
@@ -87,15 +96,6 @@ test("a translation is made when a reader asks, and is there for the next one", 
     await expect(reader.getByRole("button", { name: "Copy prompt" })).toBeVisible();
   }
   await guest.context().close();
-});
-
-test("T-SO-04 follow a creator", async ({ page }) => {
-  await signIn(page, USERS.creator);
-  await page.goto("/en/u/lananh");
-  const follow = page.getByRole("button", { name: /(Follow|Unfollow) / }).first();
-  const before = await follow.getAttribute("aria-pressed");
-  await follow.click();
-  await expect(follow).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
 });
 
 test("T-CR-04 T-UC-06 the wallet shows Credit to the owner, with no way to cash out", async ({
