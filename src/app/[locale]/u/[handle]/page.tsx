@@ -56,24 +56,37 @@ export default async function ProfilePage({
         : "prompts";
   const articlesEndpoint = `/articles?author=${encodeURIComponent(profile.handle)}&locale=${locale}`;
 
-  const [t, tb, ts, format, health, drafts, pending, prompts, skills, articles, waiting] =
-    await Promise.all([
-      getTranslations("profile"),
-      getTranslations("blog"),
-      getTranslations("status"),
-      getFormatter(),
-      isOwner ? getHealth() : null,
-      isOwner ? backend.myPrompts("draft").catch(() => null) : null,
-      isOwner ? backend.myPrompts("pending_review").catch(() => null) : null,
-      tab === "skills" || tab === "blog"
-        ? null
-        : backend.userPrompts(profile.handle, tab).catch(() => null),
-      tab === "skills" ? backend.userSkills(profile.handle).catch(() => null) : null,
-      tab === "blog"
-        ? backend.articles({ author: profile.handle, locale }).catch(() => null)
-        : null,
-      tab === "blog" && isOwner ? backend.waitingArticles().catch(() => null) : null,
-    ]);
+  const [
+    t,
+    tb,
+    tn,
+    ts,
+    format,
+    latestSerial,
+    health,
+    drafts,
+    pending,
+    prompts,
+    skills,
+    articles,
+    waiting,
+  ] = await Promise.all([
+    getTranslations("profile"),
+    getTranslations("blog"),
+    getTranslations("nav"),
+    getTranslations("status"),
+    getFormatter(),
+    isOwner ? backend.latestSerial() : 0,
+    isOwner ? getHealth() : null,
+    isOwner ? backend.myPrompts("draft").catch(() => null) : null,
+    isOwner ? backend.myPrompts("pending_review").catch(() => null) : null,
+    tab === "skills" || tab === "blog"
+      ? null
+      : backend.userPrompts(profile.handle, tab).catch(() => null),
+    tab === "skills" ? backend.userSkills(profile.handle).catch(() => null) : null,
+    tab === "blog" ? backend.articles({ author: profile.handle, locale }).catch(() => null) : null,
+    tab === "blog" && isOwner ? backend.waitingArticles().catch(() => null) : null,
+  ]);
   const enc = encodeURIComponent(profile.handle);
 
   const stats = [
@@ -306,9 +319,21 @@ export default async function ProfilePage({
             ) : null}
           </div>
         ) : prompts && prompts.items.length === 0 && tab === "prompts" ? (
-          <p className="brush max-w-[26ch] py-14 text-[30px]">
-            {isOwner ? t("empty") : t("emptyOther", { name: profile.displayName })}
-          </p>
+          <div className="flex max-w-[26ch] flex-col items-start gap-6 py-14">
+            <p className="brush text-[30px]">
+              {isOwner ? t("empty") : t("emptyOther", { name: profile.displayName })}
+            </p>
+            {isOwner ? (
+              <>
+                {latestSerial ? (
+                  <p>{t("emptyNext", { serial: promptNumber(latestSerial + 1) })}</p>
+                ) : null}
+                <Link href="/post" className={buttonClass("son")}>
+                  {tn("post")}
+                </Link>
+              </>
+            ) : null}
+          </div>
         ) : (
           <FeedGrid
             key={tab}

@@ -318,6 +318,7 @@
     "tabSaved": "Saved",
     "tabSkills": "Skills",
     "empty": "You haven't shared a prompt yet.",
+    "emptyNext": "Your first one will be prompt {serial}.",
     "emptyOther": "{name} hasn't shared a prompt yet.",
     "savedEmpty": "Nothing saved yet. Press Save on a prompt to keep it here.",
     "skillsEmpty": "No skills shared yet.",
