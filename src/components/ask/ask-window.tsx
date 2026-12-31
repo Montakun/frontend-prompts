@@ -569,9 +569,13 @@ function SkillRow({ n, s, onOpen }: { n: number; s: Skill; onOpen: () => void })
         <span className="min-w-0">
           <span className="block truncate font-semibold">{s.name}</span>
           <span className="text-ink-muted block truncate font-mono text-xs">
-            {s.author?.name ?? s.createdBy.displayName}
-            {s.source?.stars != null ? ` · ★ ${s.source.stars}` : ""} ·{" "}
-            {t("usedBy", { count: s.promptCount })}
+            {[
+              s.author?.name ?? s.createdBy?.displayName,
+              s.source?.stars != null ? `★ ${s.source.stars}` : null,
+              t("usedBy", { count: s.promptCount }),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         </span>
       </Link>

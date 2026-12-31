@@ -268,7 +268,8 @@ export interface Skill {
   purpose?: Purpose;
   needs?: Needs;
   promptCount: number;
-  createdBy: Author;
+  /** Null once the account of the person who shared it is deleted. */
+  createdBy: Author | null;
   url?: string;
   fileUrl?: string;
   /** Who made the skill: the GitHub owner for crawled skills, else whoever shared it. */

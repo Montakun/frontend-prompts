@@ -359,6 +359,11 @@ test("T-AU-03 delete account needs the exact handle, then the account is gone", 
   // moinhat is the seed's disposable "new user"; no other test depends on it.
   const handle = "moinhat";
   await signIn(page, handle);
+  const body = `Goodbye from ${handle} ${stamp()}`;
+  await page.goto(DETAIL);
+  await page.getByLabel("Your comment").fill(body);
+  await page.getByRole("button", { name: "Post comment" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: body })).toBeVisible();
   await page.goto("/en/me/settings");
   const confirm = page.getByLabel(`Type your handle ${handle} to confirm`);
   const del = page.getByRole("button", { name: "Delete my account" });
@@ -377,6 +382,10 @@ test("T-AU-03 delete account needs the exact handle, then the account is gone", 
   expect((await page.request.get(`/en/u/${handle}`)).status()).toBe(404);
   const again = await page.request.post("/api/dev/sign-in", { data: { handle } });
   expect(again.status()).toBe(404);
+  // What the account wrote under other people's prompts is gone too.
+  await page.goto(DETAIL);
+  await expect(page.getByRole("heading", { name: "Comments" })).toBeVisible();
+  await expect(page.getByText(body)).toHaveCount(0);
 });
 
 test("T-TR-01 try a prompt in the chat window: open, start for 1 Credit, send with a picture", async ({
