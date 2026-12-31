@@ -18,7 +18,7 @@ interface Events {
 export type EventName = keyof Events;
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-export const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com";
+export const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
 
 /** What PostHog needs to count people and visits: random ids and the version of its own script. */
 const NEEDED = [
@@ -42,6 +42,8 @@ export function onlyOurs(
   return {
     ...Object.fromEntries(kept.map((k) => [k, properties[k]])),
     $geoip_disable: true,
+    // PostHog adds the address of the caller when this is not there.
+    $ip: null,
   };
 }
 

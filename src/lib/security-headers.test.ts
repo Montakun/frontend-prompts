@@ -37,7 +37,7 @@ describe("contentSecurityPolicy", () => {
   it("lets the browser reach PostHog only when it is on", () => {
     const connect = (analyticsUrl?: string) =>
       directive(contentSecurityPolicy({ analyticsUrl }), "connect-src");
-    expect(connect("https://eu.i.posthog.com/")).toContain("https://eu.i.posthog.com");
+    expect(connect("https://us.i.posthog.com/")).toContain("https://us.i.posthog.com");
     expect(connect()).toEqual(["'self'", "https://*.r2.cloudflarestorage.com"]);
   });
   it("ships the CSP with the other headers", () => {

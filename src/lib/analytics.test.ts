@@ -89,6 +89,7 @@ describe("track", () => {
       kind: "image",
       translated: false,
       $geoip_disable: true,
+      $ip: null,
     });
     expect(before_send({ event: "$pageview", properties: {} })).toBeNull();
   });
