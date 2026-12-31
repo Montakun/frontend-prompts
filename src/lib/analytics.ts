@@ -42,8 +42,6 @@ export function onlyOurs(
   return {
     ...Object.fromEntries(kept.map((k) => [k, properties[k]])),
     $geoip_disable: true,
-    // PostHog adds the address of the caller when this is not there.
-    $ip: null,
   };
 }
 
