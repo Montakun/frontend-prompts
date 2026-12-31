@@ -21,6 +21,8 @@
     "NEXT_PUBLIC_SUPABASE_URL": "https://loofigdjyxxfpzipyemj.supabase.co",
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_F8LbD9qccahy_aal9kYtIQ_aZzEcZP7",
     "R2_PUBLIC_BASE_URL": "https://pub-a0c833bb7f2b4ff7a794f781074464de.r2.dev",
+    // PostHog, US region (src/lib/analytics.ts). Can only send events, not read them.
+    "NEXT_PUBLIC_POSTHOG_KEY": "phc_pbzSJuywY3rLCK6J7doKXZSZHLoLxUAgWGYqLDwgP9QV",
     "BACKEND_URL": "https://montakun-backend.onrender.com",
     "BACKEND_FALLBACK_URL": "https://backend-thni4q.fly.dev",
     "TRUST_CF_CONNECTING_IP": "1",

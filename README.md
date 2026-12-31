@@ -114,7 +114,7 @@ e2e/                Playwright
 - `src/lib/analytics.ts` gửi 7 sự kiện: `view_prompt`, `copy_prompt`, `like`, `save`, `publish_prompt`, `open_in_video`, `signup`. Chưa đặt `NEXT_PUBLIC_POSTHOG_KEY` thì không gửi gì và không tải SDK.
 - Không gửi handle, tên, email, id tài khoản, từ khoá tìm kiếm hay địa chỉ trang. `onlyOurs` bỏ hết những gì SDK tự thêm; mỗi trình duyệt chỉ có một mã ngẫu nhiên. Trình duyệt bật Do Not Track hoặc Global Privacy Control thì không gửi.
 - Lỗi JavaScript trên trình duyệt cũng gửi về PostHog (Error tracking): lỗi không ai bắt và lỗi làm hỏng trang (`error.tsx`), tối đa 5 lỗi khác nhau mỗi lần tải trang. Email và phần sau `?` của địa chỉ bị bỏ khỏi nội dung lỗi, chỉ kèm loại trang (`p`, `u`, `search`…). Công cụ báo lỗi chỉ tải khi có lỗi. Chưa đẩy source map nên tên hàm trong lỗi còn ở dạng rút gọn.
-- **Bật lên:** tạo project PostHog (chọn vùng EU), bật "Discard client IP data" trong project đó, rồi thêm `NEXT_PUBLIC_POSTHOG_KEY` (key công khai `phc_…`) vào `vars` của `wrangler.jsonc` và deploy.
+- Key công khai (`phc_…`) nằm trong `vars` của `wrangler.jsonc`, project ở vùng US. Chỉ bản build cho Cloudflare có key, nên chạy local và CI không gửi gì. Nên bật "Discard client IP data" trong project; code cũng đã báo PostHog đừng lưu IP.
 
 ## Quy tắc
 

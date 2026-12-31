@@ -1,4 +1,4 @@
-# The default rules, minus one kind of value that is public by design.
+# The default rules, minus the kinds of values that are public by design.
 [extend]
 useDefault = true
 
@@ -6,3 +6,8 @@ useDefault = true
 description = "Supabase publishable keys: every visitor's browser receives them (RLS guards the data)"
 regexTarget = "secret"
 regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
+
+[[allowlists]]
+description = "PostHog project keys: every visitor's browser receives them; they can send events, not read them"
+regexTarget = "secret"
+regexes = ['''^phc_[A-Za-z0-9]+$''']
