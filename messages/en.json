@@ -240,7 +240,11 @@
     "openArticle": "Report this post",
     "titleArticle": "Report this post",
     "introArticle": "Tell the moderators what is wrong. Three reports from different people hide a post until someone reviews it.",
-    "alreadyArticle": "You already reported this post."
+    "alreadyArticle": "You already reported this post.",
+    "openComment": "Report this comment",
+    "titleComment": "Report this comment",
+    "introComment": "Tell the moderators what is wrong. Three reports from different people hide a comment until someone reviews it.",
+    "alreadyComment": "You already reported this comment."
   },
   "nudge": {
     "question": "Xem bằng Tiếng Việt?",
@@ -456,7 +460,9 @@
     "aTicket": "a prompt",
     "signIn": "Sign in to see your notifications",
     "noChange": "no change",
-    "report_result_article": "A moderator reviewed a blog post you reported: {result}."
+    "report_result_article": "A moderator reviewed a blog post you reported: {result}.",
+    "report_result_comment": "A moderator reviewed a comment you reported on <prompt>{promptTitle}</prompt>: {result}.",
+    "moderation_comment": "Your comment “{excerpt}” on <prompt>{promptTitle}</prompt>: {result}."
   },
   "post": {
     "title": "Share your prompt",
@@ -844,7 +850,11 @@
     "overview": "Overview",
     "systemActor": "System",
     "feedback": "Feedback",
-    "articles": "Blog"
+    "articles": "Blog",
+    "comments": "Comments",
+    "commentQueue_reported": "Reported",
+    "commentQueue_hidden": "Hidden",
+    "commentOn": "on <prompt>{title}</prompt>"
   },
   "adminOverview": {
     "users": "Members",
@@ -882,7 +892,8 @@
     "skillsListed": "Skills in the library",
     "banned": "Banned accounts",
     "updated": "Updated at",
-    "openArticles": "{count, plural, one {# blog post} other {# blog posts}} awaiting review"
+    "openArticles": "{count, plural, one {# blog post} other {# blog posts}} awaiting review",
+    "openComments": "{count, plural, one {# comment reported} other {# comments reported}}"
   },
   "soon": {
     "title": "Coming soon.",

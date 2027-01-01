@@ -48,7 +48,9 @@ export async function AdminOverview({ data: d }: { data: Overview }) {
         />
         <Stat
           label={t("open")}
-          value={n(queues.reports + queues.pending + (queues.articles ?? 0))}
+          value={n(
+            queues.reports + queues.pending + (queues.articles ?? 0) + (queues.comments ?? 0),
+          )}
           sub={
             <>
               <Link href={{ pathname: "/admin", query: { view: "reports" } }} className="underline">
@@ -62,6 +64,17 @@ export async function AdminOverview({ data: d }: { data: Overview }) {
                     className="underline"
                   >
                     {t("openArticles", { count: queues.articles })}
+                  </Link>
+                </>
+              ) : null}
+              {queues.comments ? (
+                <>
+                  {", "}
+                  <Link
+                    href={{ pathname: "/admin", query: { view: "comments" } }}
+                    className="underline"
+                  >
+                    {t("openComments", { count: queues.comments })}
                   </Link>
                 </>
               ) : null}

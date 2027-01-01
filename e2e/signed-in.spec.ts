@@ -325,6 +325,56 @@ test("T-MO-03 T-UC-05 admin hides a reported ticket", async ({ page, browser }) 
   expect(res.status()).toBe(404);
 });
 
+test("a comment is reported, hidden by the admin, and its writer is told", async ({
+  page,
+  browser,
+}) => {
+  const body = `Cheap followers here ${stamp()}`;
+  const as = async (handle: string) => {
+    const p = await (
+      await browser.newContext({ baseURL: test.info().project.use.baseURL })
+    ).newPage();
+    await signIn(p, handle);
+    return p;
+  };
+  const writer = await as("vanloc");
+  await writer.goto(DETAIL);
+  await writer.getByLabel("Your comment").fill(body);
+  await writer.getByRole("button", { name: "Post comment" }).click();
+  const mine = writer.getByRole("listitem").filter({ hasText: body });
+  await expect(mine.getByRole("button", { name: /^Delete your comment/ })).toBeVisible();
+  await expect(mine.getByRole("button", { name: "Report this comment" })).toHaveCount(0);
+
+  const reader = await as(USERS.creator);
+  await reader.goto(DETAIL);
+  const theirs = reader.getByRole("listitem").filter({ hasText: body });
+  await theirs.getByRole("button", { name: "Report this comment" }).click();
+  const dialog = reader.getByRole("dialog");
+  await dialog.getByText("Spam or advertising").click();
+  await dialog.getByRole("button", { name: "Send report" }).click();
+  await expect(dialog.getByText(/Thanks\. A moderator will look at it/)).toBeVisible();
+
+  await signIn(page, USERS.admin);
+  await page.goto("/en/admin");
+  await page.getByRole("link", { name: /comments? reported$/ }).click();
+  const item = page.getByTestId("admin-comment").filter({ hasText: body });
+  await expect(item).toContainText("Spam or advertising");
+  await expect(item.getByRole("button", { name: "Keep it" })).toBeVisible();
+  await item.getByLabel("Note for the audit log").fill("E2E: sells followers");
+  await item.getByRole("button", { name: "Hide", exact: true }).click();
+  await expect(item).toHaveCount(0);
+  await page.goto("/en/admin?view=comments&queue=hidden");
+  await expect(item.getByRole("button", { name: "Restore" })).toBeVisible();
+
+  await reader.reload();
+  await expect(reader.getByRole("heading", { name: "Comments" })).toBeVisible();
+  await expect(reader.getByText(body)).toHaveCount(0);
+  await writer.goto("/en/notifications");
+  await expect(writer.getByText(`Your comment “${body}” on`)).toBeVisible();
+  await writer.context().close();
+  await reader.context().close();
+});
+
 test("admin sees the overview first, and the audit log names who did what", async ({ page }) => {
   await signIn(page, USERS.admin);
   await page.goto("/en/admin");

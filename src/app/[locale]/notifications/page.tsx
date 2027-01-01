@@ -63,7 +63,17 @@ export default async function NotificationsPage({
       : n.prompt
         ? { href: `/p/${n.prompt.slug}`, title: n.prompt.title }
         : null;
-    return t.rich(article && n.type === "report_result" ? "report_result_article" : n.type, {
+    const comment = n.data?.comment as { excerpt: string } | undefined;
+    const key =
+      n.type !== "report_result" && n.type !== "moderation"
+        ? n.type
+        : comment
+          ? (`${n.type}_comment` as const)
+          : article && n.type === "report_result"
+            ? "report_result_article"
+            : n.type;
+    return t.rich(key, {
+      excerpt: comment?.excerpt ?? "",
       actorName: n.actor?.displayName ?? t("someone"),
       promptTitle: about?.title ?? t("aTicket"),
       result,

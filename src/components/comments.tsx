@@ -7,6 +7,7 @@ import { useEffect, useId, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { Comment, Page } from "@/server/api-types";
+import { ReportButton } from "./report-dialog";
 
 /** Flat comments, oldest first (BA decision 3). Post and delete your own. */
 export function Comments({ promptId, signedIn }: { promptId: string; signedIn: boolean }) {
@@ -139,7 +140,9 @@ export function Comments({ promptId, signedIn }: { promptId: string; signedIn: b
               >
                 <TrashIcon />
               </button>
-            ) : null}
+            ) : (
+              <ReportButton commentId={c.id} signedIn={signedIn} />
+            )}
           </li>
         ))}
       </ol>

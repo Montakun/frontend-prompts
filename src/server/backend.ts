@@ -8,6 +8,7 @@ import { queryString } from "@/lib/query";
 import type {
   Addresses,
   AdminArticle,
+  AdminComment,
   AdminOverview,
   AdminQueueItem,
   AdminQueueType,
@@ -16,6 +17,7 @@ import type {
   ArticleQueue,
   AuditRow,
   Card,
+  CommentQueue,
   Detail,
   FeedPage,
   FeedbackItem,
@@ -179,5 +181,7 @@ export const backend = {
     getPrivate<Page<FeedbackItem>>(`/admin/feedback${queryString({ status, cursor })}`),
   adminArticles: (queue: ArticleQueue, cursor?: string) =>
     getPrivate<Page<AdminArticle>>(`/admin/articles${queryString({ queue, cursor })}`),
+  adminComments: (queue: CommentQueue, cursor?: string) =>
+    getPrivate<Page<AdminComment>>(`/admin/comments${queryString({ queue, cursor })}`),
   adminSettings: () => getPrivate<Record<string, unknown>>("/admin/settings"),
 };

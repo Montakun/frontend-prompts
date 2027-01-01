@@ -4,13 +4,19 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { notFound } from "next/navigation";
 import { AdminActions, AdminSettingsForm } from "@/components/admin-actions";
 import { AdminArticles } from "@/components/admin-articles";
+import { AdminComments } from "@/components/admin-comments";
 import { AdminFeedback } from "@/components/admin-feedback";
 import { AdminOverview } from "@/components/admin-overview";
 import { PromptCard } from "@/components/prompt-card";
 import { Link } from "@/i18n/navigation";
 import { one } from "@/lib/query";
 import { backend, getViewer } from "@/server/backend";
-import { ARTICLE_QUEUES, FEEDBACK_STATUSES, type AdminQueueType } from "@/server/api-types";
+import {
+  ARTICLE_QUEUES,
+  COMMENT_QUEUES,
+  FEEDBACK_STATUSES,
+  type AdminQueueType,
+} from "@/server/api-types";
 import { promptNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +32,8 @@ export async function generateMetadata({
 }
 
 const QUEUES: AdminQueueType[] = ["reports", "flagged", "milestone"];
-type View = AdminQueueType | "overview" | "articles" | "feedback" | "audit" | "settings";
+type View =
+  AdminQueueType | "overview" | "comments" | "articles" | "feedback" | "audit" | "settings";
 
 /** Site overview and moderation desk (SRS screen 7, T-MO-03). Anyone but an admin gets a plain 404. */
 export default async function AdminPage({
@@ -43,6 +50,7 @@ export default async function AdminPage({
   const sp = await searchParams;
   const raw = one(sp.view);
   const view: View =
+    raw === "comments" ||
     raw === "articles" ||
     raw === "feedback" ||
     raw === "audit" ||
@@ -64,13 +72,16 @@ export default async function AdminPage({
   const feedback = view === "feedback" ? await backend.adminFeedback(status, cursor) : null;
   const articleQueue = ARTICLE_QUEUES.find((q) => q === one(sp.queue)) ?? "pending";
   const articles = view === "articles" ? await backend.adminArticles(articleQueue, cursor) : null;
+  const commentQueue = COMMENT_QUEUES.find((q) => q === one(sp.queue)) ?? "reported";
+  const comments = view === "comments" ? await backend.adminComments(commentQueue, cursor) : null;
   const overview = view === "overview" ? await backend.adminOverview() : null;
   const audit = view === "audit" ? await backend.adminAudit(cursor) : null;
   const settings = view === "settings" ? await backend.adminSettings() : null;
-  const nextCursor = (queue ?? articles ?? feedback ?? audit)?.nextCursor;
+  const nextCursor = (queue ?? comments ?? articles ?? feedback ?? audit)?.nextCursor;
   const tabs: { key: View; label: string }[] = [
     { key: "overview", label: t("overview") },
     ...QUEUES.map((q) => ({ key: q, label: t(q) })),
+    { key: "comments", label: t("comments") },
     { key: "articles", label: t("articles") },
     { key: "feedback", label: t("feedback") },
     { key: "audit", label: t("audit") },
@@ -137,6 +148,8 @@ export default async function AdminPage({
           </ol>
         )
       ) : null}
+
+      {comments ? <AdminComments data={comments} queue={commentQueue} /> : null}
 
       {articles ? <AdminArticles data={articles} queue={articleQueue} /> : null}
 
@@ -215,6 +228,7 @@ export default async function AdminPage({
               view,
               ...(feedback ? { status } : {}),
               ...(articles ? { queue: articleQueue } : {}),
+              ...(comments ? { queue: commentQueue } : {}),
               cursor: nextCursor,
             },
           }}

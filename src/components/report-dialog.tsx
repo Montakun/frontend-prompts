@@ -8,11 +8,12 @@ import { api, ApiError } from "@/lib/api";
 import { REPORT_REASONS, type ReportReason } from "@/server/api-types";
 import { Dialog } from "./dialog";
 
-/** Report a prompt or a blog post with a reason (UC-PR-05). One report per person each (409). */
+/** Report a prompt, a blog post or a comment with a reason (UC-PR-05). One report per person each (409). */
 export function ReportButton({
   promptId,
   serial = "",
   articleId,
+  commentId,
   signedIn,
   compact = false,
 }: {
@@ -20,13 +21,20 @@ export function ReportButton({
   /** Icon only (the label stays as aria-label and title). */
   compact?: boolean;
 } & (
-  | { promptId: string; serial: string; articleId?: undefined }
-  | { articleId: string; promptId?: undefined; serial?: undefined }
+  | { promptId: string; serial: string; articleId?: undefined; commentId?: undefined }
+  | { articleId: string; promptId?: undefined; serial?: undefined; commentId?: undefined }
+  | { commentId: string; promptId?: undefined; serial?: undefined; articleId?: undefined }
 )) {
   const t = useTranslations("report");
   const td = useTranslations("detail");
   const router = useRouter();
   const id = useId();
+  const what = commentId ? "Comment" : articleId ? "Article" : "";
+  const target = commentId
+    ? `/comments/${commentId}`
+    : articleId
+      ? `/articles/${articleId}`
+      : `/prompts/${promptId}`;
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | "">("");
   const [note, setNote] = useState("");
@@ -39,7 +47,7 @@ export function ReportButton({
     if (!reason) return;
     setState("sending");
     try {
-      await api(articleId ? `/articles/${articleId}/report` : `/prompts/${promptId}/report`, {
+      await api(`${target}/report`, {
         body: { reason, ...(note.trim() ? { note: note.trim() } : {}) },
       });
       setState("sent");
@@ -54,13 +62,19 @@ export function ReportButton({
     <>
       <button
         type="button"
-        className={compact ? "btn btn-vien px-3 text-sm" : "btn btn-vien px-3.5 text-sm"}
+        className={
+          commentId
+            ? "text-ink-muted hover:text-ink grid h-9 w-9 shrink-0 place-items-center"
+            : compact
+              ? "btn btn-vien px-3 text-sm"
+              : "btn btn-vien px-3.5 text-sm"
+        }
         onClick={() => (signedIn ? setOpen(true) : router.push("/sign-in"))}
-        aria-label={signedIn ? t(articleId ? "openArticle" : "open") : t("signIn")}
-        title={compact ? td("report") : undefined}
+        aria-label={signedIn ? t(`open${what}`) : t("signIn")}
+        title={compact || commentId ? td("report") : undefined}
       >
         <FlagIcon />
-        {compact ? null : td("report")}
+        {compact || commentId ? null : td("report")}
       </button>
       <Dialog
         open={open}
@@ -70,15 +84,15 @@ export function ReportButton({
         small
       >
         <h2 id={`${id}-title`} className="font-display pr-12 text-[26px] font-extrabold">
-          {articleId ? t("titleArticle") : t("title", { serial })}
+          {what ? t(`title${what}`) : t("title", { serial })}
         </h2>
         {state === "sent" || state === "already" ? (
           <p role="status" className="mt-4">
-            {state === "sent" ? t("sent") : t(articleId ? "alreadyArticle" : "already")}
+            {state === "sent" ? t("sent") : t(`already${what}`)}
           </p>
         ) : (
           <form onSubmit={send} className="mt-3 flex flex-col gap-4">
-            <p className="text-ink-muted text-sm">{t(articleId ? "introArticle" : "intro")}</p>
+            <p className="text-ink-muted text-sm">{t(`intro${what}`)}</p>
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1.5 font-semibold">{t("reason")}</legend>
               {REPORT_REASONS.map((r) => (
