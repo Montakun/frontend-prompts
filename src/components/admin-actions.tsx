@@ -9,10 +9,11 @@ import { api } from "@/lib/api";
 
 type Action = "approve" | "hide" | "remove" | "restore";
 
-/** Moderation actions for one queued prompt or blog post. All need a note for the audit log. */
+/** Moderation actions for one queued prompt, blog post or comment. All need a note for the audit log. */
 export function AdminActions({
   promptId,
   articleId,
+  commentId,
   authorId,
   status,
   reported = false,
@@ -21,10 +22,18 @@ export function AdminActions({
   status: string;
   /** Open reports: a published prompt that is fine can be kept, which closes them. */
   reported?: boolean;
-} & ({ promptId: string; articleId?: undefined } | { articleId: string; promptId?: undefined })) {
+} & (
+  | { promptId: string; articleId?: undefined; commentId?: undefined }
+  | { articleId: string; promptId?: undefined; commentId?: undefined }
+  | { commentId: string; promptId?: undefined; articleId?: undefined }
+)) {
   const t = useTranslations("admin");
   const ts = useTranslations("status");
-  const target = articleId ? `/admin/articles/${articleId}` : `/admin/prompts/${promptId}`;
+  const target = commentId
+    ? `/admin/comments/${commentId}`
+    : articleId
+      ? `/admin/articles/${articleId}`
+      : `/admin/prompts/${promptId}`;
   const router = useRouter();
   const id = useId();
   const [note, setNote] = useState("");
@@ -76,17 +85,17 @@ export function AdminActions({
         maxLength={500}
       />
       <div className="flex flex-wrap gap-2">
-        {status !== "published" || reported ? (
+        {(status !== "published" && !commentId) || reported ? (
           <Button
             variant="muc"
             disabled={busy}
             pending={action.busy("approve")}
             onClick={() => act("approve")}
           >
-            {t(status === "published" ? "keep" : "approve")}
+            {t(status === "published" || commentId ? "keep" : "approve")}
           </Button>
         ) : null}
-        {status !== "hidden" ? (
+        {status !== "hidden" || (commentId && reported) ? (
           <Button
             variant="vien"
             disabled={busy}
@@ -96,7 +105,7 @@ export function AdminActions({
             {t("hide")}
           </Button>
         ) : null}
-        {status !== "removed" ? (
+        {status !== "removed" && !commentId ? (
           <Button
             variant="vien"
             disabled={busy}
@@ -106,7 +115,7 @@ export function AdminActions({
             {t("remove")}
           </Button>
         ) : null}
-        {status === "hidden" || status === "removed" ? (
+        {(status === "hidden" && !(commentId && reported)) || status === "removed" ? (
           <Button
             variant="vien"
             disabled={busy}

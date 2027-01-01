@@ -434,6 +434,20 @@ export const ARTICLE_LIMITS = {
   tagsMax: 5,
 };
 
+export const COMMENT_QUEUES = ["reported", "hidden"] as const;
+export type CommentQueue = (typeof COMMENT_QUEUES)[number];
+
+/** GET /api/admin/comments */
+export interface AdminComment {
+  id: string;
+  body: string;
+  status: "published" | "hidden";
+  createdAt: string;
+  author: Author;
+  prompt: { slug: string; title: string };
+  reports: AdminQueueItem["reports"];
+}
+
 export const ARTICLE_QUEUES = ["pending", "reported", "hidden"] as const;
 export type ArticleQueue = (typeof ARTICLE_QUEUES)[number];
 
@@ -456,8 +470,8 @@ export interface AdminOverview {
   };
   skills: number;
   activity: { likes: number; saves: number; comments: number; copies: number; tryRuns: number };
-  /** articles: blog posts waiting for review (absent on a backend without the blog). */
-  queues: { reports: number; pending: number; articles?: number };
+  /** articles: blog posts waiting for review; comments: reported ones (absent on older backends). */
+  queues: { reports: number; pending: number; articles?: number; comments?: number };
   /** The last 14 days, oldest first, Vietnam time. */
   daily: { day: string; users: number; prompts: number }[];
   system: { host: "fly" | "render" | "local"; database: string; storage: string };

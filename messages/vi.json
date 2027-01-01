@@ -231,7 +231,11 @@
     "openArticle": "Báo cáo bài viết này",
     "titleArticle": "Báo cáo bài viết",
     "introArticle": "Cho người kiểm duyệt biết có gì không ổn. Ba báo cáo từ ba người khác nhau sẽ tạm ẩn bài cho tới khi có người xem.",
-    "alreadyArticle": "Bạn đã báo cáo bài viết này rồi."
+    "alreadyArticle": "Bạn đã báo cáo bài viết này rồi.",
+    "openComment": "Báo cáo bình luận này",
+    "titleComment": "Báo cáo bình luận này",
+    "introComment": "Cho người kiểm duyệt biết có gì sai. Ba người khác nhau báo cáo thì bình luận bị ẩn cho tới khi có người xem lại.",
+    "alreadyComment": "Bạn đã báo cáo bình luận này rồi."
   },
   "nudge": {
     "question": "Xem bằng Tiếng Việt?",
@@ -446,7 +450,9 @@
     "aTicket": "một prompt",
     "signIn": "Đăng nhập để xem thông báo",
     "noChange": "không thay đổi",
-    "report_result_article": "Người kiểm duyệt đã xem bài viết bạn báo cáo: {result}."
+    "report_result_article": "Người kiểm duyệt đã xem bài viết bạn báo cáo: {result}.",
+    "report_result_comment": "Người kiểm duyệt đã xem bình luận bạn báo cáo ở <prompt>{promptTitle}</prompt>: {result}.",
+    "moderation_comment": "Bình luận “{excerpt}” của bạn ở <prompt>{promptTitle}</prompt>: {result}."
   },
   "post": {
     "title": "Chia sẻ prompt",
@@ -834,7 +840,11 @@
     "overview": "Tổng quan",
     "systemActor": "Hệ thống",
     "feedback": "Góp ý",
-    "articles": "Blog"
+    "articles": "Blog",
+    "comments": "Bình luận",
+    "commentQueue_reported": "Bị báo cáo",
+    "commentQueue_hidden": "Đã ẩn",
+    "commentOn": "ở <prompt>{title}</prompt>"
   },
   "adminOverview": {
     "users": "Người dùng",
@@ -871,7 +881,8 @@
     "skillsListed": "Skill trong thư viện",
     "banned": "Tài khoản bị cấm",
     "updated": "Cập nhật lúc",
-    "openArticles": "{count} bài viết chờ duyệt"
+    "openArticles": "{count} bài viết chờ duyệt",
+    "openComments": "{count} bình luận bị báo cáo"
   },
   "soon": {
     "title": "Sắp ra mắt.",
