@@ -449,6 +449,12 @@ export type AdminArticle = WaitingArticle & {
   reports: AdminQueueItem["reports"];
 };
 
+/** GET /api/sitemap: address and date of every public page, newest first. */
+export type Addresses = Record<
+  "prompts" | "skills" | "articles",
+  { slug: string; at: string | null }[]
+>;
+
 /** GET /api/admin/overview */
 export interface AdminOverview {
   generatedAt: string;
