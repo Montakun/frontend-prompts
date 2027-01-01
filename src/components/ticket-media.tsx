@@ -1,10 +1,14 @@
 "use client";
 
 import { PlayIcon } from "@montakun/ui";
-import Image from "next/image";
+import { preload } from "react-dom";
+import { isVideoFile } from "@/lib/card-preview";
 import { formatDuration } from "@/lib/format";
+import { originalOf, pictureAt } from "@/lib/picture";
 import type { Media } from "@/server/api-types";
-import { optimizable } from "./format";
+import { Picture } from "./picture";
+
+const POSTER_WIDTH = 960;
 
 /**
  * Result media inside a ticket. The frame reserves the exact ratio on paper-deep before the
@@ -26,16 +30,19 @@ export function TicketMedia({
   /** Detail view: real <video> with controls. */
   playable?: boolean;
 }) {
-  // Seed data may give a video result as a still image only; never feed a JPEG to <video>.
-  const srcIsImage = /\.(jpe?g|png|webp|avif|gif)(\?|$)/i.test(media.src);
-  const isVideo = media.kind === "video" && !srcIsImage;
-  const still = isVideo ? media.poster : media.src;
+  const isVideo = isVideoFile(media);
+  const still = originalOf(media);
+  const playing = isVideo && (playable || !still);
+  // As wide as a phone screen in device pixels. <video> cannot choose between files.
+  const poster = isVideo ? pictureAt(media, POSTER_WIDTH) : undefined;
+  // The poster is the largest thing on the page, but the browser fetches posters last.
+  if (playing && priority && poster) preload(poster, { as: "image", fetchPriority: "high" });
   return (
     <div className="ticket-media" style={{ aspectRatio: aspect }}>
-      {isVideo && (playable || !still) ? (
+      {playing ? (
         <video
           src={media.src}
-          poster={media.poster}
+          poster={poster}
           controls={playable}
           muted
           playsInline
@@ -44,17 +51,15 @@ export function TicketMedia({
           aria-label={alt}
           className="absolute inset-0 h-full w-full object-cover"
         />
-      ) : still ? (
-        <Image
-          src={still}
+      ) : (
+        <Picture
+          media={media}
           alt={alt}
-          fill
           sizes={sizes}
           priority={priority}
-          unoptimized={!optimizable(still)}
           className={playable ? "object-contain" : "object-cover"}
         />
-      ) : null}
+      )}
       {media.kind === "video" && !playable ? (
         <span className="bg-ink text-paper absolute bottom-2 left-2 inline-flex items-center gap-1 px-1.5 py-1 font-mono text-[11px] leading-none">
           <PlayIcon size={9} />

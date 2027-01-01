@@ -31,6 +31,8 @@ export interface Media {
   kind: "image" | "video" | "screenshot";
   src: string;
   poster?: string;
+  /** Smaller copies of the picture (of a video: of its poster), narrowest first. */
+  resized?: { width: number; src: string }[];
   width: number;
   height: number;
   durationS?: number;

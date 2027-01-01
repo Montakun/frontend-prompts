@@ -1,18 +1,12 @@
 "use client";
 
 import { PlayIcon } from "@montakun/ui";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import {
-  galleryStills,
-  isVideoFile,
-  type PreviewMode,
-  type PreviewState,
-} from "@/lib/card-preview";
+import { galleryStills, type PreviewMode, type PreviewState } from "@/lib/card-preview";
 import { formatDuration } from "@/lib/format";
 import { aspectFor } from "@/lib/masonry";
 import type { Media } from "@/server/api-types";
-import { optimizable } from "./format";
+import { Picture } from "./picture";
 
 interface Props {
   media: Media;
@@ -45,7 +39,6 @@ export function CardMedia({
   kindLabel,
 }: Props) {
   const video = mode === "video";
-  const still = isVideoFile(media) ? media.poster : media.src;
   const slides = mode === "gallery" ? galleryStills(gallery) : [];
 
   return (
@@ -59,31 +52,27 @@ export function CardMedia({
           {slides.map((m, i) => (
             <div key={m.id || `${i}`} className="card-slide">
               {i === 0 || preview.primed ? (
-                <Image
-                  src={m.src}
+                <Picture
+                  media={m}
                   alt={i === 0 ? alt : ""}
-                  fill
                   sizes={sizes}
                   priority={i === 0 && priority}
                   loading={i === 0 ? (priority ? undefined : "lazy") : "eager"}
-                  unoptimized={!optimizable(m.src)}
                   className="object-cover"
                 />
               ) : null}
             </div>
           ))}
         </div>
-      ) : still ? (
-        <Image
-          src={still}
+      ) : (
+        <Picture
+          media={media}
           alt={alt}
-          fill
           sizes={sizes}
           priority={priority}
-          unoptimized={!optimizable(still)}
           className="object-cover"
         />
-      ) : null}
+      )}
 
       {video ? <CardVideo src={media.src} active={preview.active} /> : null}
 

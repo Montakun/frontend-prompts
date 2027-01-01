@@ -10,6 +10,7 @@ import {
   estimateHeight,
   gridFor,
   layoutMasonry,
+  phoneColumns,
   mediaRatio,
   RATIO_FALLBACK,
   RATIO_MAX,
@@ -115,5 +116,14 @@ describe("cardRatio", () => {
       PURPOSE_RATIO,
     );
     expect(cardRatio({ media: { src: "a", width: 1, height: 1 }, purpose: { vi: "y" } })).toBe(1);
+  });
+});
+
+describe("phoneColumns", () => {
+  it("puts a card in the shorter of two columns, as the script will", () => {
+    // 464, 194, 194 and 194 px high: two short cards fit next to the tall one, then it is even.
+    const [tall, short] = [{ ratio: 2 }, { ratio: 0.5 }];
+    expect(phoneColumns([tall, short, short, short, short])).toEqual([0, 1, 1, 1, 0]);
+    expect(phoneColumns([])).toEqual([]);
   });
 });

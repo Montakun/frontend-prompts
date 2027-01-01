@@ -47,6 +47,31 @@ test("masonry: equal columns, even gutters, shortest column first, feed order in
   expect(errors).toEqual([]);
 });
 
+test("the cards of the feed stay where they are when the script takes over", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "wider screens only keep the first row in place");
+  await page.addInitScript(() => {
+    const w = window as unknown as { shifted: number };
+    w.shifted = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as {
+        value: number;
+        sources: { node: Node | null }[];
+      }[])
+        if (e.sources.some((s) => s.node?.parentElement?.closest(".masonry"))) w.shifted += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const path of ["/en", "/en/search?q=lantern"]) {
+    await page.goto(path);
+    await expect(page.locator(".masonry[data-ready]").first()).toBeVisible();
+    await page.waitForTimeout(300);
+    const shifted = await page.evaluate(() => (window as unknown as { shifted: number }).shifted);
+    expect(shifted, path).toBeLessThan(0.01);
+  }
+});
+
 test("infinite scroll loads the next page near the bottom and ends with a message", async ({
   page,
 }) => {

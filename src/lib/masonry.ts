@@ -108,6 +108,22 @@ export function layoutMasonry(
   return { positions, height, columnWidth: colW };
 }
 
+/** Column width on a phone, as good as any for guessing which card is shorter. */
+const PHONE_COLUMN_PX = 180;
+
+/**
+ * Column (0 or 1) of each card on a phone, guessed on the server from the size of its picture.
+ * The style sheet floats the cards left and right by it, so they are in place before the script
+ * runs: a float never starts above an earlier one, and neither does a card in the shortest column.
+ */
+export function phoneColumns(items: readonly { ratio: number; body?: number }[]): number[] {
+  const { columns, gap } = gridFor(0);
+  return assignColumns(
+    items.map((it) => estimateHeight(it.ratio, PHONE_COLUMN_PX, it.body) + gap),
+    columns,
+  );
+}
+
 /** Height a card is expected to have before it is measured. */
 export const estimateHeight = (ratio: number, colWidth: number, body = BODY_ESTIMATE_PX) =>
   ratio * colWidth + body;

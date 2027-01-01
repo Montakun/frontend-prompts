@@ -54,6 +54,22 @@
     gap: var(--gap);
     align-items: start;
   }
+  @container (max-width: 599.98px) {
+    .masonry:not([data-ready]) {
+      display: flow-root;
+      margin-bottom: calc(var(--gap) * -1);
+    }
+    .masonry:not([data-ready]) > .masonry-item {
+      float: left;
+      clear: left;
+      width: calc(50% - var(--gap) / 2);
+      margin-bottom: var(--gap);
+    }
+    .masonry:not([data-ready]) > [data-col="1"] {
+      float: right;
+      clear: right;
+    }
+  }
   @container (min-width: 600px) {
     .masonry {
       --cols: 3;
@@ -82,8 +98,6 @@
   }
   .masonry[data-ready] > .masonry-item {
     position: absolute;
-    top: 0;
-    left: 0;
   }
 
   /* ---------- prompt card ---------- */

@@ -7,6 +7,12 @@ import type { Media } from "@/server/api-types";
 import { TicketMedia } from "./ticket-media";
 
 /**
+ * As wide as the screen on a phone, but said to be 70%: at 2.6 or 3 pixels per point nobody sees the
+ * difference, and the file is half as large, which decides when the page looks finished.
+ */
+const SIZES = "(max-width: 860px) 70vw, 58vw";
+
+/**
  * Results of one ticket. One file: just the media. Several: a scroll-snap strip with
  * previous/next buttons, numbered dots and arrow-key support; swipe works natively.
  */
@@ -31,7 +37,7 @@ export function MediaCarousel({ media, title }: { media: Media[]; title: string 
         media={m}
         alt={m.kind === "video" ? t("videoLabel", { title }) : title}
         aspect={`${m.width || 4} / ${m.height || 5}`}
-        sizes="(max-width: 860px) 100vw, 58vw"
+        sizes={SIZES}
         priority
         playable
       />
@@ -70,7 +76,7 @@ export function MediaCarousel({ media, title }: { media: Media[]; title: string 
               media={m}
               alt={m.kind === "video" ? t("videoLabel", { title }) : title}
               aspect={`${m.width || 4} / ${m.height || 5}`}
-              sizes="(max-width: 860px) 100vw, 58vw"
+              sizes={SIZES}
               priority={i === 0}
               playable
             />
