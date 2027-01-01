@@ -38,6 +38,7 @@
     "@montakun/config": "workspace:*",
     "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.65.2",
+    "@posthog/nextjs-config": "^2.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

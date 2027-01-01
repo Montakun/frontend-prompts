@@ -58,27 +58,35 @@ const sent = new Map<string, Record<string, unknown>>();
 
 let client: Promise<PostHog> | undefined;
 
-/** The SDK is 60 KB, so it loads with the first event and once the page has nothing better to do. */
-function load(): Promise<PostHog> {
-  client ??= new Promise<void>((resolve) => {
+/** The page has nothing better to do. */
+const idle = () =>
+  new Promise<void>((resolve) => {
     if ("requestIdleCallback" in window) requestIdleCallback(() => resolve(), { timeout: 3_000 });
     else setTimeout(resolve, 1_000);
-  })
+  });
+
+const SETTINGS = {
+  api_host: POSTHOG_HOST,
+  persistence: "localStorage",
+  person_profiles: "never",
+  respect_dnt: true,
+  autocapture: false,
+  capture_pageview: false,
+  capture_pageleave: false,
+  capture_performance: false,
+  disable_session_recording: true,
+  disable_surveys: true,
+  advanced_disable_flags: true,
+  disable_external_dependency_loading: true,
+} as const;
+
+/** The SDK is 60 KB, so it loads with the first event. */
+function load(): Promise<PostHog> {
+  client ??= idle()
     .then(() => import("posthog-js/dist/module.slim.no-external"))
     .then(({ posthog }) => {
       posthog.init(KEY!, {
-        api_host: POSTHOG_HOST,
-        persistence: "localStorage",
-        person_profiles: "never",
-        respect_dnt: true,
-        autocapture: false,
-        capture_pageview: false,
-        capture_pageleave: false,
-        capture_performance: false,
-        disable_session_recording: true,
-        disable_surveys: true,
-        advanced_disable_flags: true,
-        disable_external_dependency_loading: true,
+        ...SETTINGS,
         before_send: (e) => {
           const ours = e && sent.get(e.event);
           // An event that this file did not send.
@@ -135,4 +143,103 @@ export function sendWaiting(): void {
   } catch {
     // Storage is blocked, or somebody changed it.
   }
+}
+
+// ---------------------------------------------------------------------------
+// Errors (MON-76)
+// ---------------------------------------------------------------------------
+
+/** One broken page can throw in a loop. */
+const MAX_ERRORS = 5;
+let errors = 0;
+const seen = new Set<string>();
+
+/** Not ours to fix: browser noise, and scripts of extensions, which have no file of this site. */
+function worthSending(error: Error): boolean {
+  if (/^(Script error|ResizeObserver loop)/.test(error.message)) return false;
+  return Boolean(error.stack?.includes(window.location.origin));
+}
+
+/**
+ * Messages may quote an address with search words in it, or an e-mail address. Of a page of this
+ * site only the kind stays: /en/u/minhthu becomes /en/u.
+ */
+export const scrub = (text: string) =>
+  text
+    .replace(/(https?:\/\/[^\s?#"')]+)[?#][^\s"')]*/g, "$1")
+    .replace(/(https?:\/\/[^\s/]+\/(?:en|vi)\/[^\s/"'):]+)\/[^\s"'):]*/g, "$1")
+    .replace(/[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}/gi, "<email>")
+    .slice(0, 500);
+
+const scrubAll = (v: unknown): unknown =>
+  typeof v === "string"
+    ? scrub(v)
+    : Array.isArray(v)
+      ? v.map(scrubAll)
+      : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrubAll(x)]))
+        : v;
+
+let reporter: Promise<PostHog> | undefined;
+
+/** A second client with PostHog's error tools, which nobody downloads until something breaks. */
+function loadReporter(): Promise<PostHog> {
+  reporter ??= idle()
+    .then(() =>
+      Promise.all([
+        import("posthog-js/dist/module.slim.no-external"),
+        import("posthog-js/dist/extension-bundles"),
+      ]),
+    )
+    .then(([{ posthog }, { ErrorTrackingExtensions }]) =>
+      posthog.init(
+        KEY!,
+        {
+          ...SETTINGS,
+          extensionClasses: ErrorTrackingExtensions,
+          before_send: (e) => {
+            if (e?.event !== "$exception") return null;
+            const { $exception_list, $exception_level } = e.properties;
+            const ours = {
+              $exception_list: scrubAll($exception_list),
+              $exception_level,
+              section: e.properties.section as unknown,
+            };
+            return {
+              ...e,
+              properties: onlyOurs({ ...e.properties, ...ours }, ours),
+              $set: undefined,
+              $set_once: undefined,
+            };
+          },
+        },
+        "errors",
+      )!,
+    );
+  return reporter;
+}
+
+export function reportError(error: unknown): void {
+  if (!enabled() || !(error instanceof Error) || !worthSending(error)) return;
+  const id = `${error.name}: ${error.message}`;
+  if (seen.has(id) || errors >= MAX_ERRORS) return;
+  seen.add(id);
+  errors++;
+  // "/en/u/minhthu" → "u": the kind of page, not whose.
+  const section = window.location.pathname.split("/")[2] || "home";
+  loadReporter()
+    .then((posthog) => posthog.captureException(error, { section }))
+    .catch(() => undefined);
+}
+
+/** Errors nobody caught. React's own go through error.tsx. */
+export function watchErrors(): () => void {
+  const onError = (e: ErrorEvent) => reportError(e.error);
+  const onRejection = (e: PromiseRejectionEvent) => reportError(e.reason);
+  window.addEventListener("error", onError);
+  window.addEventListener("unhandledrejection", onRejection);
+  return () => {
+    window.removeEventListener("error", onError);
+    window.removeEventListener("unhandledrejection", onRejection);
+  };
 }
