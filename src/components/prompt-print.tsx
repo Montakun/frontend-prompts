@@ -5,6 +5,7 @@ import type { PromptKind, PromptLang } from "@montakun/core";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
+import { api } from "@/lib/api";
 import { LikeButton } from "./like-button";
 import { VideoSoon } from "./video-soon";
 
@@ -14,6 +15,8 @@ interface Props {
   text: string;
   lang: PromptLang;
   translation?: { lang: PromptLang; text: string };
+  /** There is none yet; the first reader who asks has it made. */
+  canTranslate?: boolean;
   likeCount: number;
   liked: boolean;
   signedIn: boolean;
@@ -35,7 +38,8 @@ export function PromptPrint({
   kind,
   text,
   lang,
-  translation,
+  translation: stored,
+  canTranslate = false,
   likeCount,
   liked,
   signedIn,
@@ -47,6 +51,11 @@ export function PromptPrint({
   const t = useTranslations("detail");
   const tl = useTranslations("lang");
   const [showTr, setShowTr] = useState(false);
+  const [made, setMade] = useState<Props["translation"]>();
+  const [translating, setTranslating] = useState(false);
+  const [trFailed, setTrFailed] = useState(false);
+  const translation = stored ?? made;
+  const trLang = translation?.lang ?? (lang === "vi" ? "en" : "vi");
   const [stamp, setStamp] = useState(0);
   const [live, setLive] = useState("");
   const [failed, setFailed] = useState(false);
@@ -71,6 +80,22 @@ export function PromptPrint({
   }, [expanded, showTr, text]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function toggleTranslation() {
+    if (translation) return setShowTr(!showTr);
+    setTranslating(true);
+    setTrFailed(false);
+    try {
+      setMade(
+        await api<Props["translation"]>(`/prompts/${promptId}/translation`, { method: "POST" }),
+      );
+      setShowTr(true);
+    } catch {
+      setTrFailed(true);
+    } finally {
+      setTranslating(false);
+    }
+  }
 
   async function copy() {
     const value = showTr && translation ? translation.text : text;
@@ -127,16 +152,27 @@ export function PromptPrint({
           <span>{t("writtenIn", { lang: tl(lang) })}</span>
           <span aria-hidden>·</span>
           <span>{t("words", { n: words })}</span>
-          {translation ? (
+          {translation || canTranslate ? (
             <button
               type="button"
               aria-expanded={showTr}
               aria-controls="prompt-translation"
-              onClick={() => setShowTr((v) => !v)}
+              aria-busy={translating || undefined}
+              disabled={translating}
+              onClick={() => void toggleTranslation()}
               className="text-ink ml-auto underline underline-offset-[3px]"
             >
-              {showTr ? t("hideTranslation") : t("showTranslation", { lang: tl(translation.lang) })}
+              {translating
+                ? t("translating")
+                : showTr
+                  ? t("hideTranslation")
+                  : t("showTranslation", { lang: tl(trLang) })}
             </button>
+          ) : null}
+          {trFailed ? (
+            <p role="alert" className="text-ink w-full">
+              {t("translationFailed")}
+            </p>
           ) : null}
         </div>
         <div className="relative">

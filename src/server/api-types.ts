@@ -112,6 +112,8 @@ export interface Detail extends Card {
   promptText: string;
   negativePrompt?: string;
   translation?: { lang: PromptLang; text: string };
+  /** None yet, but POST /prompts/:id/translation can make one (absent on a backend without it). */
+  canTranslate?: boolean;
   params: Record<string, string | number>;
   seed?: number;
   copyCount: number;
