@@ -6,6 +6,7 @@ import { fetchBackend } from "@/lib/backend-pool";
 import { edgeHeaders, visitorIp } from "@/lib/edge";
 import { queryString } from "@/lib/query";
 import type {
+  Addresses,
   AdminArticle,
   AdminOverview,
   AdminQueueItem,
@@ -105,6 +106,24 @@ export const getHealth = cache(async (): Promise<Health | null> => {
 export const backend = {
   feed: async (q: FeedQuery, opts?: { anonymous?: boolean }) =>
     (await get<FeedPage>(`/prompts${queryString(q)}`, opts)) ?? empty<Card>(),
+  /** A backend without /sitemap answers 404: then the newest of each, as far as the lists go. */
+  addresses: async (): Promise<Addresses> => {
+    const all = await get<Addresses>("/sitemap", { revalidate: 3600 });
+    if (all) return all;
+    const [prompts, articles] = await Promise.all([
+      backend.feed({ limit: 60 }, { anonymous: true }),
+      backend.articles({ limit: 60 }, { anonymous: true }).catch(() => empty<Article>()),
+    ]);
+    const address = (x: { slug: string; publishedAt: string }) => ({
+      slug: x.slug,
+      at: x.publishedAt,
+    });
+    return {
+      prompts: prompts.items.map(address),
+      skills: [],
+      articles: articles.items.map(address),
+    };
+  },
   ticket: cache((slug: string) => get<Detail>(`/prompts/${enc(slug)}`)),
   latestSerial: cache(async () => {
     try {

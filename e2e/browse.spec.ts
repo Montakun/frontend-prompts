@@ -138,6 +138,29 @@ test("T-DT-01 a missing prompt answers 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
+test("the sitemap lists every public prompt, and its addresses work", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const listed = new Set(
+    [...xml.matchAll(/<loc>[^<]*\/en(\/[^<]*)?<\/loc>/g)].map((m) => m[1] ?? ""),
+  );
+  const slugs: string[] = [];
+  for (let cursor: string | null = ""; cursor !== null;) {
+    const page = (await (
+      await request.get(`/api/prompts?limit=5${cursor ? `&cursor=${cursor}` : ""}`)
+    ).json()) as { items: { slug: string }[]; nextCursor: string | null };
+    slugs.push(...page.items.map((p) => p.slug));
+    cursor = page.nextCursor;
+  }
+  expect(slugs.length).toBeGreaterThan(5);
+  // The signed-in tests post and hide prompts meanwhile, and the sitemap is kept for an hour.
+  const seed = slugs.filter((x) => Number(x.split("-").at(-1)) <= 482);
+  expect(seed.filter((x) => !listed.has(`/p/${x}`))).toEqual([]);
+  const skill = [...listed].find((x) => x.startsWith("/skills/"));
+  expect(skill).toBeTruthy();
+  for (const path of ["/skills", "/leaderboard", skill!, `/p/${seed[0]}`])
+    expect((await request.get(`/en${path}`)).status(), path).toBe(200);
+});
+
 test("T-MO-03 /admin is a 404 for visitors", async ({ page }) => {
   const res = await page.goto("/en/admin");
   expect(res?.status()).toBe(404);
