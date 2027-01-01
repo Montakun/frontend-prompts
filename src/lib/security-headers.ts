@@ -1,3 +1,10 @@
+interface HeaderOptions {
+  dev?: boolean;
+  supabaseUrl?: string;
+  /** PostHog, only when it is on (src/lib/analytics.ts). */
+  analyticsUrl?: string;
+}
+
 /**
  * Response headers for every page. The CSP has no nonces yet, so Next's inline bootstrap scripts
  * need 'unsafe-inline'; the rest still closes the usual doors (plugins, <base> hijack, framing,
@@ -7,13 +14,15 @@
 export function contentSecurityPolicy({
   dev = false,
   supabaseUrl,
-}: { dev?: boolean; supabaseUrl?: string } = {}): string {
+  analyticsUrl,
+}: HeaderOptions = {}): string {
   const supabase = supabaseUrl ? new URL(supabaseUrl).origin : null;
   const connect = [
     "'self'",
     // Presigned PUTs go straight to R2 (backend src/storage/r2.ts).
     "https://*.r2.cloudflarestorage.com",
     ...(supabase ? [supabase, supabase.replace(/^http/, "ws")] : []),
+    ...(analyticsUrl ? [new URL(analyticsUrl).origin] : []),
     ...(dev ? ["ws:"] : []),
   ];
   const directives: Record<string, string[]> = {
@@ -39,7 +48,7 @@ export function contentSecurityPolicy({
     .join("; ");
 }
 
-export function securityHeaders(opts: { dev?: boolean; supabaseUrl?: string } = {}) {
+export function securityHeaders(opts: HeaderOptions = {}) {
   return [
     { key: "Content-Security-Policy", value: contentSecurityPolicy(opts) },
     { key: "X-Content-Type-Options", value: "nosniff" },

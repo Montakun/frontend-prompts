@@ -1003,7 +1003,7 @@
   },
   "legal": {
     "updated": "Cập nhật lần cuối: {date}",
-    "updatedDate": "22/12/2026",
+    "updatedDate": "31/12/2026",
     "contactTitle": "Liên hệ",
     "contactEmail": "Nếu có câu hỏi, hoặc muốn xem, sửa hay xoá hẳn dữ liệu của bạn, hãy gửi email tới <email></email>. Chúng tôi trả lời trong vòng 30 ngày.",
     "contactSettings": "Để xoá tài khoản, vào Cài đặt → Xoá tài khoản. Với các yêu cầu khác về dữ liệu, hãy liên hệ đội Montakun qua trang hồ sơ của quản trị viên trên trang này. Chúng tôi trả lời trong vòng 30 ngày."
@@ -1019,7 +1019,8 @@
           "Hồ sơ của bạn: tên người dùng công khai (tạo từ họ tên, bạn đổi được), tên hiển thị, giới thiệu, liên kết, ảnh đại diện, ảnh bìa và ngôn ngữ bạn chọn.",
           "Nội dung bạn đăng: prompt, ảnh và video kết quả bạn tải lên, model và thông số, skill và workflow, bài viết, bình luận, lượt thích, theo dõi, báo cáo và góp ý bạn gửi cho chúng tôi.",
           "Credit và chạy thử: lịch sử mỗi lần bạn nhận hoặc dùng Credit, các lần chạy thử bạn bấm và kết quả.",
-          "Dữ liệu kỹ thuật: cookie phiên để giữ đăng nhập, cookie ngôn ngữ, địa chỉ IP và thông tin trình duyệt mà các nhà cung cấp hosting xử lý để trả trang, chống lạm dụng và giữ an toàn cho dịch vụ."
+          "Dữ liệu kỹ thuật: cookie phiên để giữ đăng nhập, cookie ngôn ngữ, địa chỉ IP và thông tin trình duyệt mà các nhà cung cấp hosting xử lý để trả trang, chống lạm dụng và giữ an toàn cho dịch vụ.",
+          "Việc sử dụng trang: khi có người mở, chép, thích, lưu hay chia sẻ một prompt, hoặc đăng ký tài khoản, chúng tôi đếm lại dưới một mã ngẫu nhiên lưu trong trình duyệt. Số đếm không kèm tên, email, tên người dùng, từ khoá tìm kiếm hay địa chỉ trang. Trình duyệt bật Do Not Track hoặc Global Privacy Control thì chúng tôi không đếm."
         ]
       },
       {
@@ -1050,7 +1051,7 @@
       {
         "title": "Ai giúp chúng tôi vận hành dịch vụ",
         "body": [
-          "Supabase: cơ sở dữ liệu và đăng nhập (máy chủ ở Singapore). Cloudflare: lưu trữ trang web, lưu file tải lên (R2) và chạy model AI (Workers AI), và email chuyển góp ý của bạn tới người quản lý trang. Render và Fly.io: lưu trữ API (Singapore). Google: đăng nhập. Mỗi bên chỉ xử lý dữ liệu để cung cấp dịch vụ của họ cho chúng tôi. Dữ liệu của bạn có thể được xử lý ngoài Việt Nam, gồm Singapore và Hoa Kỳ."
+          "Supabase: cơ sở dữ liệu và đăng nhập (máy chủ ở Singapore). Cloudflare: lưu trữ trang web, lưu file tải lên (R2) và chạy model AI (Workers AI), và email chuyển góp ý của bạn tới người quản lý trang. PostHog: số đếm sử dụng nêu ở trên. Render và Fly.io: lưu trữ API (Singapore). Google: đăng nhập. Mỗi bên chỉ xử lý dữ liệu để cung cấp dịch vụ của họ cho chúng tôi. Dữ liệu của bạn có thể được xử lý ngoài Việt Nam, gồm Singapore và Hoa Kỳ."
         ]
       },
       {

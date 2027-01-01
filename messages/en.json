@@ -1003,7 +1003,7 @@
   },
   "legal": {
     "updated": "Last updated: {date}",
-    "updatedDate": "22 December 2026",
+    "updatedDate": "31 December 2026",
     "contactTitle": "Contact",
     "contactEmail": "For questions, or to ask us to access, correct or fully erase your data, email <email></email>. We reply within 30 days.",
     "contactSettings": "To delete your account, use Settings → Delete account. For anything else about your data, contact the Montakun team through the profile of an admin on this site. We reply within 30 days."
@@ -1019,7 +1019,8 @@
           "Your profile: a public handle (made from your name; you can change it), display name, bio, links, avatar and cover image, and your language choice.",
           "What you post: prompts, the images and videos you upload as results, models and settings, skills and workflows, blog posts, comments, likes, follows, reports and feedback you send us.",
           "Credit and try-runs: a record of every Credit you receive or spend, and the try-runs you start with their results.",
-          "Technical data: session cookies that keep you signed in, a cookie for your language, and your IP address and browser details, which our hosting providers process to deliver pages, limit abuse and keep the service secure."
+          "Technical data: session cookies that keep you signed in, a cookie for your language, and your IP address and browser details, which our hosting providers process to deliver pages, limit abuse and keep the service secure.",
+          "Use of the site: when someone opens, copies, likes, saves or shares a prompt, or signs up, we count it under a random number kept in the browser. The count holds no name, email, handle, search words or page address. It is off when your browser sends Do Not Track or Global Privacy Control."
         ]
       },
       {
@@ -1050,7 +1051,7 @@
       {
         "title": "Who helps us run the service",
         "body": [
-          "Supabase: database and sign-in (servers in Singapore). Cloudflare: hosting of this website, storage of uploaded files (R2) and the AI models (Workers AI), and e-mail that brings your feedback to the site owner. Render and Fly.io: hosting of our API (Singapore). Google: sign-in. Each of them processes data only to provide their service to us. Your data may be processed outside your country, including in Singapore and the United States."
+          "Supabase: database and sign-in (servers in Singapore). Cloudflare: hosting of this website, storage of uploaded files (R2) and the AI models (Workers AI), and e-mail that brings your feedback to the site owner. PostHog: the usage counts described above. Render and Fly.io: hosting of our API (Singapore). Google: sign-in. Each of them processes data only to provide their service to us. Your data may be processed outside your country, including in Singapore and the United States."
         ]
       },
       {

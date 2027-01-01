@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cardRatio } from "@/lib/masonry";
 import type { Detail, Viewer } from "@/server/api-types";
+import { TrackView } from "./analytics";
 import { Comments } from "./comments";
 import { localTitle, purposeLine } from "./format";
 import { InvoiceTable } from "./invoice-table";
@@ -50,6 +51,7 @@ export async function TicketDetail({
 
   return (
     <>
+      {!p.status || p.status === "published" ? <TrackView promptId={p.id} kind={p.kind} /> : null}
       <div
         className={
           textOnly
@@ -105,6 +107,7 @@ export async function TicketDetail({
           ) : null}
           <PromptPrint
             promptId={p.id}
+            kind={p.kind}
             text={p.promptText}
             lang={p.lang}
             translation={p.translation}

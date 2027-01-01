@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
+import { Analytics } from "@/components/analytics";
 import { AskWidget } from "@/components/ask/ask-widget";
 import { FestiveEffects } from "@/components/festive/festive-effects";
 import { LocaleNudge } from "@/components/locale-nudge";
@@ -119,6 +120,7 @@ export default async function LocaleLayout({
           <SiteFooter />
           <MobileTabs />
           <FestiveEffects />
+          <Analytics />
           <AskWidget signedIn={Boolean(viewer)} />
         </NextIntlClientProvider>
       </body>

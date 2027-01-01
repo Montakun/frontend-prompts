@@ -10,6 +10,7 @@ import {
 import { Button, CloseIcon, cx, PlusIcon, UploadIcon } from "@montakun/ui";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from "react";
+import { trackOnNextPage } from "@/lib/analytics";
 import { api, ApiError } from "@/lib/api";
 import { readPngPrefill } from "@/lib/png-meta";
 import {
@@ -330,19 +331,22 @@ export function PostWizard({
     setPublishError("");
     try {
       const body = toBody(d, true);
-      let slug: string;
+      let posted: { slug: string; status?: string };
       if (serverId) {
         if (!mediaDirty) delete body.media;
-        const r = await api<Detail>(`/prompts/${serverId}`, { method: "PATCH", body });
-        slug = r.slug;
+        posted = await api<Detail>(`/prompts/${serverId}`, { method: "PATCH", body });
       } else {
-        const r = await api<CreatePromptResult>("/prompts", { body });
-        slug = r.slug;
+        posted = await api<CreatePromptResult>("/prompts", { body });
       }
+      if (d.kind)
+        trackOnNextPage("publish_prompt", {
+          kind: d.kind,
+          published: posted.status === "published",
+        });
       localStorage.removeItem(LOCAL_KEY);
       dirty.current = false;
       // Full page load: a client push would be intercepted into the feed modal over this form.
-      window.location.assign(new URL(`/${locale}/p/${slug}`, window.location.origin).href);
+      window.location.assign(new URL(`/${locale}/p/${posted.slug}`, window.location.origin).href);
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) {
         const reason = (e.details as { reason?: string } | undefined)?.reason;

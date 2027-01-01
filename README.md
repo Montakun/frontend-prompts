@@ -109,6 +109,12 @@ e2e/                Playwright
 
 **Code dùng chung:** `packages/core` chép từ backend (`src/shared/core`). `packages/ui` là bản gốc, và frontend-video giữ bản chép. Khi sửa, chép sang repo kia trong cùng đợt.
 
+## Số liệu sản phẩm (PostHog)
+
+- `src/lib/analytics.ts` gửi 7 sự kiện: `view_prompt`, `copy_prompt`, `like`, `save`, `publish_prompt`, `open_in_video`, `signup`. Chưa đặt `NEXT_PUBLIC_POSTHOG_KEY` thì không gửi gì và không tải SDK.
+- Không gửi handle, tên, email, id tài khoản, từ khoá tìm kiếm hay địa chỉ trang. `onlyOurs` bỏ hết những gì SDK tự thêm; mỗi trình duyệt chỉ có một mã ngẫu nhiên. Trình duyệt bật Do Not Track hoặc Global Privacy Control thì không gửi.
+- Key công khai (`phc_…`) nằm trong `vars` của `wrangler.jsonc`, project ở vùng US. Chỉ bản build cho Cloudflare có key, nên chạy local và CI không gửi gì. **"Discard client IP data" của project phải luôn bật** (đang bật từ 31/12/2026): PostHog tự ghi IP của người gửi vào mọi sự kiện, code không chặn được.
+
 ## Quy tắc
 
 - Tiếng Anh là bản gốc, tiếng Việt là bản viết lại. Không tự chuyển ngôn ngữ theo IP hay trình duyệt.

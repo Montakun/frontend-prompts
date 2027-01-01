@@ -34,6 +34,12 @@ describe("contentSecurityPolicy", () => {
       "wss://abc.supabase.co",
     ]);
   });
+  it("lets the browser reach PostHog only when it is on", () => {
+    const connect = (analyticsUrl?: string) =>
+      directive(contentSecurityPolicy({ analyticsUrl }), "connect-src");
+    expect(connect("https://us.i.posthog.com/")).toContain("https://us.i.posthog.com");
+    expect(connect()).toEqual(["'self'", "https://*.r2.cloudflarestorage.com"]);
+  });
   it("ships the CSP with the other headers", () => {
     const keys = securityHeaders().map((h) => h.key);
     expect(keys).toContain("Content-Security-Policy");
