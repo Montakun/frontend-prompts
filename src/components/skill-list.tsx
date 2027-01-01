@@ -34,11 +34,13 @@ export function SkillList({ items }: { items: Skill[] }) {
       </thead>
       <tbody>
         {items.map((s) => {
-          const author = s.author ?? {
-            name: s.createdBy.displayName,
-            handle: s.createdBy.handle,
-            avatarUrl: s.createdBy.avatarUrl,
-          };
+          const author =
+            s.author ??
+            (s.createdBy && {
+              name: s.createdBy.displayName,
+              handle: s.createdBy.handle,
+              avatarUrl: s.createdBy.avatarUrl,
+            });
           const purpose = purposeLine(s, locale);
           return (
             <tr
@@ -65,25 +67,27 @@ export function SkillList({ items }: { items: Skill[] }) {
                 ) : null}
               </td>
               <td className="py-4 pr-6 text-sm max-md:col-span-2 max-md:row-start-2 max-md:py-0">
-                <span className="inline-flex items-center gap-2">
-                  <Avatar name={author.name} src={author.avatarUrl} size={22} />
-                  {author.url ? (
-                    <a
-                      href={author.url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="font-medium hover:underline"
-                    >
-                      {author.name}
-                    </a>
-                  ) : author.handle ? (
-                    <Link href={`/u/${author.handle}`} className="font-medium hover:underline">
-                      {author.name}
-                    </Link>
-                  ) : (
-                    <span className="font-medium">{author.name}</span>
-                  )}
-                </span>
+                {author ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Avatar name={author.name} src={author.avatarUrl} size={22} />
+                    {author.url ? (
+                      <a
+                        href={author.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="font-medium hover:underline"
+                      >
+                        {author.name}
+                      </a>
+                    ) : author.handle ? (
+                      <Link href={`/u/${author.handle}`} className="font-medium hover:underline">
+                        {author.name}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">{author.name}</span>
+                    )}
+                  </span>
+                ) : null}
               </td>
               <td className="text-ink-muted py-4 pr-6 font-mono text-xs max-md:col-span-2 max-md:row-start-3 max-md:py-0">
                 {s.source ? (

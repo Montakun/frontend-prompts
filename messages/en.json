@@ -333,9 +333,9 @@
     "title": "Settings",
     "profile": "Profile",
     "handle": "Handle",
-    "handleHint": "3–24 characters: a–z, 0–9 and _.",
+    "handleHint": "3–30 characters: a–z, 0–9 and _.",
     "handleTaken": "That handle is taken.",
-    "handleInvalid": "Use 3–24 characters: a–z, 0–9 and _.",
+    "handleInvalid": "Use 3–30 characters: a–z, 0–9 and _.",
     "displayName": "Name",
     "bio": "Bio",
     "links": "Links",
@@ -1057,7 +1057,7 @@
       {
         "title": "How long we keep it",
         "body": [
-          "We keep your data while your account is active. When you delete your account in Settings, your profile disappears, your prompts are hidden and pending Credit is cancelled. The Credit record is kept as an accounting log and is no longer linked to a public profile. If you also want your email, name and uploaded files erased, contact us and we will do it within 30 days, except what we must keep to handle abuse or comply with the law."
+          "We keep your data while your account is active. When you delete your account in Settings, your profile disappears, your prompts are hidden, your comments and follows are removed and pending Credit is cancelled. The Credit record is kept as an accounting log and is no longer linked to a public profile. If you also want your email, name and uploaded files erased, contact us and we will do it within 30 days, except what we must keep to handle abuse or comply with the law."
         ]
       },
       {

@@ -95,11 +95,13 @@ export default async function SkillPage({ params }: { params: Params }) {
               {skill.source.license ? ` · ${skill.source.license}` : ""}
             </p>
           ) : null}
-          <p className="text-sm">
-            <Link href={`/u/${skill.createdBy.handle}`} className="hover:underline">
-              {t("by", { name: skill.createdBy.displayName })}
-            </Link>
-          </p>
+          {skill.createdBy ? (
+            <p className="text-sm">
+              <Link href={`/u/${skill.createdBy.handle}`} className="hover:underline">
+                {t("by", { name: skill.createdBy.displayName })}
+              </Link>
+            </p>
+          ) : null}
           <p className="font-mono text-sm">{t("usedBy", { count: skill.promptCount })}</p>
           {url ? (
             <a href={url} rel="nofollow ugc noopener noreferrer" className={buttonClass("muc")}>

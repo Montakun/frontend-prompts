@@ -10,7 +10,7 @@ import { PROFILE_LIMITS } from "@/lib/post-form";
 import { uploadFile } from "@/lib/upload";
 import type { Profile, PromptLang, Viewer } from "@/server/api-types";
 
-const HANDLE = /^[a-z0-9_]{3,24}$/;
+const HANDLE = /^[a-z0-9_]{3,30}$/;
 
 /** Edit profile (PATCH /me) and delete the account (DELETE /me, type the handle to confirm). */
 export function SettingsForm({ viewer, profile }: { viewer: Viewer; profile: Profile | null }) {
@@ -171,7 +171,7 @@ export function SettingsForm({ viewer, profile }: { viewer: Viewer; profile: Pro
               aria-invalid={handleError ? true : undefined}
               aria-describedby={`${id}-handle`}
               autoComplete="username"
-              maxLength={24}
+              maxLength={30}
               required
             />
           </span>

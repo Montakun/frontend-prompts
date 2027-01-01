@@ -333,9 +333,9 @@
     "title": "Cài đặt",
     "profile": "Trang cá nhân",
     "handle": "Tên định danh",
-    "handleHint": "3–24 ký tự: a–z, 0–9 và _.",
+    "handleHint": "3–30 ký tự: a–z, 0–9 và _.",
     "handleTaken": "Tên này đã có người dùng.",
-    "handleInvalid": "Dùng 3–24 ký tự: a–z, 0–9 và _.",
+    "handleInvalid": "Dùng 3–30 ký tự: a–z, 0–9 và _.",
     "displayName": "Tên hiển thị",
     "bio": "Giới thiệu",
     "links": "Liên kết",
@@ -1057,7 +1057,7 @@
       {
         "title": "Chúng tôi giữ dữ liệu bao lâu",
         "body": [
-          "Chúng tôi giữ dữ liệu khi tài khoản còn hoạt động. Khi bạn xoá tài khoản trong Cài đặt, hồ sơ biến mất, prompt bị ẩn và Credit đang chờ bị huỷ. Lịch sử Credit được giữ làm sổ ghi chép và không còn gắn với hồ sơ công khai. Nếu bạn muốn xoá hẳn cả email, họ tên và file đã tải lên, hãy liên hệ, chúng tôi sẽ xoá trong vòng 30 ngày, trừ phần phải giữ để xử lý lạm dụng hoặc theo quy định pháp luật."
+          "Chúng tôi giữ dữ liệu khi tài khoản còn hoạt động. Khi bạn xoá tài khoản trong Cài đặt, hồ sơ biến mất, prompt bị ẩn, bình luận và lượt theo dõi bị xoá, Credit đang chờ bị huỷ. Lịch sử Credit được giữ làm sổ ghi chép và không còn gắn với hồ sơ công khai. Nếu bạn muốn xoá hẳn cả email, họ tên và file đã tải lên, hãy liên hệ, chúng tôi sẽ xoá trong vòng 30 ngày, trừ phần phải giữ để xử lý lạm dụng hoặc theo quy định pháp luật."
         ]
       },
       {
