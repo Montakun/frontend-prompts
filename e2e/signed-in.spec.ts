@@ -66,6 +66,21 @@ test("report that a prompt still works, and take it back", async ({ page }) => {
   await expect(box).toContainText("No try recorded yet.");
 });
 
+test("ask to hear when Montakun Video opens, and take it back", async ({ page }) => {
+  await signIn(page, USERS.poster);
+  const open = page.getByRole("button", { name: "Open in Montakun Video" });
+  const visit = async () => {
+    await page.goto("/en/p/drone-over-the-mu-cang-chai-terraces-at-dawn-482");
+    await open.click();
+  };
+  await visit();
+  await page.getByRole("button", { name: "Tell me when it opens" }).click();
+  await expect(page.getByText("We will e-mail you once")).toBeVisible();
+  await visit();
+  await page.getByRole("button", { name: "Don't tell me" }).click();
+  await expect(page.getByRole("button", { name: "Tell me when it opens" })).toBeVisible();
+});
+
 test("T-SO-04 follow a creator", async ({ page }) => {
   await signIn(page, USERS.creator);
   await page.goto("/en/u/lananh");

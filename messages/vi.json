@@ -138,7 +138,6 @@
     "copy": "Chép prompt",
     "copyTranslation": "Chép bản dịch",
     "openInVideo": "Mở trong Montakun Video",
-    "openInVideoSoon": "Sắp có. Montakun Video ra mắt năm 2027; khi đó nút này sẽ gửi prompt thẳng vào trình dựng.",
     "save": "Lưu",
     "saved": "Đã lưu",
     "saveLabel": "Lưu prompt này",
@@ -177,6 +176,14 @@
     "promptBody": "Nội dung prompt",
     "showAll": "Hiện toàn bộ",
     "collapse": "Thu gọn"
+  },
+  "videoSoon": {
+    "soon": "Sắp có. Montakun Video ra mắt năm 2027; khi đó nút này sẽ gửi prompt thẳng vào trình dựng.",
+    "tell": "Báo tôi khi ra mắt",
+    "willTell": "Chúng tôi sẽ gửi email cho bạn một lần, khi Montakun Video ra mắt.",
+    "dontTell": "Không cần báo nữa",
+    "signIn": "Đăng nhập để được báo khi ra mắt",
+    "error": "Chưa lưu được. Thử lại nhé."
   },
   "license": {
     "cc_by_4_0": "CC BY 4.0",
@@ -841,6 +848,7 @@
     "newThisWeek": "+{n} trong 7 ngày",
     "contributors": "Người đã đăng prompt",
     "contributorsShare": "{share} số người dùng",
+    "videoNews": "Chờ Montakun Video ra mắt",
     "prompts": "Prompt đang hiển thị",
     "open": "Cần xử lý",
     "openDetail": "{reports} bị báo cáo, {pending} chờ duyệt",
@@ -1027,6 +1035,7 @@
         "title": "Chúng tôi dùng dữ liệu để làm gì",
         "body": [
           "Để đăng nhập và giữ tài khoản, hiển thị hồ sơ và bài đăng, vận hành lượt thích, bình luận, theo dõi và thông báo, giữ số dư Credit, chạy thử và kiểm tra prompt, kiểm duyệt nội dung và chặn spam, lạm dụng.",
+          "Nếu bạn nhờ báo khi Montakun Video ra mắt, chúng tôi gửi một email tới địa chỉ của tài khoản. Bạn có thể bỏ yêu cầu này bất cứ lúc nào.",
           "Chúng tôi không bán dữ liệu, không hiển thị quảng cáo và không dùng cookie quảng cáo hay theo dõi xuyên trang."
         ]
       },

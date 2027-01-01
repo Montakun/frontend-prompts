@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { LikeButton } from "./like-button";
+import { VideoSoon } from "./video-soon";
 
 interface Props {
   promptId: string;
@@ -17,6 +18,8 @@ interface Props {
   liked: boolean;
   signedIn: boolean;
   negativePrompt?: string;
+  /** The viewer asked to hear when Montakun Video opens. */
+  videoNews?: boolean;
   /** Save / Report, printed in the same row as Like. */
   extraActions?: React.ReactNode;
   /** Printed right after Copy, e.g. the Try-it button. */
@@ -37,6 +40,7 @@ export function PromptPrint({
   liked,
   signedIn,
   negativePrompt,
+  videoNews,
   extraActions,
   primaryActions,
 }: Props) {
@@ -190,37 +194,37 @@ export function PromptPrint({
             />
           ) : null}
         </div>
-        <div className="border-rule flex flex-wrap items-center justify-between gap-2 border-t border-dashed px-4 py-2.5 text-[13px]">
-          <button
-            type="button"
-            aria-expanded={videoNote}
-            aria-controls="video-note"
-            onClick={() => {
-              if (!videoNote) track("open_in_video", { prompt_id: promptId });
-              setVideoNote(!videoNote);
-            }}
-            className="text-ink-muted hover:text-ink underline underline-offset-[3px]"
-          >
-            {t("openInVideo")}
-          </button>
-          {overflowing || expanded ? (
-            <button
-              type="button"
-              aria-expanded={expanded}
-              aria-controls={bodyId}
-              onClick={() => setExpanded((v) => !v)}
-              className="underline underline-offset-[3px]"
-            >
-              {expanded ? t("collapse") : t("showAll")}
-            </button>
-          ) : null}
-        </div>
+        {kind === "video" || overflowing || expanded ? (
+          <div className="border-rule flex flex-wrap items-center gap-2 border-t border-dashed px-4 py-2.5 text-[13px]">
+            {kind === "video" ? (
+              <button
+                type="button"
+                aria-expanded={videoNote}
+                aria-controls="video-note"
+                onClick={() => {
+                  if (!videoNote) track("open_in_video", { prompt_id: promptId });
+                  setVideoNote(!videoNote);
+                }}
+                className="text-ink-muted hover:text-ink underline underline-offset-[3px]"
+              >
+                {t("openInVideo")}
+              </button>
+            ) : null}
+            {overflowing || expanded ? (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={bodyId}
+                onClick={() => setExpanded((v) => !v)}
+                className="ml-auto underline underline-offset-[3px]"
+              >
+                {expanded ? t("collapse") : t("showAll")}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
-      {videoNote ? (
-        <p id="video-note" role="status" className="text-ink-muted mt-3 text-sm">
-          {t("openInVideoSoon")}
-        </p>
-      ) : null}
+      {videoNote ? <VideoSoon id="video-note" signedIn={signedIn} news={videoNews} /> : null}
       <div className="stamp-copied" data-state={stamp ? "on" : "off"} key={stamp} aria-hidden>
         <span>
           <small>MONTAKUN</small>

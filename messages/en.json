@@ -138,7 +138,6 @@
     "copy": "Copy prompt",
     "copyTranslation": "Copy translation",
     "openInVideo": "Open in Montakun Video",
-    "openInVideoSoon": "Coming soon. Montakun Video opens in 2027; this button will send the prompt straight to the editor.",
     "save": "Save",
     "saved": "Saved",
     "saveLabel": "Save this prompt",
@@ -177,6 +176,14 @@
     "promptBody": "Prompt text",
     "showAll": "Show all",
     "collapse": "Collapse"
+  },
+  "videoSoon": {
+    "soon": "Coming soon. Montakun Video opens in 2027; this button will send the prompt straight to the editor.",
+    "tell": "Tell me when it opens",
+    "willTell": "We will e-mail you once, when Montakun Video opens.",
+    "dontTell": "Don't tell me",
+    "signIn": "Sign in to hear when it opens",
+    "error": "That didn't work. Try again."
   },
   "license": {
     "cc_by_4_0": "CC BY 4.0",
@@ -841,6 +848,7 @@
     "newThisWeek": "+{n} in 7 days",
     "contributors": "Members who posted",
     "contributorsShare": "{share} of members",
+    "videoNews": "Waiting for Montakun Video",
     "prompts": "Public prompts",
     "open": "Needs attention",
     "openDetail": "{reports} reported, {pending} awaiting review",
@@ -1027,6 +1035,7 @@
         "title": "How we use it",
         "body": [
           "To sign you in and keep your account, show your profile and posts, run likes, comments, follows and notifications, keep your Credit balance, run try-runs and prompt checks, moderate content and stop spam or abuse.",
+          "If you ask us to tell you when Montakun Video opens, we send one e-mail to the address of your account. You can take it back at any time.",
           "We do not sell your data, we do not show ads, and we do not use advertising or cross-site tracking cookies."
         ]
       },
