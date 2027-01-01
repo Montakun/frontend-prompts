@@ -118,7 +118,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Build (no push)
         uses: docker/build-push-action@v6
         with:
@@ -199,7 +199,7 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME is not on main. Merge the PR into main first, then tag that commit."
             exit 1
           fi
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
